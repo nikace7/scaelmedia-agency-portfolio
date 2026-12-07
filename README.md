@@ -19,7 +19,10 @@ The production site is built once the content plan is confirmed.
 - **10 AI-generated clips that join on the same frame.** Each clip was rendered from the previous clip's end
   frame, and every join was measured (SSIM 0.93–0.99) rather than eyeballed.
 - **Smooth, eased scroll playback.** Scroll sets a target and the playhead glides toward it each frame,
-  on all-intra video kept in memory, so wheel ticks become one continuous motion.
+  so wheel ticks become one continuous motion.
+- **Image sequences that start fast.** Scroll clips are WebP frames drawn on a canvas, about half the size of the
+  video. The page starts once every 8th frame is in (2.6 MB on a phone, instead of the whole 50 MB), and frames
+  near the playhead are decoded ahead in the background so scrubbing stays smooth.
 - **A colour grade baked to match its preview.** The look was approved as a live CSS filter, then baked into
   all 20 files with an ffmpeg colour matrix using the same maths (about 1/255 average difference).
 - **Phone versions without re-rendering.** Each clip was analysed for where its content lives, then reframed
@@ -31,7 +34,7 @@ Every prompt used: **[prompts](docs/prompts.md)**.
 ## Tech
 
 HTML, CSS and vanilla JavaScript for the prototype · Google Flow (Veo 3.1, Nano Banana) for generation ·
-ffmpeg for grading, encoding and reframing · Zodiak and Switzer from Fontshare.
+ffmpeg for grading, encoding, reframing and frame extraction · Zodiak and Switzer from Fontshare.
 The production build is planned on Next.js.
 
 ## Repository layout
@@ -41,6 +44,7 @@ The production build is planned on Next.js.
 | `scroll-test.html` | Scroll prototype: eased playback, idle loops, timeline, 9:16 switch on portrait screens |
 | `tools/grade-amber.sh` | Bakes the amber grade into every clip |
 | `tools/make-mobile.sh` | Builds the 1080×1920 phone versions |
+| `tools/make-frames.sh` | Turns the scroll clips into WebP image sequences (desktop and phone) |
 | `tools/build-demo.sh`, `wrangler.jsonc` | Assemble and deploy the live demo as a static Cloudflare Worker |
 | `assets/keyframes/` | Frames used to chain clips together |
 | `assets/brand/` | The Shopify Partners logo used on the site |
@@ -52,19 +56,20 @@ The production build is planned on Next.js.
 bash tools/build-demo.sh && npx wrangler deploy
 ```
 
-This copies the prototype and only the clips it plays into `dist/`, then publishes it to Cloudflare.
+This copies the prototype and only the loops and frame sequences it plays into `dist/`, then publishes it to Cloudflare.
 
 ## Running the prototype
 
-Video files are not stored in git (about 340 MB; see `.gitignore`). With the clips in `assets/video/`
-and `assets/video/mobile/`:
+Video files and frames are not stored in git (see `.gitignore`). With the clips in `assets/video/` and
+`assets/video/mobile/`, build the frames once with `bash tools/make-frames.sh`, then:
 
 ```
 python -m http.server 5173 --bind 127.0.0.1
 ```
 
 Open http://localhost:5173/scroll-test.html. Add `?tau=0` to compare against raw 1:1 scrubbing, or `?debug` to show which clip is playing.
-Regenerate derived clips with `bash tools/grade-amber.sh` and `bash tools/make-mobile.sh` (requires ffmpeg).
+Regenerate derived clips with `bash tools/grade-amber.sh`, `bash tools/make-mobile.sh` and `bash tools/make-frames.sh`
+(requires ffmpeg with libwebp).
 
 ## Rights
 
