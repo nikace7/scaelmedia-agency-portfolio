@@ -172,16 +172,19 @@
   // Scrub clips are loaded whole into memory: seeking needs them fully buffered.
   // Bytes are counted as they arrive so the loader can show real progress on a slow connection.
   const loaderMsg = document.getElementById('loader-msg');
-  let bytesLoaded = 0, bytesTotal = 0;
+  // The total is only known once every clip has answered, so the percentage waits for that and never runs backwards.
+  const clipCount = document.querySelectorAll('.scene[data-src]').length;
+  let bytesLoaded = 0, bytesTotal = 0, clipsAnswered = 0;
   async function loadBlob(src) {
     const r = await fetch(vid(src));
     if (!r.ok) throw new Error(`${src}: ${r.status}`);
     bytesTotal += Number(r.headers.get('content-length')) || 0;
+    clipsAnswered++;
     const reader = r.body.getReader(), parts = [];
     for (let chunk; !(chunk = await reader.read()).done;) {
       parts.push(chunk.value);
       bytesLoaded += chunk.value.length;
-      if (bytesTotal) loaderMsg.textContent = `Loading scenes… ${Math.min(99, Math.round(bytesLoaded / bytesTotal * 100))}%`;
+      if (clipsAnswered === clipCount && bytesTotal) loaderMsg.textContent = `Loading scenes… ${Math.min(99, Math.round(bytesLoaded / bytesTotal * 100))}%`;
     }
     return URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
   }
