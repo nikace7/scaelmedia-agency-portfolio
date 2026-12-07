@@ -1,5 +1,7 @@
 # Scael Media: a scroll-driven 3D agency site
 
+**[▶ Live demo](https://scaelmedia-demo.scaelmedia-agency-portfolio.workers.dev)** · best viewed on desktop; phones get the 9:16 version
+
 ![Prototype hero](docs/media/prototype-hero.jpg)
 
 An immersive site for Scael Media, an email and SMS retention agency for DTC brands.
@@ -39,9 +41,18 @@ The production build is planned on Next.js.
 | `scroll-test.html` | Scroll prototype: eased playback, idle loops, timeline, 9:16 switch on portrait screens |
 | `tools/grade-amber.sh` | Bakes the amber grade into every clip |
 | `tools/make-mobile.sh` | Builds the 1080×1920 phone versions |
+| `tools/build-demo.sh`, `wrangler.jsonc` | Assemble and deploy the live demo as a static Cloudflare Worker |
 | `assets/keyframes/` | Frames used to chain clips together |
 | `assets/brand/` | The Shopify Partners logo used on the site |
 | `docs/` | Case study, prompts and images |
+
+## Deploying the demo
+
+```
+bash tools/build-demo.sh && npx wrangler deploy
+```
+
+This copies the prototype and only the clips it plays into `dist/`, then publishes it to Cloudflare.
 
 ## Running the prototype
 
@@ -52,7 +63,7 @@ and `assets/video/mobile/`:
 python -m http.server 5173 --bind 127.0.0.1
 ```
 
-Open http://localhost:5173/scroll-test.html. Add `?tau=0` to compare against raw 1:1 scrubbing.
+Open http://localhost:5173/scroll-test.html. Add `?tau=0` to compare against raw 1:1 scrubbing, or `?debug` to show which clip is playing.
 Regenerate derived clips with `bash tools/grade-amber.sh` and `bash tools/make-mobile.sh` (requires ffmpeg).
 
 ## Rights

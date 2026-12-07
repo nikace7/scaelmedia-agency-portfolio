@@ -146,9 +146,11 @@
     <div class="stage"><div class="copy center"><h2>Let's find the revenue <em>already on your list.</em></h2></div></div>
   </section>
 
-  <div class="hint" id="hint"></div>
+  <div class="hint" id="hint" hidden></div>
 <script>
   const hint = document.getElementById('hint');
+  // Clip name + progress readout for testing; shown only with ?debug.
+  hint.hidden = !new URLSearchParams(location.search).has('debug');
   const loader = document.getElementById('loader');
   // Portrait screens load the 9:16 versions from assets/video/mobile/ (decided once, at load).
   const PORTRAIT = matchMedia('(orientation: portrait)').matches;
@@ -170,9 +172,24 @@
   }
 
   // Scrub clips are loaded whole into memory: seeking needs them fully buffered.
-  const loadBlob = src => fetch(vid(src))
-    .then(r => { if (!r.ok) throw new Error(`${src}: ${r.status}`); return r.blob(); })
-    .then(b => URL.createObjectURL(b));
+  // Bytes are counted as they arrive so the loader can show real progress on a slow connection.
+  const loaderMsg = document.getElementById('loader-msg');
+  // The total is only known once every clip has answered, so the percentage waits for that and never runs backwards.
+  const clipCount = document.querySelectorAll('.scene[data-src]').length;
+  let bytesLoaded = 0, bytesTotal = 0, clipsAnswered = 0;
+  async function loadBlob(src) {
+    const r = await fetch(vid(src));
+    if (!r.ok) throw new Error(`${src}: ${r.status}`);
+    bytesTotal += Number(r.headers.get('content-length')) || 0;
+    clipsAnswered++;
+    const reader = r.body.getReader(), parts = [];
+    for (let chunk; !(chunk = await reader.read()).done;) {
+      parts.push(chunk.value);
+      bytesLoaded += chunk.value.length;
+      if (clipsAnswered === clipCount && bytesTotal) loaderMsg.textContent = `Loading scenes… ${Math.min(99, Math.round(bytesLoaded / bytesTotal * 100))}%`;
+    }
+    return URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+  }
 
   const scenes = [...document.querySelectorAll('.scene')].map(el => {
     const stage = el.querySelector('.stage');

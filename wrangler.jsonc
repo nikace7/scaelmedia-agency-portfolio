@@ -1,0 +1,7 @@
+// Live demo: a static Cloudflare Worker serving dist/ (built by tools/build-demo.sh).
+// Deploy: bash tools/build-demo.sh && npx wrangler deploy
+{
+  "name": "scaelmedia-demo",
+  "compatibility_date": "2026-12-03",
+  "assets": { "directory": "./dist" }
+}
