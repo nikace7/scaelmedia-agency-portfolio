@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage (from the repo root): bash tools/build-demo.sh && npx wrangler pages deploy dist --project-name scaelmedia-demo --branch main
+# Usage (from the repo root): bash tools/build-demo.sh && npx wrangler deploy
 # Assembles dist/ for the live demo: the prototype as index.html plus only the clips it plays (desktop and 9:16).
 set -e
 rm -rf dist
