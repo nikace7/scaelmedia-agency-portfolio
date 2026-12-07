@@ -21,8 +21,8 @@ The production site is built once the content plan is confirmed.
 - **Smooth, eased scroll playback.** Scroll sets a target and the playhead glides toward it each frame,
   so wheel ticks become one continuous motion.
 - **Image sequences that start fast.** Scroll clips are WebP frames drawn on a canvas, about half the size of the
-  video. The page starts once every 8th frame is in (2.6 MB on a phone, instead of the whole 50 MB), and frames
-  near the playhead are decoded ahead in the background so scrubbing stays smooth.
+  video. The page starts once every 8th frame is in (2.6 MB on a phone, instead of the whole 50 MB). The rest
+  download nearest the scroll position first, and are decoded ahead in the background so scrubbing stays smooth.
 - **A colour grade baked to match its preview.** The look was approved as a live CSS filter, then baked into
   all 20 files with an ffmpeg colour matrix using the same maths (about 1/255 average difference).
 - **Phone versions without re-rendering.** Each clip was analysed for where its content lives, then reframed

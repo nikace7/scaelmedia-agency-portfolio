@@ -74,7 +74,9 @@ Each size was scored against the source clip, and all of them came out around SS
 
 - **Coarse first, fine later:** every 8th frame of every scene loads first, plus each clip's last frame where the
   joins are. That is 2.6 MB on a phone, and the page starts as soon as it is in, so every scene can already scrub.
-  Every 4th, 2nd and remaining frame fill in behind, and until then the nearest loaded frame stands in.
+  After that, each free download slot takes the missing frame nearest the scroll position: the current scene from
+  its playhead outward (ahead first), then the scenes below, then those above. Jumping to the middle of the ring
+  journey makes the next requests fan out from that exact frame. Until a frame arrives, the nearest loaded one stands in.
 - **Decode ahead, draw cheap:** drawing a frame that is not decoded yet cost about 15 ms on the main thread, which held
   scrubbing at 48 fps on a 144 Hz screen. Frames near the playhead are now decoded in the background
   (`createImageBitmap`) and the loop only draws decoded ones, which brought it to the screen's full rhythm. Only 8 frames
@@ -121,7 +123,6 @@ are only for members of those programmes, so they are not used.
 
 ## What's next
 
-- Load frames around the scroll position first, for very slow connections.
 - Build the production site with the confirmed content, served from a CDN.
 - Still images instead of motion for visitors who turn on reduced motion.
 
