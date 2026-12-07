@@ -63,6 +63,8 @@ A naive scrub sets `video.currentTime` from scroll position, which makes every w
 - **Scenes swap in place:** the first version gave each scene a sticky box, so between scenes one box scrolled away
   while the next slid in, leaving a black gap and a hard edge. Every scene is now pinned to the screen, and the next
   one fades in over the previous clip's last frame. Because the clips are chained frame to frame, the hand-over is invisible.
+- **Loops get a longer crossfade:** the ambient loop shares no frame with its neighbours, so those two joins fade over a
+  full screen of scroll with both clips still moving, and the text hands over at the midpoint so two headings never overlap.
 
 ## 4. A colour grade that doesn't read as "AI"
 
