@@ -60,6 +60,9 @@ A naive scrub sets `video.currentTime` from scroll position, which makes every w
   instead of cutting. `?tau=0` restores 1:1 for comparison.
 - **One seek at a time:** a new seek is only issued once the decoder has finished the last one, which removes the
   stutter caused by queued seeks.
+- **Scenes swap in place:** the first version gave each scene a sticky box, so between scenes one box scrolled away
+  while the next slid in, leaving a black gap and a hard edge. Every scene is now pinned to the screen, and the next
+  one fades in over the previous clip's last frame. Because the clips are chained frame to frame, the hand-over is invisible.
 
 ## 4. A colour grade that doesn't read as "AI"
 
@@ -86,7 +89,9 @@ Instead:
    taller for the ring fly-through), scaled to 1080 px wide.
 3. That slice sits as a band in a 1080×1920 frame, feathered into black top and bottom.
 
-The phone set uses the same frames as desktop, so every join still lines up, and the files are about a quarter smaller.
+The phone set uses the same frames as desktop, and the files are about a quarter smaller.
+Neighbouring clips can be cut at different zooms, so near each join the page zooms the wider cut in to match its
+neighbour. Both sides of every join show the same picture, and zoom only ever goes in, so no cut edge is revealed.
 
 ![Phone versions](media/mobile.jpg)
 
