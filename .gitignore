@@ -1,0 +1,20 @@
+# Video is too heavy for git (~340 MB and growing with every re-encode).
+# Masters stay backed up outside the repo; production files will be served from a CDN.
+*.mp4
+*.mov
+*.webm
+assets/video/masks/
+
+# Shopify's full partner kit (guides plus badges we don't qualify for) is reference only.
+# The one logo the site uses is copied to assets/brand/shopify-partners-white.svg.
+assets/brand/shopify/
+
+# Local tool and editor state
+.claude/
+.vscode/
+.idea/
+node_modules/
+.env*
+Thumbs.db
+desktop.ini
+.DS_Store
