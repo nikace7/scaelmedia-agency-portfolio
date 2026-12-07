@@ -18,7 +18,9 @@
   }
   body { margin: 0; background: var(--ink); color: var(--bone); font: 16px/1.55 var(--sans); }
   .scene { position: relative; }
-  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  /* Every stage is pinned to the screen; sections only set how much scroll each scene gets.
+     Scenes swap in place (see render), so nothing ever slides past the viewport edge. */
+  .stage { position: fixed; inset: 0; overflow: hidden; }
   .stage video {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
     /* Fade video edges into the page so glow-heavy frames never show a visible box. */
@@ -31,6 +33,8 @@
   /* Bottom scrim so the hero copy stays readable over the bright chrome. */
   .scene:first-of-type .stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--ink) 5%, transparent 60%); pointer-events: none; }
   .scene:has(.steps) .stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,9,8,.92) 15%, transparent 70%); pointer-events: none; }
+  /* Scrims exist for the text, so they leave with it and a clip's last frame matches the next clip's first. */
+  .stage::after { opacity: var(--scrim, 1); }
   .copy.hero { top: auto; bottom: 9vh; right: auto; max-width: min(56rem, 88vw); }
   h1, h2 { margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; line-height: .98; }
   h1 { font-size: clamp(2.6rem, 6vw, 5.8rem); }
@@ -63,7 +67,7 @@
   .copy.timeline { top: 16vh; max-width: min(30rem, 88vw); }
   /* Portrait screens get the 9:16 clips: visual band in the upper part, copy along the bottom. */
   @media (orientation: portrait) {
-    .stage video { transform: translateY(-14%); -webkit-mask-image: none; mask-image: none; }
+    .stage video { transform: translateY(-14%) scale(var(--zoom, 1)); -webkit-mask-image: none; mask-image: none; }
     /* The clip is lifted 14%, so the stage shows below it: match the clips' pure black to avoid a seam. */
     .stage { background: #000; }
     .copy, .copy.left, .copy.center, .copy.timeline { top: auto; bottom: 7vh; left: 6vw; right: 6vw; max-width: none; text-align: left; }
@@ -162,6 +166,16 @@
   const TAU = Math.max(0, Number(new URLSearchParams(location.search).get('tau') ?? 0.35) || 0);
   const FADE = 0.06; // share of a scene's scroll used to crossfade loops in/out
   const FRAME = 1 / 48; // skip seeks smaller than half a frame at 24fps
+  // Share of a screen height of scroll in which a scene fades in over the last frame of the one before.
+  // The clips are chained frame to frame, so this only hides the small differences at each join.
+  const XFADE = 0.25;
+  let xf = 0;
+  // Width of the 16:9 source each 9:16 clip was cut from (must match tools/make-mobile.sh); the rest are 1080.
+  // Every cut is centred, so neighbouring clips differ only in zoom: near a join the wider cut zooms in to its
+  // neighbour's framing, so both show the same picture at the hand-over. Zoom only ever goes in, never revealing a cut edge.
+  const CUT = { clip3: 1248, clip4: 1344, clip5: 1344, clip6: 960 };
+  const cutOf = src => CUT[src.match(/clip\d+/)[0]] ?? 1080;
+  const ease = t => { t = Math.min(Math.max(t, 0), 1); return t * t * (3 - 2 * t); };
 
   function addVideo(stage, src, loop) {
     const v = document.createElement('video');
@@ -193,25 +207,50 @@
 
   const scenes = [...document.querySelectorAll('.scene')].map(el => {
     const stage = el.querySelector('.stage');
-    const s = { el, copy: el.querySelector('.copy'), steps: [...el.querySelectorAll('.steps > li')], step: -1 };
+    const s = { el, stage, copy: el.querySelector('.copy'), steps: [...el.querySelectorAll('.steps > li')], step: -1 };
     if (el.dataset.endLoop) s.endLoop = addVideo(stage, el.dataset.endLoop, true);
     if (el.dataset.src) s.scrub = addVideo(stage, null, false);
     if (el.dataset.loop) s.loop = addVideo(stage, el.dataset.loop, true);
     return s;
   });
+  // Only clips that are chained frame to frame share a join framing; loops in between just crossfade.
+  scenes.forEach((s, i) => {
+    if (!s.scrub) return;
+    const prev = scenes[i - 1], next = scenes[i + 1];
+    s.cut = cutOf(s.el.dataset.src);
+    s.cutIn = prev?.scrub ? Math.min(s.cut, cutOf(prev.el.dataset.src)) : s.cut;
+    s.cutOut = next?.scrub ? Math.min(s.cut, cutOf(next.el.dataset.src)) : s.cut;
+  });
 
   function measure() {
-    for (const s of scenes) { s.top = s.el.offsetTop; s.len = s.el.offsetHeight - innerHeight; }
+    xf = innerHeight * XFADE;
+    scenes.forEach((s, i) => {
+      s.top = s.el.offsetTop;
+      s.end = s.top + s.el.offsetHeight;
+      // A clip reaches its last frame just as the next scene starts fading in; the last clip ends at the bottom of the page.
+      s.len = s.el.offsetHeight - (i === scenes.length - 1 ? innerHeight : xf);
+    });
   }
 
   function render(y) {
-    for (const s of scenes) {
+    scenes.forEach((s, i) => {
+      // Stages are stacked in page order: each fades in over the one before, which is hidden once fully covered.
+      const fadeIn = i === 0 ? 1 : Math.min(Math.max((y - s.top + xf) / xf, 0), 1);
+      const vis = i < scenes.length - 1 && y >= s.end ? 0 : fadeIn;
+      s.stage.style.opacity = vis;
+      s.stage.style.visibility = vis ? 'visible' : 'hidden';
       const p = Math.min(Math.max((y - s.top) / s.len, 0), 1);
-      const near = y + innerHeight > s.top && y < s.top + s.el.offsetHeight;
+      // Seek a screen early, so a scene already shows the right frame when it starts to fade in.
+      const near = y > s.top - xf - innerHeight && y < s.end + innerHeight;
       // One seek at a time: queueing seeks while the decoder is busy is what makes scrubbing stutter.
       if (near && s.scrub && s.scrub.duration && !s.scrub.seeking) {
         const t = p * (s.scrub.duration - 0.05);
         if (Math.abs(t - s.scrub.currentTime) > FRAME) s.scrub.currentTime = t;
+      }
+      if (PORTRAIT && s.scrub) {
+        // Own framing through the middle, the shared join framing over the first and last quarter.
+        const w = s.cut + (s.cutIn - s.cut) * (1 - ease(p / 0.25)) + (s.cutOut - s.cut) * ease((p - 0.75) / 0.25);
+        s.scrub.style.setProperty('--zoom', s.cut / w);
       }
       // Idle loop before scrolling in (hero), idle loop after the clip ends (final CTA).
       const inLoop = s.loop && s.scrub ? 1 - Math.min(p / FADE, 1) : (s.loop ? 1 : 0);
@@ -224,6 +263,7 @@
       const textIn = hold ? 1 : Math.min(p / 0.15, 1);
       const textOut = 1 - Math.min(Math.max((p - (hold ? 0.9 : 0.6)) / (hold ? 0.1 : 0.25), 0), 1);
       s.copy.style.opacity = s.scrub ? Math.min(textIn, textOut) : 1;
+      s.stage.style.setProperty('--scrim', s.copy.style.opacity);
       if (s.steps.length) {
         const i = Math.min(s.steps.length - 1, Math.floor(p * s.steps.length));
         if (i !== s.step) {
@@ -232,8 +272,8 @@
           s.step = i;
         }
       }
-      if (y >= s.top && y < s.top + s.len) hint.textContent = `${s.el.dataset.src || s.el.dataset.loop} — ${(p * 100).toFixed(0)}%`;
-    }
+      if (y >= s.top && y < s.end) hint.textContent = `${s.el.dataset.src || s.el.dataset.loop} — ${(p * 100).toFixed(0)}%`;
+    });
   }
 
   // The scroll sets a target; every frame the visuals ease toward it, so wheel ticks become one continuous glide.
