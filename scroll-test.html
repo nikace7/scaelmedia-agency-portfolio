@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scael Media — 3D scroll test</title>
+<!-- ponytail: throwaway test page to judge clips, motion, type and colour; the real site gets built after the plan is confirmed -->
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=zodiak@400,401&f[]=switzer@400,500&display=swap">
+<style>
+  :root {
+    --ink: #0A0908;          /* warm black, not pure #000 */
+    --bone: #EEE8DC;         /* text */
+    --ash: #8E877C;          /* secondary text */
+    --amber: #F0A848;        /* the one accent, sampled from the graded glow */
+    --line: rgba(238, 232, 220, .14);
+    --serif: 'Zodiak', Georgia, serif;
+    --sans: 'Switzer', system-ui, sans-serif;
+  }
+  body { margin: 0; background: var(--ink); color: var(--bone); font: 16px/1.55 var(--sans); }
+  .scene { position: relative; }
+  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .stage video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    /* Fade video edges into the page so glow-heavy frames never show a visible box. */
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at center, #000 55%, transparent 100%);
+            mask-image: radial-gradient(ellipse 70% 70% at center, #000 55%, transparent 100%);
+  }
+  .copy { position: absolute; left: 6vw; right: 6vw; top: 12vh; z-index: 1; pointer-events: none; text-shadow: 0 2px 30px rgba(0,0,0,.7); }
+  .copy.center { text-align: center; }
+  .copy.left { right: auto; max-width: 36vw; top: 30vh; }
+  /* Bottom scrim so the hero copy stays readable over the bright chrome. */
+  .scene:first-of-type .stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--ink) 5%, transparent 60%); pointer-events: none; }
+  .scene:has(.steps) .stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,9,8,.92) 15%, transparent 70%); pointer-events: none; }
+  .copy.hero { top: auto; bottom: 9vh; right: auto; max-width: min(56rem, 88vw); }
+  h1, h2 { margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; line-height: .98; }
+  h1 { font-size: clamp(2.6rem, 6vw, 5.8rem); }
+  h2 { font-size: clamp(2rem, 4.4vw, 4rem); }
+  em { font-style: italic; }
+  .sub { max-width: 34rem; margin: 1.4rem 0 2rem; color: var(--ash); font-size: clamp(1rem, 1.3vw, 1.15rem); }
+  .label { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 1.2rem; font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--ash); }
+  .label::before { content: ''; width: 24px; height: 1px; background: var(--amber); }
+  .cta {
+    display: inline-flex; align-items: center; gap: .7em; padding: 1rem 1.5rem; border-radius: 2px;
+    background: var(--bone); color: var(--ink); font-weight: 500; text-decoration: none; text-shadow: none;
+    pointer-events: auto; transition: background .25s, transform .25s;
+  }
+  .cta:hover { background: var(--amber); transform: translateY(-2px); }
+  .cta:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+  .partners { display: flex; align-items: center; gap: 28px; margin-top: 2.6rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash); }
+  .partners img { height: 20px; opacity: .85; }
+  /* Timeline: one step visible at a time, picked by scroll progress. */
+  .steps { position: relative; height: 15rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+  .steps > li { position: absolute; inset: 0; opacity: 0; transform: translateY(18px); transition: opacity .5s, transform .5s; }
+  .steps > li.on { opacity: 1; transform: none; }
+  .when { font: italic 400 clamp(1.8rem, 3vw, 2.6rem)/1 var(--serif); }
+  .phase { margin-left: .8rem; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); }
+  .steps ul { margin: 1rem 0 0; padding-left: 1.1rem; color: var(--ash); }
+  .steps ul li { margin: .3rem 0; }
+  .count { margin-top: 1rem; font-size: 12px; letter-spacing: .18em; color: var(--ash); }
+  #loader { position: fixed; inset: 0; z-index: 10; background: var(--ink); display: grid; place-items: center; transition: opacity .6s; }
+  #loader video { width: min(60vw, 640px); }
+  #loader p { position: absolute; bottom: 12vh; color: var(--ash); }
+  .copy.timeline { top: 16vh; max-width: min(30rem, 88vw); }
+  /* Portrait screens get the 9:16 clips: visual band in the upper part, copy along the bottom. */
+  @media (orientation: portrait) {
+    .stage video { transform: translateY(-14%); -webkit-mask-image: none; mask-image: none; }
+    /* The clip is lifted 14%, so the stage shows below it: match the clips' pure black to avoid a seam. */
+    .stage { background: #000; }
+    .copy, .copy.left, .copy.center, .copy.timeline { top: auto; bottom: 7vh; left: 6vw; right: 6vw; max-width: none; text-align: left; }
+    .scene:has(.steps) .stage::after { background: linear-gradient(to top, var(--ink) 30%, transparent 70%); }
+    .steps { height: 17rem; }
+  }
+  .hint { position: fixed; bottom: 16px; right: 16px; font-size: 12px; color: #555; z-index: 5; }
+</style>
+</head>
+<body>
+  <div id="loader">
+    <video src="assets/video/clip0-loader-loop-pingpong.mp4" autoplay muted loop playsinline></video>
+    <p id="loader-msg">Loading scenes…</p>
+  </div>
+
+  <!-- Each .scene plays one clip across its height; data-loop is an idle loop shown before scrolling in. -->
+  <section class="scene" style="height:400vh" data-src="assets/video/clip2-envelope-opens-scrub.mp4" data-loop="assets/video/clip1-hero-loop-pingpong.mp4">
+    <div class="stage"><div class="copy hero">
+      <h1>Increase profit, customer retention, and <em>lifetime value.</em></h1>
+      <p class="sub">We help DTC brands convert and retain more customers to maximize online revenue through Email and SMS.</p>
+      <a class="cta" href="#book">Book a free audit <span aria-hidden="true">→</span></a>
+      <div class="partners">
+        <img src="assets/brand/shopify-partners-white.svg" alt="Shopify Partners">
+        <!-- ponytail: text stand-in until the official Klaviyo partner badge is supplied -->
+        <span>Klaviyo Partner</span>
+      </div>
+    </div></div>
+  </section>
+  <section class="scene" style="height:350vh" data-src="assets/video/clip3-sheet-to-flows-scrub.mp4">
+    <div class="stage"><div class="copy left"><div class="label">01 — Flows</div><h2>Not a flow. <em>A decision system.</em></h2></div></div>
+  </section>
+  <section class="scene" style="height:350vh" data-src="assets/video/clip4-flows-to-cards-scrub.mp4">
+    <div class="stage"><div class="copy center"><div class="label">02 — The work</div><h2>Emails people <em>scroll through.</em></h2></div></div>
+  </section>
+  <section class="scene" style="height:350vh" data-src="assets/video/clip5-cards-to-chart-scrub.mp4">
+    <div class="stage"><div class="copy left"><div class="label">03 — Results</div><h2>Revenue that <em>compounds.</em></h2></div></div>
+  </section>
+  <section class="scene" style="height:150vh" data-loop="assets/video/clip8-ambient-loop-pingpong.mp4">
+    <div class="stage"><div class="copy center"><div class="label">Reviews &amp; FAQ background</div><h2>Ambient loop</h2></div></div>
+  </section>
+  <section class="scene" style="height:800vh" data-src="assets/video/clip6-ring-journey-scrub.mp4">
+    <div class="stage"><div class="copy left timeline">
+      <div class="label">04 — What to expect</div>
+      <h2>The first <em>90 days,</em> and beyond.</h2>
+      <ol class="steps">
+        <li><span class="when">Day 0</span><span class="phase">Kickoff</span><ul>
+          <li>Get access to your Klaviyo and Shopify accounts.</li>
+          <li>A full, in-depth audit of your email infrastructure.</li>
+          <li>Brand and competitor research.</li></ul></li>
+        <li><span class="when">Day 1–7</span><span class="phase">Phase 1</span><ul>
+          <li>Pop-ups and core segments built.</li>
+          <li>Full retention audit underway, reading your Shopify data, not just Klaviyo.</li>
+          <li>Initial emails being written and designed.</li></ul></li>
+        <li><span class="when">Day 7–14</span><span class="phase">Phase 2</span><ul>
+          <li>Initial emails delivered for review.</li>
+          <li>We show you what your data says about your customers: LTV, repeat rate, churn rate, and where you're leaking revenue.</li></ul></li>
+        <li><span class="when">Day 14–30</span><span class="phase">Phase 3</span><ul>
+          <li>Campaigns begin launching (typically 3–4 sends per week for most brands).</li>
+          <li>Cart, checkout and core lifecycle flows go live.</li>
+          <li>First performance baseline set.</li></ul></li>
+        <li><span class="when">Month 2</span><span class="phase">Phase 4</span><ul>
+          <li>Optimizing and testing.</li>
+          <li>We keep building the core automations and executing campaigns.</li>
+          <li>Offer testing begins across key customer moments.</li>
+          <li>Weekly to bi-weekly strategy calls.</li></ul></li>
+        <li><span class="when">Month 3</span><span class="phase">Phase 5</span><ul>
+          <li>The system compounds: continued execution and management.</li>
+          <li>Full retention infrastructure live; LTV and repeat-rate tracking running.</li>
+          <li>A quarterly business review ties email to your whole P&amp;L.</li></ul></li>
+        <li><span class="when">Month 4+</span><span class="phase">Phase 6</span><ul>
+          <li>Deeper buildouts and customization.</li>
+          <li>Advanced flow splits and customer journeys built around segments and behaviour.</li>
+          <li>Full strategy testing: more campaigns, more offers, more angles.</li>
+          <li>Weekly-to-monthly reporting and ongoing strategy calls.</li></ul></li>
+      </ol>
+      <div class="count" id="count"></div>
+    </div></div>
+  </section>
+  <section class="scene" id="book" style="height:350vh" data-src="assets/video/clip7-finale-seal-scrub.mp4" data-end-loop="assets/video/clip7b-portal-loop-pingpong.mp4">
+    <div class="stage"><div class="copy center"><h2>Let's find the revenue <em>already on your list.</em></h2></div></div>
+  </section>
+
+  <div class="hint" id="hint"></div>
+<script>
+  const hint = document.getElementById('hint');
+  const loader = document.getElementById('loader');
+  // Portrait screens load the 9:16 versions from assets/video/mobile/ (decided once, at load).
+  const PORTRAIT = matchMedia('(orientation: portrait)').matches;
+  const vid = src => PORTRAIT ? src.replace('assets/video/', 'assets/video/mobile/') : src;
+  if (PORTRAIT) loader.querySelector('video').src = vid(loader.querySelector('video').getAttribute('src'));
+  const count = document.getElementById('count');
+  // Seconds the visuals take to glide to where the scroll is; ?tau=0 locks them 1:1 to the scrollbar for comparison.
+  // ponytail: reduced-motion users get the same glide here; the real site should show still frames for them instead.
+  const TAU = Math.max(0, Number(new URLSearchParams(location.search).get('tau') ?? 0.35) || 0);
+  const FADE = 0.06; // share of a scene's scroll used to crossfade loops in/out
+  const FRAME = 1 / 48; // skip seeks smaller than half a frame at 24fps
+
+  function addVideo(stage, src, loop) {
+    const v = document.createElement('video');
+    Object.assign(v, { muted: true, playsInline: true, loop, autoplay: loop });
+    if (src) v.src = vid(src);
+    stage.prepend(v);
+    return v;
+  }
+
+  // Scrub clips are loaded whole into memory: seeking needs them fully buffered.
+  const loadBlob = src => fetch(vid(src))
+    .then(r => { if (!r.ok) throw new Error(`${src}: ${r.status}`); return r.blob(); })
+    .then(b => URL.createObjectURL(b));
+
+  const scenes = [...document.querySelectorAll('.scene')].map(el => {
+    const stage = el.querySelector('.stage');
+    const s = { el, copy: el.querySelector('.copy'), steps: [...el.querySelectorAll('.steps > li')], step: -1 };
+    if (el.dataset.endLoop) s.endLoop = addVideo(stage, el.dataset.endLoop, true);
+    if (el.dataset.src) s.scrub = addVideo(stage, null, false);
+    if (el.dataset.loop) s.loop = addVideo(stage, el.dataset.loop, true);
+    return s;
+  });
+
+  function measure() {
+    for (const s of scenes) { s.top = s.el.offsetTop; s.len = s.el.offsetHeight - innerHeight; }
+  }
+
+  function render(y) {
+    for (const s of scenes) {
+      const p = Math.min(Math.max((y - s.top) / s.len, 0), 1);
+      const near = y + innerHeight > s.top && y < s.top + s.el.offsetHeight;
+      // One seek at a time: queueing seeks while the decoder is busy is what makes scrubbing stutter.
+      if (near && s.scrub && s.scrub.duration && !s.scrub.seeking) {
+        const t = p * (s.scrub.duration - 0.05);
+        if (Math.abs(t - s.scrub.currentTime) > FRAME) s.scrub.currentTime = t;
+      }
+      // Idle loop before scrolling in (hero), idle loop after the clip ends (final CTA).
+      const inLoop = s.loop && s.scrub ? 1 - Math.min(p / FADE, 1) : (s.loop ? 1 : 0);
+      const outLoop = s.endLoop ? Math.min(Math.max((p - (1 - FADE)) / FADE, 0), 1) : 0;
+      if (s.loop) s.loop.style.opacity = inLoop;
+      if (s.endLoop) s.endLoop.style.opacity = outLoop;
+      if (s.scrub) s.scrub.style.opacity = 1 - Math.max(inLoop, outLoop);
+      // Text fades in early and out late; the hero and the timeline stay up for their whole scene.
+      const hold = s.loop || s.steps.length;
+      const textIn = hold ? 1 : Math.min(p / 0.15, 1);
+      const textOut = 1 - Math.min(Math.max((p - (hold ? 0.9 : 0.6)) / (hold ? 0.1 : 0.25), 0), 1);
+      s.copy.style.opacity = s.scrub ? Math.min(textIn, textOut) : 1;
+      if (s.steps.length) {
+        const i = Math.min(s.steps.length - 1, Math.floor(p * s.steps.length));
+        if (i !== s.step) {
+          s.steps.forEach((li, j) => li.classList.toggle('on', j === i));
+          count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(s.steps.length).padStart(2, '0')}`;
+          s.step = i;
+        }
+      }
+      if (y >= s.top && y < s.top + s.len) hint.textContent = `${s.el.dataset.src || s.el.dataset.loop} — ${(p * 100).toFixed(0)}%`;
+    }
+  }
+
+  // The scroll sets a target; every frame the visuals ease toward it, so wheel ticks become one continuous glide.
+  let smoothY = scrollY, lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - lastT) / 1000, 0.1);
+    lastT = now;
+    smoothY += (scrollY - smoothY) * (TAU ? 1 - Math.exp(-dt / TAU) : 1);
+    if (Math.abs(scrollY - smoothY) < 0.5) smoothY = scrollY;
+    render(smoothY);
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', measure);
+
+  Promise.all(scenes.filter(s => s.scrub).map(s =>
+    loadBlob(s.el.dataset.src).then(url => new Promise(res => {
+      s.scrub.addEventListener('loadeddata', res, { once: true });
+      s.scrub.src = url;
+    }))
+  )).then(() => {
+    measure();
+    smoothY = scrollY;
+    requestAnimationFrame(frame);
+    loader.style.opacity = 0;
+    setTimeout(() => loader.remove(), 700);
+  }).catch(e => { document.getElementById('loader-msg').textContent = `Failed to load: ${e.message}`; });
+</script>
+</body>
+</html>
