@@ -53,18 +53,35 @@ The lower joins are covered by short crossfades in the page.
 
 A naive scrub sets `video.currentTime` from scroll position, which makes every wheel tick a visible jump.
 
-- **All-intra encoding** (`-g 1`): every frame is a keyframe, so any frame can be shown instantly.
-- **In-memory clips:** each scroll clip is fetched whole and played from a blob URL, so seeking never waits on the network.
+- **Image sequences on a canvas:** each scroll clip is 188 WebP frames, and the page draws the one for the current
+  position. There is no seeking, so any frame shows instantly. (The first version used all-intra video fetched
+  whole into memory, which worked but meant downloading every clip before the page could start; see below.)
 - **Eased playhead:** the scroll only sets a target. Every animation frame the visuals move part of the way there
   (`smooth += (target - smooth) * (1 - e^(-dt/τ))`, τ = 0.35 s). A big scroll jump now eases in over about a second
   instead of cutting. `?tau=0` restores 1:1 for comparison.
-- **One seek at a time:** a new seek is only issued once the decoder has finished the last one, which removes the
-  stutter caused by queued seeks.
 - **Scenes swap in place:** the first version gave each scene a sticky box, so between scenes one box scrolled away
   while the next slid in, leaving a black gap and a hard edge. Every scene is now pinned to the screen, and the next
   one fades in over the previous clip's last frame. Because the clips are chained frame to frame, the hand-over is invisible.
 - **Loops get a longer crossfade:** the ambient loop shares no frame with its neighbours, so those two joins fade over a
   full screen of scroll with both clips still moving, and the text hands over at the midpoint so two headings never overlap.
+
+### Loading: from 50 MB up front to 2.6 MB
+
+The video version had to download every scroll clip whole (69.5 MB on desktop, 49.6 MB on a phone) before the page
+could start. The clips were converted to WebP frames, 1600 px wide for desktop and 720 px for phones, at quality 70.
+Each size was scored against the source clip, and all of them came out around SSIM 0.99. The frames total 40.4 MB on desktop and
+21.8 MB on phones.
+
+- **Coarse first, fine later:** every 8th frame of every scene loads first, plus each clip's last frame where the
+  joins are. That is 2.6 MB on a phone, and the page starts as soon as it is in, so every scene can already scrub.
+  Every 4th, 2nd and remaining frame fill in behind, and until then the nearest loaded frame stands in.
+- **Decode ahead, draw cheap:** drawing a frame that is not decoded yet cost about 15 ms on the main thread, which held
+  scrubbing at 48 fps on a 144 Hz screen. Frames near the playhead are now decoded in the background
+  (`createImageBitmap`) and the loop only draws decoded ones, which brought it to the screen's full rhythm. Only 8 frames
+  either side are kept decoded, so memory stays bounded.
+- **Loops on demand:** the ambient and portal loops further down only load as their scene approaches.
+- **A deploy lesson:** right after a deploy, the CDN briefly answered 404 for some new frames, and those 404s got the
+  same year-long cache header as the frames. A failed frame is now retried once, a moment later, under a new URL.
 
 ## 4. A colour grade that doesn't read as "AI"
 
@@ -104,7 +121,7 @@ are only for members of those programmes, so they are not used.
 
 ## What's next
 
-- Convert scroll clips to compressed image sequences for faster loading on mobile data.
+- Load frames around the scroll position first, for very slow connections.
 - Build the production site with the confirmed content, served from a CDN.
 - Still images instead of motion for visitors who turn on reduced motion.
 
