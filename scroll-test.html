@@ -219,14 +219,36 @@
   });
 
   // Load order: every 8th frame of every scene (plus each last frame, where the joins are) first. The page starts once
-  // those are in, so every scene can already scrub coarsely; then every 4th, every 2nd, and the rest fill in.
-  // ponytail: fixed order, not prioritised around the scroll position; add that if slow connections need it.
+  // those are in, so every scene can already scrub coarsely. After that, each free download slot takes the missing
+  // frame nearest the scroll position (see nextJob), so what the viewer is about to see fills in first.
   const loaderMsg = document.getElementById('loader-msg');
-  const pass = f => f % 8 === 0 || f === FRAME_COUNT - 1 ? 0 : f % 4 === 0 ? 1 : f % 2 === 0 ? 2 : 3;
-  const queue = scenes.filter(s => s.scrub).flatMap(s => [...s.frames.keys()].map(f => ({ s, f })))
-    .sort((a, b) => pass(a.f) - pass(b.f)); // stable: page order within each pass
-  const firstJobs = queue.filter(j => pass(j.f) === 0), restJobs = queue.filter(j => pass(j.f) > 0);
+  const scrubScenes = scenes.filter(s => s.scrub);
+  scrubScenes.forEach(s => { s.loading = new Set(); s.failed = new Set(); });
+  const coarse = f => f % 8 === 0 || f === FRAME_COUNT - 1;
+  const firstJobs = scrubScenes.flatMap(s => [...s.frames.keys()].filter(coarse).map(f => ({ s, f })));
   let firstDone = 0;
+
+  // Missing frame of s nearest f, looking ahead (down the page) before behind; -1 when the scene is complete.
+  function nearestMissing(s, f) {
+    for (let d = 0; d < FRAME_COUNT; d++) for (const g of [f + d, f - d]) {
+      if (g >= 0 && g < FRAME_COUNT && !s.frames[g] && !s.loading.has(g) && !s.failed.has(g)) return g;
+    }
+    return -1;
+  }
+
+  // The scene at the scroll position from its playhead outward, then the scenes below it from their first frame,
+  // then the scenes above from their last.
+  function nextJob() {
+    const at = scenes.findLastIndex(s => smoothY >= s.top - s.fade);
+    const below = scrubScenes.filter(s => scenes.indexOf(s) >= at);
+    const above = scrubScenes.filter(s => scenes.indexOf(s) < at).reverse();
+    for (const s of [...below, ...above]) {
+      const from = s.target ?? (below.includes(s) ? 0 : FRAME_COUNT - 1);
+      const f = nearestMissing(s, from);
+      if (f >= 0) return { s, f };
+    }
+    return null;
+  }
 
   // A frame that fails is retried once, a moment later and under a new URL: right after a deploy the CDN can briefly
   // answer 404, and that answer gets the same long cache lifetime as the frames.
@@ -242,14 +264,19 @@
       }
       s.frames[f] = img;
     }, () => retry
-      ? console.warn(`Frame failed to load: ${img.src}`) // the nearest loaded frame stands in for it
+      ? (s.failed.add(f), console.warn(`Frame failed to load: ${img.src}`)) // the nearest loaded frame stands in for it
       : new Promise(r => setTimeout(r, RETRY_MS)).then(() => loadFrame({ s, f }, true)));
   }
 
-  async function loadAll(jobs, onEach) {
-    let next = 0;
+  // PARALLEL download slots; each takes the next job from take() until it returns nothing.
+  async function runSlots(take, onEach) {
     await Promise.all(Array.from({ length: PARALLEL }, async () => {
-      while (next < jobs.length) { await loadFrame(jobs[next++]); onEach?.(); }
+      for (let job; (job = take());) {
+        job.s.loading.add(job.f);
+        await loadFrame(job);
+        job.s.loading.delete(job.f);
+        onEach?.();
+      }
     }));
   }
 
@@ -378,7 +405,8 @@
   }
   addEventListener('resize', measure);
 
-  loadAll(firstJobs, () => { loaderMsg.textContent = `Loading scenes… ${Math.round(++firstDone / firstJobs.length * 100)}%`; }).then(() => {
+  let nextFirst = 0;
+  runSlots(() => firstJobs[nextFirst++], () => { loaderMsg.textContent = `Loading scenes… ${Math.round(++firstDone / firstJobs.length * 100)}%`; }).then(() => {
     const empty = scenes.find(s => s.scrub && !s.frames.some(Boolean));
     if (empty) throw new Error(empty.el.dataset.src);
     measure();
@@ -386,7 +414,7 @@
     requestAnimationFrame(frame);
     loader.style.opacity = 0;
     setTimeout(() => loader.remove(), 700);
-    return loadAll(restJobs);
+    return runSlots(nextJob);
   }).catch(e => { loaderMsg.textContent = `Failed to load: ${e.message}`; });
 </script>
 </body>
