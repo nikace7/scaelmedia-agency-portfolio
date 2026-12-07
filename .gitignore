@@ -21,3 +21,5 @@ desktop.ini
 
 # Built demo folder (tools/build-demo.sh)
 dist/
+# Image sequences built from the clips (tools/make-frames.sh)
+assets/frames/
