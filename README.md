@@ -63,7 +63,7 @@ and `assets/video/mobile/`:
 python -m http.server 5173 --bind 127.0.0.1
 ```
 
-Open http://localhost:5173/scroll-test.html. Add `?tau=0` to compare against raw 1:1 scrubbing.
+Open http://localhost:5173/scroll-test.html. Add `?tau=0` to compare against raw 1:1 scrubbing, or `?debug` to show which clip is playing.
 Regenerate derived clips with `bash tools/grade-amber.sh` and `bash tools/make-mobile.sh` (requires ffmpeg).
 
 ## Rights
