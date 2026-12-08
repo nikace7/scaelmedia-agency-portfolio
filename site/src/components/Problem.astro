@@ -1,0 +1,86 @@
+---
+// "The problem", written as an email to the founder (copy doc v2, section 3). It scrolls over clip3: the letter
+// that came out of the hero's envelope spreads into the network of flows that the next sections explain.
+import Scene from './Scene.astro';
+
+const leaks = [
+  'Shoppers add to cart, leave, and nothing follows them up.',
+  "Emails go out only when there's a sale.",
+  'Emails land in spam, or get opened and ignored.',
+  'Nobody on the team has time to fix any of it.',
+];
+---
+<Scene frames="clip3-sheet-to-flows" length="330svh" class="problem-scene">
+  <div class="problem" id="problem">
+    <div class="wrap problem-grid">
+      <header class="problem-head">
+        <p class="eyebrow"><b>The problem</b></p>
+        <h2>You paid to get that customer. <em>Did they come back?</em></h2>
+      </header>
+
+      <article class="mail" aria-labelledby="mail-subject">
+        <dl class="mail-meta mono">
+          <div><dt>From</dt><dd>Scael Media</dd></div>
+          <div><dt>To</dt><dd>You, the founder</dd></div>
+          <div><dt>Subject</dt><dd id="mail-subject">Your customers bought once. Then what?</dd></div>
+        </dl>
+        <p class="tldr"><b class="mono">TL;DR</b> Your list already holds revenue. We build the system that collects it.</p>
+
+        <div class="mail-body">
+          <p>Hi there,</p>
+          <p>Ads keep finding you new buyers. But when they buy once and disappear, you pay again for the next sale.</p>
+          <p>Most stores we audit leak money in the same four places:</p>
+          <ol class="leaks">
+            {leaks.map((leak, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span>{leak}</li>)}
+          </ol>
+          <p>For the brands in our case studies, email grew to between 24% and 50% of store revenue. Yours can do the same work.</p>
+          <p class="sign">Scael Media</p>
+          <p class="ps"><b>P.S.</b> The audit is free. If email revenue doesn't rise at least 10% in your first 60 days with us, you get your fees back.</p>
+          <a class="btn" href="#book"><span>Get my free email audit</span></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</Scene>
+
+<style>
+  /* The copy scrolls up over the pinned clip; the last screen is left empty so the finished network shows alone. */
+  .problem { padding: 16svh 0 70svh; }
+  .problem-grid { display: grid; gap: var(--s-7); }
+  .problem-head { display: grid; gap: var(--s-5); }
+  .problem-head h2 { max-width: 13ch; }
+
+  /* A plain light email, the way it lands in an inbox: the section itself is the proof that we write them. */
+  .mail {
+    max-width: 36rem; background: var(--bone); color: var(--ink); border-radius: var(--radius);
+    box-shadow: 0 2.5rem 5rem -2rem rgba(0, 0, 0, .7);
+  }
+  .mail-meta { margin: 0; padding: var(--s-4) var(--s-6); font-size: var(--step--2); border-bottom: 1px solid rgba(10, 9, 8, .14); }
+  .mail-meta div { display: grid; grid-template-columns: 4.5rem 1fr; padding-block: var(--s-1); }
+  .mail-meta dt { color: #6B655C; }
+  .mail-meta dd { margin: 0; }
+  .mail-meta #mail-subject { font-weight: 600; }
+  .tldr { padding: var(--s-4) var(--s-6); background: #E2DACB; font-size: var(--step--1); line-height: 1.5; }
+  .tldr b { margin-right: var(--s-2); font-size: var(--step--2); font-weight: 600; }
+
+  .mail-body { padding: var(--s-6) var(--s-6) var(--s-7); line-height: 1.6; text-wrap: pretty; }
+  .leaks { margin: var(--s-5) 0; padding: 0; list-style: none; border-top: 1px solid rgba(10, 9, 8, .14); }
+  .leaks li { display: grid; grid-template-columns: 2.5rem 1fr; padding-block: var(--s-3); border-bottom: 1px solid rgba(10, 9, 8, .14); }
+  .leaks .mono { font-size: var(--step--2); line-height: 2.1; color: #6B655C; }
+  .sign { font: italic 300 var(--step-1)/1.2 var(--font-display); }
+  .ps { font-size: var(--step--1); color: #3A3631; }
+  .ps b { font-weight: 600; }
+  .mail .btn { margin-top: var(--s-6); }
+  /* The button's usual bone hover would vanish on the bone email. */
+  .mail .btn:hover { background: var(--ink); color: var(--bone); }
+  .mail .btn:active { background: var(--ink-3); color: var(--bone); }
+
+  /* Wide screens: copy on the left, and the clip sits right of centre so the network grows beside the email.
+     Once the email has scrolled away (the last 30% of the scroll) it glides back to the centre, uncropped. */
+  @media (orientation: landscape) and (min-width: 60rem) {
+    .problem-grid { grid-template-columns: minmax(0, 36rem); }
+    :global(.problem-scene .scene-stage :is(canvas, video)) {
+      transform: translateX(calc(18% * (1 - max(var(--p, 0) - .7, 0) / .3)));
+    }
+  }
+</style>
