@@ -12,6 +12,15 @@ import WhyScael from '../components/WhyScael.astro';
 import Guarantee from '../components/Guarantee.astro';
 import ClientWords from '../components/ClientWords.astro';
 import Faq from '../components/Faq.astro';
+import Plans from '../components/Plans.astro';
+import BookCta from '../components/BookCta.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Services from '../components/Services.astro';
+import FlowExplorer from '../components/FlowExplorer.astro';
+const orgLd = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Organization', name: 'Scael Media', url: Astro.site?.href,
+  description: 'Email and SMS retention agency for DTC brands.',
+});
 // ponytail: noindex until launch. Sections after the hero arrive one by one in phase 2.
 ---
 <Base
@@ -19,6 +28,7 @@ import Faq from '../components/Faq.astro';
   description="We write, design and send the emails and texts that bring your buyers back. At least 10% more email revenue in 60 days, or your fees back."
   noindex
 >
+  <script slot="head" type="application/ld+json" set:html={orgLd} />
   <SiteHeader />
   <main id="main">
     <Scene frames="clip2-envelope-opens" loop="clip1-hero-loop-pingpong.mp4" length="340svh" eager class="hero-scene">
@@ -47,19 +57,20 @@ import Faq from '../components/Faq.astro';
     <ProofBar />
     <Problem />
     <EmailReel />
+    <Services />
+    <FlowExplorer />
     <Results />
     <ProfitCalculator />
     <FirstNinetyDays />
     <WhyScael />
     <ClientWords />
     <Guarantee />
+    <Plans />
     <Faq />
 
-    <section class="wrap next">
-      <p class="eyebrow"><b>In build</b><span>Next: Final call and booking</span></p>
-      <a class="more" href="/styleguide/">Open the style sheet</a>
-    </section>
+    <BookCta />
   </main>
+  <SiteFooter />
 </Base>
 
 <style>
@@ -91,7 +102,6 @@ import Faq from '../components/Faq.astro';
     }
   }
 
-  .next { display: grid; gap: var(--s-5); padding-block: var(--s-9); }
 
   @media (max-width: 60rem) {
     .hero-grid { grid-template-columns: minmax(0, 1fr); }

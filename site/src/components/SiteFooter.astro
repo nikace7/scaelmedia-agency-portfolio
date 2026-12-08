@@ -1,0 +1,34 @@
+---
+import { HELLO_EMAIL } from '../config';
+const year = new Date().getFullYear();
+const links = [
+  { href: '/work/', label: 'All our email designs' },
+  { href: '/book/', label: 'Book a free audit' },
+  { href: '/privacy/', label: 'Privacy' },
+  { href: '/terms/', label: 'Terms' },
+];
+---
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="wordmark" href="/">Scael Media</a>
+      <p class="small">Email and SMS retention for DTC brands doing 80K USD or more a month.</p>
+    </div>
+    <ul class="footer-links">{links.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    <p class="small contact">{HELLO_EMAIL ? <a class="link" href={`mailto:${HELLO_EMAIL}`}>{HELLO_EMAIL}</a> : <span class="tbc">[hello@ address]</span>}</p>
+    <p class="mono legal">© {year} Scael Media</p>
+  </div>
+</footer>
+
+<style>
+  /* Positioned, so it paints over the fixed scene backdrop like the sections do. */
+  .site-footer { position: relative; background: var(--ink); border-top: 1px solid var(--rule); }
+  .footer-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-6) var(--s-8); padding-block: var(--s-8) var(--s-7); }
+  .footer-brand { display: grid; gap: var(--s-3); max-width: 24rem; }
+  .wordmark { font: 360 var(--step-2)/1 var(--font-display); letter-spacing: -.02em; text-decoration: none; }
+  .footer-links { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+  .footer-links a { color: var(--bone-2); font-size: var(--step--1); text-decoration: none; }
+  .footer-links a:hover { color: var(--bone); }
+  .legal { grid-column: 1 / -1; padding-top: var(--s-5); border-top: 1px solid var(--rule); font-size: var(--step--2); color: var(--ash); }
+  @media (max-width: 52rem) { .footer-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

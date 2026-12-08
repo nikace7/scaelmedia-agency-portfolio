@@ -1,0 +1,22 @@
+---
+// Where Cal.com sends people after they book (set this page as the booking's redirect in Cal.com).
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+---
+<Base title="You're booked · Scael Media" description="Your free email audit is booked." noindex>
+  <SiteHeader />
+  <main id="main" class="wrap page">
+    <p class="eyebrow"><b>Booked</b></p>
+    <h1>You’re booked.</h1>
+    <p class="lede">Your calendar invite is on its way. Before the call we’ll look through your account, so it helps to have Klaviyo access ready.</p>
+    <p class="small"><span class="tbc">[Calendar invite note]</span></p>
+    <a class="more" href="/#work">While you wait, see designs we’ve built</a>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .page { display: grid; gap: var(--s-5); justify-items: start; min-height: 80svh; align-content: center; padding-block: calc(4rem + var(--s-9)) var(--s-10); }
+  .page h1 { font-size: var(--step-5); }
+</style>

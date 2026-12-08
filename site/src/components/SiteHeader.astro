@@ -1,11 +1,14 @@
 ---
 // ponytail: phones show the wordmark and the booking button only; add a menu when the section links matter there.
+// Section links point at the landing page, so they work from every page; the booking button stays in place there.
 const links = [
-  { href: '#work', label: 'Work' },
-  { href: '#results', label: 'Results' },
-  { href: '#process', label: 'Process' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '/#work', label: 'Work' },
+  { href: '/#results', label: 'Results' },
+  { href: '/#process', label: 'Process' },
+  { href: '/#plans', label: 'Plans' },
+  { href: '/#faq', label: 'FAQ' },
 ];
+const bookHref = Astro.url.pathname === '/' ? '#book' : '/book/';
 ---
 <header class="site-header">
   <nav class="wrap" aria-label="Main">
@@ -13,7 +16,7 @@ const links = [
     <ul>
       {links.map(l => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
-    <a class="btn btn--sm" href="#book"><span>Get my free email audit</span></a>
+    <a class="btn btn--sm" href={bookHref}><span>Get my free email audit</span></a>
   </nav>
 </header>
 

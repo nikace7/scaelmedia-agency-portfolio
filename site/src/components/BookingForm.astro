@@ -1,0 +1,195 @@
+---
+// The booking form, one question per screen (copy doc, section 13). Five short steps, then Cal.com to pick a time,
+// with the answers passed along as the booking's notes. Stores under the minimum get a polite "not yet" instead.
+// Without JavaScript the questions show, but the form cannot be sent (so answers never land in a URL); the email
+// option below it is the way in.
+import { CAL_LINK, HELLO_EMAIL } from '../config';
+
+interface Props { id?: string }
+const { id = 'booking' } = Astro.props;
+
+const revenue = [
+  { value: 'under-80k', label: 'Under 80K USD', fit: false },
+  { value: '80k-250k', label: '80K–250K USD', fit: true },
+  { value: '250k-1m', label: '250K–1M USD', fit: true },
+  { value: '1m-plus', label: '1M USD or more', fit: true },
+];
+const platforms = ['Klaviyo', 'Another platform', 'None yet'];
+const problems = ['Customers buy once and don’t return', 'Carts get abandoned', 'Emails don’t get opened', 'No time to run email', 'Something else'];
+const TOTAL = 5;
+---
+<div class="booking" data-booking data-cal={CAL_LINK ?? undefined} id={id}>
+  <form class="booking-form" novalidate data-form>
+    <p class="mono progress" aria-live="polite"><span data-progress>Step 1 of {TOTAL}</span> · about 2 minutes</p>
+
+    <fieldset class="step field" data-step="1">
+      <legend class="q">What does your store make in a month?</legend>
+      <div class="choices">
+        {revenue.map(r => (
+          <label class="choice"><input type="radio" name="revenue" value={r.value} data-fit={String(r.fit)} required />{r.label}</label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="step field" data-step="2">
+      <legend class="q"><label for={`${id}-url`}>What’s your store’s web address?</label></legend>
+      <input class="input" id={`${id}-url`} name="store" type="text" inputmode="url" autocomplete="url" placeholder="yourstore.com" required aria-describedby={`${id}-url-err`} />
+      <span class="error" id={`${id}-url-err`} hidden>Add your store’s address, like yourstore.com</span>
+    </fieldset>
+
+    <fieldset class="step field" data-step="3">
+      <legend class="q">Which email platform do you use?</legend>
+      <div class="choices">
+        {platforms.map(p => <label class="choice"><input type="radio" name="platform" value={p} required />{p}</label>)}
+      </div>
+    </fieldset>
+
+    <fieldset class="step field" data-step="4">
+      <legend class="q">What’s the biggest problem right now?</legend>
+      <div class="choices">
+        {problems.map(p => <label class="choice"><input type="radio" name="problem" value={p} required />{p}</label>)}
+      </div>
+    </fieldset>
+
+    <fieldset class="step field" data-step="5">
+      <legend class="q">Where should we send the invite?</legend>
+      <div class="pair">
+        <div class="field">
+          <label for={`${id}-name`}>Your name</label>
+          <input class="input" id={`${id}-name`} name="name" type="text" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for={`${id}-email`}>Work email</label>
+          <input class="input" id={`${id}-email`} name="email" type="email" autocomplete="email" required aria-describedby={`${id}-email-err`} />
+          <span class="error" id={`${id}-email-err`} hidden>That email looks incomplete, like name@yourstore.com</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <noscript><p class="outcome-p">To book, email us: {HELLO_EMAIL ?? '[hello@ address]'}</p></noscript>
+    <div class="nav">
+      <button class="toggle" type="button" data-back hidden>Back</button>
+      <button class="toggle" type="button" data-next hidden>Next</button>
+      <button class="btn" type="submit" data-submit hidden><span>Pick a time for my audit</span></button>
+    </div>
+  </form>
+
+  <div class="outcome" data-notyet hidden tabindex="-1">
+    <p class="eyebrow"><b>Not quite yet</b></p>
+    <p class="outcome-h">You’re not quite at the size where our service pays for itself yet.</p>
+    <p class="outcome-p">Our free guide to the four flows to set up first gets you ready for when you are. <span class="tbc">[Guide link, once the guide is written]</span></p>
+    <button class="toggle" type="button" data-restart>Change my answer</button>
+  </div>
+
+  <div class="outcome" data-offline hidden tabindex="-1">
+    <p class="eyebrow"><b>Thanks</b></p>
+    <p class="outcome-h">Online booking opens soon.</p>
+    <p class="outcome-p">Email us and we’ll set up a time that suits you: {HELLO_EMAIL ? <a class="link" href={`mailto:${HELLO_EMAIL}`}>{HELLO_EMAIL}</a> : <span class="tbc">[hello@ address]</span>}</p>
+  </div>
+</div>
+
+<script>
+  // One question per screen. Choices move on by themselves; typed answers use Next. Back never loses an answer.
+  const ADVANCE_MS = 220; // a beat to see the choice land before the next question
+  const looksLikeSite = (v: string) => /^\S+\.\S{2,}$/.test(v.trim().replace(/^https?:\/\//, ''));
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-booking]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+    const back = form.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const progress = form.querySelector<HTMLElement>('[data-progress]')!;
+    const notYet = root.querySelector<HTMLElement>('[data-notyet]')!;
+    const offline = root.querySelector<HTMLElement>('[data-offline]')!;
+    let at = 0;
+    root.classList.add('is-stepped');
+
+    const show = (i: number, focus = true) => {
+      at = Math.max(0, Math.min(i, steps.length - 1));
+      steps.forEach((s, j) => { s.hidden = j !== at; });
+      progress.textContent = `Step ${at + 1} of ${steps.length}`;
+      back.hidden = at === 0;
+      const typed = !steps[at].querySelector('input[type=radio]');
+      next.hidden = !typed || at === steps.length - 1;
+      submit.hidden = at !== steps.length - 1;
+      if (focus) steps[at].querySelector<HTMLInputElement>('input:checked, input')?.focus({ preventScroll: true });
+    };
+
+    // A step is done when its inputs are valid; text steps also say what is wrong under the field.
+    const stepOk = (i: number) => {
+      let ok = true;
+      for (const input of steps[i].querySelectorAll<HTMLInputElement>('input')) {
+        const err = input.getAttribute('aria-describedby');
+        const bad = input.name === 'store' ? !looksLikeSite(input.value) : !input.checkValidity() && input.type !== 'radio';
+        if (input.type === 'radio') { if (!steps[i].querySelector('input:checked')) ok = false; continue; }
+        input.closest('.field')?.toggleAttribute('data-invalid', bad);
+        input.setAttribute('aria-invalid', String(bad));
+        if (err) document.getElementById(err)!.hidden = !bad;
+        if (bad) { ok = false; input.focus(); }
+      }
+      return ok;
+    };
+
+    const outcome = (panel: HTMLElement) => {
+      form.hidden = true;
+      panel.hidden = false;
+      panel.focus();
+    };
+
+    form.addEventListener('change', ev => {
+      const input = ev.target as HTMLInputElement;
+      if (input.type !== 'radio') return;
+      if (input.name === 'revenue' && input.dataset.fit === 'false') { setTimeout(() => outcome(notYet), ADVANCE_MS); return; }
+      setTimeout(() => show(at + 1), ADVANCE_MS);
+    });
+    next.addEventListener('click', () => { if (stepOk(at)) show(at + 1); });
+    back.addEventListener('click', () => show(at - 1));
+    // Enter in a text field moves on instead of submitting early.
+    form.addEventListener('keydown', ev => {
+      if (ev.key !== 'Enter' || at === steps.length - 1 || !(ev.target instanceof HTMLInputElement)) return;
+      ev.preventDefault();
+      if (stepOk(at)) show(at + 1);
+    });
+    root.querySelector('[data-restart]')!.addEventListener('click', () => {
+      notYet.hidden = true;
+      form.hidden = false;
+      show(0);
+    });
+
+    form.addEventListener('submit', ev => {
+      ev.preventDefault();
+      if (!steps.every((_, i) => stepOk(i) || (show(i), false))) return;
+      const data = new FormData(form);
+      const cal = root.dataset.cal;
+      if (!cal) { outcome(offline); return; }
+      // ponytail: Cal.com's documented prefill parameters carry the answers to the booking page. Swap for the
+      // inline embed if the booking should stay on this site.
+      const notes = `Revenue: ${data.get('revenue')}\nStore: ${data.get('store')}\nPlatform: ${data.get('platform')}\nBiggest problem: ${data.get('problem')}`;
+      const url = new URL(`https://cal.com/${cal}`);
+      url.search = new URLSearchParams({ name: String(data.get('name')), email: String(data.get('email')), notes }).toString();
+      location.assign(url);
+    });
+
+    show(0, false);
+  }
+</script>
+
+<style>
+  .booking { width: 100%; max-width: 36rem; }
+  .booking-form { display: grid; gap: var(--s-6); }
+  .progress { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
+  /* Without JavaScript every step shows, spaced apart; with it, one at a time. */
+  .booking:not(.is-stepped) .step + .step { margin-top: var(--s-6); }
+  .booking:not(.is-stepped) .progress { display: none; }
+  .booking .q, .booking .q label { margin-bottom: var(--s-4); font: 360 var(--step-2)/1.15 var(--font-display); color: var(--bone); letter-spacing: -.012em; }
+  .pair { display: grid; gap: var(--s-4); }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+  .nav .btn { margin-left: auto; }
+  .nav .toggle[data-back] { margin-right: auto; }
+  .is-stepped .nav .toggle[data-next] { margin-left: auto; }
+
+  .outcome { display: grid; gap: var(--s-4); justify-items: start; outline: none; }
+  .outcome-h { font: 360 var(--step-2)/1.15 var(--font-display); color: var(--bone); letter-spacing: -.012em; }
+  .outcome-p { color: var(--bone-2); text-wrap: pretty; }
+</style>
