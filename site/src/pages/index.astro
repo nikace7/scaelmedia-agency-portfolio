@@ -1,11 +1,89 @@
 ---
 import Base from '../layouts/Base.astro';
-// ponytail: holding page until phase 2 builds the landing page here.
+import SiteHeader from '../components/SiteHeader.astro';
+import Scene from '../components/Scene.astro';
+// ponytail: noindex until launch. Sections after the hero arrive one by one in phase 2.
 ---
-<Base title="Scael Media" description="Email and SMS retention for DTC brands." noindex>
-  <main id="main" class="wrap" style="min-height: 100svh; display: grid; align-content: center; gap: var(--s-6)">
-    <p class="eyebrow"><b>Scael Media</b><span>In build</span></p>
-    <h1>Site in <em>build.</em></h1>
-    <a class="more" href="/styleguide">Open the style sheet</a>
+<Base
+  title="Scael Media: email and SMS retention for DTC brands"
+  description="We help DTC brands convert and retain more customers through email and SMS. At least 10% more email revenue in 60 days, or your fees back."
+  noindex
+>
+  <SiteHeader />
+  <main id="main">
+    <Scene frames="clip2-envelope-opens" loop="clip1-hero-loop-pingpong.mp4" length="340svh" eager class="hero-scene">
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow"><b>For DTC brands</b><span>Doing $80K+ a month</span></p>
+            <h1>Increase profit, customer retention, and <em>lifetime value.</em></h1>
+            <p class="lede">We help DTC brands convert and retain more customers to maximize online revenue through email and SMS.</p>
+            <div class="hero-act">
+              <a class="btn" href="#book"><span>Book a free audit</span><small>[30] min</small></a>
+              <p class="small">At least 10% more email revenue in 60 days, <br />or your fees back.</p>
+            </div>
+            <p class="hero-trust mono">[Founder photos] · [Rating, number of reviews]</p>
+          </div>
+          <a class="hero-proof proof" href="#results">
+            <span class="eyebrow"><b>Latest result</b><span>Women's fashion</span></span>
+            <span class="figure">$138,828</span>
+            <span class="what">from email in 49 days, starting from under $1K.</span>
+            <span class="more">Read how</span>
+          </a>
+        </div>
+      </div>
+    </Scene>
+
+    <section class="wrap next">
+      <p class="eyebrow"><b>In build</b><span>Next: Designs we've built</span></p>
+      <a class="more" href="/styleguide/">Open the style sheet</a>
+    </section>
   </main>
 </Base>
+
+<style>
+  /* The copy fills the first screen and scrolls away as the envelope opens behind it. The gradient travels with it. */
+  .hero {
+    min-height: 100svh; display: flex; align-items: flex-end;
+    padding: calc(4rem + var(--s-7)) 0 var(--s-8);
+    background: linear-gradient(to top, var(--ink) 0%, rgba(10, 9, 8, .82) 30%, transparent 70%);
+  }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: var(--s-7) var(--s-9); align-items: end; }
+  .hero-copy { display: grid; gap: var(--s-5); }
+  /* Sized by the screen's height too, so the whole hero fits the first screen on short laptops. */
+  .hero-copy h1 { max-width: 17ch; font-size: clamp(2.75rem, min(7vw, 10.5svh), 7.5rem); }
+  .hero-copy .lede { max-width: 32rem; }
+  .hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-5); margin-top: var(--s-3); }
+  .hero-act .small { color: var(--bone-2); line-height: 1.45; }
+  .hero-trust { font-size: var(--step--2); color: var(--ash); }
+
+  .hero-proof { padding-top: var(--s-4); border-top: 1px solid var(--rule-strong); text-decoration: none; }
+  .hero-proof .figure { font-size: var(--step-3); }
+  .hero-proof:hover .more { background-size: 100% 1px, 100% 1px; }
+
+  /* Wide screens: the envelope waits up and to the right of the headline, then glides to the centre as the copy
+     leaves (the first quarter of the scroll), so the seal never sits behind the words. */
+  @media (orientation: landscape) and (min-width: 60rem) {
+    :global(.hero-scene .scene-stage :is(canvas, video)) {
+      --off: calc(1 - min(var(--p, 0) * 4, 1));
+      transform: translate(calc(var(--off) * 17%), calc(var(--off) * -9%)) scale(calc(1 - var(--off) * .12));
+    }
+  }
+
+  .next { display: grid; gap: var(--s-5); padding-block: var(--s-9); }
+
+  @media (max-width: 60rem) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-proof { max-width: 22rem; }
+  }
+  /* Phones: the envelope holds the top of the first screen and the copy starts under it, continuing below the fold
+     (the header keeps the booking button in view). The envelope drops to the centre as the copy leaves. */
+  @media (orientation: portrait) {
+    .hero { align-items: flex-start; padding-top: 44svh; background: linear-gradient(transparent 34svh, rgba(10, 9, 8, .9) 46svh, var(--ink) 70svh); }
+    .hero-act .small br { display: none; }
+    :global(.hero-scene .scene-stage :is(canvas, video)) {
+      --off: calc(1 - min(var(--p, 0) * 4, 1));
+      transform: translateY(calc(var(--off) * -19%)) scale(calc(1 - var(--off) * .1));
+    }
+  }
+</style>

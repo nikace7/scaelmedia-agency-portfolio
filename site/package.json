@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "predev": "node scripts/copy-scenes.mjs",
     "build": "astro check && astro build",
+    "prebuild": "node scripts/copy-scenes.mjs",
     "preview": "astro preview",
     "deploy": "npm run build && wrangler deploy"
   },

@@ -1,0 +1,32 @@
+---
+// ponytail: phones show the wordmark and the booking button only; add a menu when the section links matter there.
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#results', label: 'Results' },
+  { href: '#process', label: 'Process' },
+  { href: '#faq', label: 'FAQ' },
+];
+---
+<header class="site-header">
+  <nav class="wrap" aria-label="Main">
+    <a class="wordmark" href="/">Scael Media</a>
+    <ul>
+      {links.map(l => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+    <a class="btn btn--sm" href="#book"><span>Book a free audit</span></a>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: fixed; inset: 0 0 auto; z-index: 10;
+    background: rgba(10, 9, 8, .55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--rule);
+  }
+  nav { display: flex; align-items: center; gap: var(--s-6); min-height: 4rem; }
+  .wordmark { margin-right: auto; font: 360 var(--step-1)/1 var(--font-display); letter-spacing: -.02em; text-decoration: none; }
+  ul { display: flex; gap: var(--s-6); margin: 0; padding: 0; list-style: none; }
+  ul a { color: var(--bone-2); font-size: var(--step--1); text-decoration: none; transition: color var(--t-fast); }
+  ul a:hover { color: var(--bone); }
+  @media (max-width: 48rem) { ul { display: none; } }
+</style>

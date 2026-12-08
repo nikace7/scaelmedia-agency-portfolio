@@ -1,0 +1,102 @@
+---
+// A rendered 3D clip pinned behind its section, played by scrolling through the section.
+// The slot is normal page content that scrolls up over the pinned clip. The section's progress (0 at its top,
+// 1 once its last screen is reached) is exposed as --p, so styles can follow the clip without more script.
+interface Props {
+  /** Frame folder name in public/scenes, e.g. clip2-envelope-opens */
+  frames: string;
+  /** Optional idle loop shown before scrolling in, e.g. clip1-hero-loop-pingpong.mp4 */
+  loop?: string;
+  /** Scroll length of the section; the clip plays across all but its last screen. */
+  length?: string;
+  /** Start loading at once instead of when the section comes near (the hero). */
+  eager?: boolean;
+  class?: string;
+}
+const { frames, loop, length = '300svh', eager = false, class: className } = Astro.props;
+---
+<section class:list={['scene', className]} style={`--length: ${length}`} data-scene={frames} data-loop={loop} data-eager={eager || undefined}>
+  <div class="scene-stage" aria-hidden="true">
+    <canvas></canvas>
+    {loop && <video muted loop playsinline preload={eager ? 'auto' : 'none'}></video>}
+  </div>
+  <div class="scene-content">
+    <slot />
+  </div>
+</section>
+
+<script>
+  import { FramePlayer } from '../scripts/frame-player';
+
+  const params = new URLSearchParams(location.search);
+  // ?motion plays the clips on a machine with animations turned off, for testing.
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !params.has('motion');
+  // Portrait screens get the 9:16 renders (decided once, at load).
+  const DIR = matchMedia('(orientation: portrait)').matches ? '/scenes/mobile' : '/scenes';
+  // Seconds the visuals take to glide to the scroll position, so wheel ticks become one continuous move.
+  // The page itself scrolls natively; only the clip eases.
+  const TAU = REDUCED ? 0 : 0.35;
+  const FRAME_COUNT = 188; // every clip is 8 s at 24 fps
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-scene]')) {
+    const canvas = el.querySelector('canvas')!;
+    const video = el.querySelector('video');
+    const player = new FramePlayer(canvas, `${DIR}/${el.dataset.scene}`, FRAME_COUNT);
+    let shown = -1;
+    let last = 0;
+    let active = false;
+
+    if (video) {
+      video.poster = `${DIR}/${el.dataset.scene}/000.webp`; // the loop starts on the clip's first frame
+      video.src = `${DIR}/${el.dataset.loop}`;
+      // Reduced motion keeps the poster as a still. Autoplay can also be refused (low-power mode): the poster stays then too.
+      if (!REDUCED) video.play().catch(() => {});
+    }
+    if (el.dataset.eager !== undefined) player.load();
+
+    const tick = (now: number) => {
+      if (!active) return;
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      const r = el.getBoundingClientRect();
+      const p = Math.min(Math.max(-r.top / Math.max(r.height - innerHeight, 1), 0), 1);
+      shown = shown < 0 || !TAU ? p : shown + (p - shown) * (1 - Math.exp(-dt / TAU));
+      if (Math.abs(p - shown) < 1e-4) shown = p;
+      el.style.setProperty('--p', shown.toFixed(4));
+      player.show(REDUCED ? 1 : shown); // reduced motion: the clip's last frame, as a still
+      requestAnimationFrame(tick);
+    };
+
+    // Within two screens: load frames and keep the clip in step. Further away: free the decoded frames.
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        player.load();
+        if (!active) { active = true; last = performance.now(); requestAnimationFrame(tick); }
+      } else {
+        active = false;
+        player.release();
+      }
+    }, { rootMargin: '200% 0px' }).observe(el);
+  }
+</script>
+
+<style>
+  .scene { position: relative; height: var(--length); }
+  .scene-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--ink); }
+  .scene-stage :is(canvas, video) {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    /* Fade the render's edges into the page so its glow never shows a box. */
+    -webkit-mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
+            mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
+  }
+  /* The idle loop hands over to the scrubbed clip within the first few percent of scroll. */
+  .scene-stage video { opacity: calc(1 - var(--p, 0) * 16); }
+  /* Content starts on top of the pinned stage and scrolls up over it. */
+  .scene-content { position: relative; margin-top: -100svh; }
+
+  @media (orientation: portrait) {
+    /* 9:16 renders fill the screen edge to edge; their background is pure black. */
+    .scene-stage { background: #000; }
+    .scene-stage :is(canvas, video) { -webkit-mask-image: none; mask-image: none; }
+  }
+</style>
