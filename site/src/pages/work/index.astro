@@ -1,0 +1,101 @@
+---
+// Every email design, filterable by type; each opens full size in the reader.
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import EmailReader from '../../components/EmailReader.astro';
+import { allEmails, kinds } from '../../data/emails';
+
+const shown = kinds.filter(k => allEmails.some(e => e.kind === k));
+const slug = (k: string) => k.toLowerCase().replace(/\s+/g, '-');
+---
+<Base title="Email designs · Scael Media" description={`${allEmails.length} email designs for DTC brands: welcome, launch, sale, loyalty and education emails.`}>
+  <SiteHeader />
+  <main id="main" class="wrap work">
+    <header class="work-head">
+      <p class="eyebrow"><b>The work</b><span>{allEmails.length} emails</span></p>
+      <h1>Emails people scroll through.</h1>
+      <p class="lede">Every design here was built for a real store. Open one to read it in full, the way it lands on a phone.</p>
+    </header>
+
+    <fieldset class="filters" data-filters>
+      <legend class="visually-hidden">Show emails of type</legend>
+      <label><input type="radio" name="kind" value="all" checked /><span>All</span></label>
+      {shown.map(k => <label><input type="radio" name="kind" value={slug(k)} /><span>{k}</span></label>)}
+    </fieldset>
+
+    <ul class="gallery" role="list">
+      {allEmails.map((e, i) => (
+        <li data-kind={slug(e.kind)}>
+          <button type="button" class="card" data-open={i} aria-label={`Read the ${e.brand} email: ${e.type}`}>
+            <span class="thumb"><img src={`/emails/${e.slug}.webp`} alt="" width="600" height={e.height} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" /></span>
+            <span class="meta">
+              <span class="brand">{e.brand}</span>
+              <span class="mono kind">{e.industry} · {e.type}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p class="mono count" aria-live="polite" data-count></p>
+
+    <section class="work-cta">
+      <h2>Want emails like these for your store?</h2>
+      <a class="btn" href="/book/"><span>Get my free email audit</span></a>
+    </section>
+  </main>
+  <SiteFooter />
+  <EmailReader emails={allEmails} />
+</Base>
+
+<script>
+  const filters = document.querySelector<HTMLFieldSetElement>('[data-filters]');
+  const items = [...document.querySelectorAll<HTMLLIElement>('.gallery li')];
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  filters?.addEventListener('change', ev => {
+    const kind = (ev.target as HTMLInputElement).value;
+    let n = 0;
+    for (const li of items) {
+      li.hidden = kind !== 'all' && li.dataset.kind !== kind;
+      if (!li.hidden) n++;
+    }
+    if (count) count.textContent = `Showing ${n} of ${items.length}`;
+  });
+</script>
+
+<style>
+  .work { padding-block: calc(4rem + var(--s-9)) var(--s-10); display: grid; gap: var(--s-7); }
+  .work-head { display: grid; gap: var(--s-5); max-width: 44rem; }
+  .work-head h1 { font-size: var(--step-5); }
+
+  .filters { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0 0 var(--s-5); border: 0; border-bottom: 1px solid var(--rule); }
+  .filters label { position: relative; }
+  .filters input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .filters span {
+    display: block; padding: var(--s-2) var(--s-4); border: 1px solid var(--rule); border-radius: 2px;
+    font: 500 var(--step--2)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ash);
+  }
+  .filters input:hover + span { color: var(--bone); }
+  .filters input:checked + span { color: var(--ink); background: var(--bone); border-color: var(--bone); }
+  .filters input:focus-visible + span { outline: 2px solid var(--bone); outline-offset: 2px; }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 40%), 1fr)); gap: var(--s-7) var(--s-4); margin: 0; padding: 0; list-style: none; }
+  .card { display: grid; gap: var(--s-3); width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+  /* The top of each email, at phone proportions; hover glides a little further down it. */
+  .thumb { display: block; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 2px; background: #fff; }
+  .thumb img { width: 100%; height: auto; transition: transform .8s var(--ease-out); }
+  .card:hover .thumb img, .card:focus-visible .thumb img { transform: translateY(-12%); }
+  .card:focus-visible { outline: 2px solid var(--amber); outline-offset: 6px; }
+  .meta { display: grid; gap: var(--s-1); }
+  .brand { font: 360 var(--step-1)/1.1 var(--font-display); }
+  .kind { font-size: var(--step--2); color: var(--ash); }
+  .count { font-size: var(--step--2); color: var(--ash); }
+  .count:empty { display: none; }
+
+  .work-cta { display: grid; gap: var(--s-5); justify-items: start; padding-top: var(--s-8); border-top: 1px solid var(--rule); }
+  .work-cta h2 { font-size: var(--step-3); max-width: 18ch; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover .thumb img, .card:focus-visible .thumb img { transform: none; }
+  }
+</style>

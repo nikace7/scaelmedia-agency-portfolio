@@ -6,9 +6,10 @@ set -e
 src=${1:?Give the folder that holds the email design PNGs}
 out=site/public/emails
 mkdir -p "$out"
-# source file = name on the site. The eight picked for the landing page (docs/content-analysis.md, section 3c).
+# source file = name on the site. The first eight are on the landing page; the rest are in the /work gallery (docs/content-analysis.md, section 3c).
+# Left out: Email.png (still has lorem ipsum), Best_Seller.png (overlaps Social_Proof).
 while read -r file name; do
-  ffmpeg -v error -y -i "$src/$file" -vf "scale=600:-2:flags=lanczos" -c:v libwebp -quality 80 -compression_level 6 "$out/$name.webp"
+  ffmpeg -nostdin -v error -y -i "$src/$file" -vf "scale=600:-2:flags=lanczos" -c:v libwebp -quality 80 -compression_level 6 "$out/$name.webp"
   echo "$name.webp $(du -k "$out/$name.webp" | cut -f1) KB"
 done <<'EOF'
 niy.png jot-black-friday
@@ -19,4 +20,12 @@ gLeamin.png gleamin-offer
 image_64.png love-wellness-referral
 just_date.png just-date-welcome
 Sample_Email.png iqbar-education
+XX-1.png lamborghini-wine-launch
+Concept.png real-noni-welcome
+Sample_Email-1.png sanzo-flavours
+image_31.png health-ade-sale
+image_5_1.png kurk-intro
+Group_2.png copper-cow-black-friday
+XX.png in-good-taste-fathers-day
+XX-2.png highline-best-sellers
 EOF

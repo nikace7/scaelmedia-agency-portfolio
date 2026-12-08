@@ -1,0 +1,91 @@
+---
+// One email at a time, full size in a plain phone frame, with Prev / Next through the list it is given.
+// Any element with data-open="<index into that list>" opens it. One reader per page.
+import type { Email } from '../data/emails';
+
+interface Props { emails: readonly Email[] }
+const { emails } = Astro.props;
+const data = JSON.stringify(emails.map(e => ({ slug: e.slug, brand: e.brand, label: `${e.industry} · ${e.type}`, height: e.height, alt: e.alt })));
+---
+<dialog class="reader" aria-labelledby="reader-brand" data-reader data-emails={data}>
+  <div class="reader-head">
+    <div>
+      <p class="reader-brand" id="reader-brand" data-brand></p>
+      <p class="mono reader-type" data-type></p>
+    </div>
+    <button class="toggle mono" type="button" data-close>Close</button>
+  </div>
+  <div class="reader-phone" tabindex="0" aria-label="The email; scroll to read it">
+    <img alt="" width="600" data-img />
+  </div>
+  <div class="reader-nav">
+    <button class="toggle mono" type="button" data-prev>Prev</button>
+    <p class="mono reader-count" aria-live="polite" data-count></p>
+    <button class="toggle mono" type="button" data-next>Next</button>
+  </div>
+</dialog>
+
+<script>
+  interface ReaderEmail { slug: string; brand: string; label: string; height: number; alt: string }
+
+  const reader = document.querySelector<HTMLDialogElement>('[data-reader]');
+  if (reader) {
+    const emails: ReaderEmail[] = JSON.parse(reader.dataset.emails!);
+    const img = reader.querySelector<HTMLImageElement>('[data-img]')!;
+    const phone = reader.querySelector<HTMLElement>('.reader-phone')!;
+    const brand = reader.querySelector<HTMLElement>('[data-brand]')!;
+    const type = reader.querySelector<HTMLElement>('[data-type]')!;
+    const count = reader.querySelector<HTMLElement>('[data-count]')!;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let at = 0;
+
+    const show = (i: number) => {
+      at = (i + emails.length) % emails.length;
+      const e = emails[at];
+      img.src = `/emails/${e.slug}.webp`;
+      img.height = e.height;
+      img.alt = e.alt;
+      brand.textContent = e.brand;
+      type.textContent = e.label;
+      count.textContent = `${pad(at + 1)} / ${pad(emails.length)}`;
+      phone.scrollTop = 0;
+    };
+
+    document.addEventListener('click', ev => {
+      const opener = (ev.target as Element).closest<HTMLElement>('[data-open]');
+      if (!opener) return;
+      show(Number(opener.dataset.open));
+      reader.showModal();
+    });
+    reader.querySelector('[data-close]')!.addEventListener('click', () => reader.close());
+    reader.querySelector('[data-prev]')!.addEventListener('click', () => show(at - 1));
+    reader.querySelector('[data-next]')!.addEventListener('click', () => show(at + 1));
+    // A click on the backdrop (the dialog itself, outside its content) closes it; arrow keys page through.
+    reader.addEventListener('click', ev => { if (ev.target === reader) reader.close(); });
+    reader.addEventListener('keydown', ev => {
+      if (ev.key === 'ArrowLeft') show(at - 1);
+      if (ev.key === 'ArrowRight') show(at + 1);
+    });
+  }
+</script>
+
+<style>
+  .reader {
+    width: min(26rem, 100vw - 2 * var(--gutter)); max-height: 100svh; padding: 0; border: 0;
+    background: transparent; color: var(--bone); overflow: visible;
+  }
+  .reader::backdrop { background: rgba(10, 9, 8, .86); }
+  .reader[open] { display: grid; gap: var(--s-4); }
+  .reader-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s-4); }
+  .reader-brand { font: 360 var(--step-2)/1 var(--font-display); }
+  .reader-type { margin-top: var(--s-2); font-size: var(--step--2); color: var(--ash); }
+  .reader-phone {
+    height: min(42rem, 100svh - 12rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    border: 9px solid #24211E; border-radius: 34px; background: #fff;
+  }
+  .reader-phone::-webkit-scrollbar { display: none; }
+  .reader-phone img { width: 100%; height: auto; }
+  .reader-nav { display: flex; align-items: center; justify-content: space-between; }
+  .reader-count { font-size: var(--step--2); color: var(--ash); }
+  .reader .toggle { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; }
+</style>

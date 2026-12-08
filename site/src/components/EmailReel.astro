@@ -2,7 +2,8 @@
 // "Designs we've built", played over clip4: the flows network turns into a row of 3D phones, the clip comes to rest,
 // and the real emails light up on those same phones' screens. Hover previews an email in its phone; click or tap
 // opens it full size in a reader. The emails are warped onto the measured screens with a CSS matrix3d each.
-import { reelEmails } from '../data/emails';
+import { reelEmails, allEmails } from '../data/emails';
+import EmailReader from './EmailReader.astro';
 import { wideScreens, tallScreens } from '../data/phone-screens';
 import { quadMatrix } from '../lib/homography';
 import Scene from './Scene.astro';
@@ -18,7 +19,7 @@ const layers = [
   { set: wideScreens, name: 'wide', first: 0 },
   { set: tallScreens, name: 'tall', first: 1 },
 ];
-const readerData = JSON.stringify(reelEmails.map(e => ({ slug: e.slug, brand: e.brand, label: `${e.industry} · ${e.type}`, height: e.height })));
+const industries = new Set(allEmails.map(e => e.industry)).size;
 ---
 <Scene frames="clip4-flows-to-cards" length="400svh" hold={0.25} class="reel-scene">
   <div class="reel-runway">
@@ -26,8 +27,8 @@ const readerData = JSON.stringify(reelEmails.map(e => ({ slug: e.slug, brand: e.
     <header class="wrap reel-head">
       <h2 id="reel-h">Designs we've built</h2>
       <div class="reel-aside">
-        <p class="reel-line">17 emails across 6 industries. Hover over a phone to preview it; click or tap to read it in full.</p>
-        <a class="more" href="/work/">See all 17 emails</a>
+        <p class="reel-line">{allEmails.length} emails across {industries} industries. Hover over a phone to preview it; click or tap to read it in full.</p>
+        <a class="more" href="/work/">See all {allEmails.length} emails</a>
       </div>
     </header>
   </div>
@@ -49,31 +50,12 @@ const readerData = JSON.stringify(reelEmails.map(e => ({ slug: e.slug, brand: e.
   </div>
 </Scene>
 
-<dialog class="reader" aria-labelledby="reader-brand" data-reader data-emails={readerData}>
-  <div class="reader-head">
-    <div>
-      <p class="reader-brand" id="reader-brand" data-brand></p>
-      <p class="mono reader-type" data-type></p>
-    </div>
-    <button class="toggle mono" type="button" data-close>Close</button>
-  </div>
-  <div class="reader-phone" tabindex="0" aria-label="The email; scroll to read it">
-    <img alt="" width="600" data-img />
-  </div>
-  <div class="reader-nav">
-    <button class="toggle mono" type="button" data-prev>Prev</button>
-    <p class="mono reader-count" aria-live="polite" data-count></p>
-    <button class="toggle mono" type="button" data-next>Next</button>
-  </div>
-</dialog>
+<EmailReader emails={reelEmails} />
 
 <script>
-  interface ReaderEmail { slug: string; brand: string; label: string; height: number }
-
   const screens = document.querySelector<HTMLElement>('[data-screens]');
-  const reader = document.querySelector<HTMLDialogElement>('[data-reader]');
 
-  if (screens && reader) {
+  if (screens) {
     // The 3D render fills the stage like object-fit: cover; each box of screens is scaled the same way.
     const stage = screens.parentElement!;
     const boxes = [...screens.querySelectorAll<HTMLElement>('.screen-box')];
@@ -83,45 +65,6 @@ const readerData = JSON.stringify(reelEmails.map(e => ({ slug: e.slug, brand: e.
         box.style.setProperty('--cover', String(cover));
       }
     }).observe(stage);
-
-
-    // The reader: one email at a time, full size, with Prev / Next through all of them.
-    const emails: ReaderEmail[] = JSON.parse(reader.dataset.emails!);
-    const img = reader.querySelector<HTMLImageElement>('[data-img]')!;
-    const phone = reader.querySelector<HTMLElement>('.reader-phone')!;
-    const brand = reader.querySelector<HTMLElement>('[data-brand]')!;
-    const type = reader.querySelector<HTMLElement>('[data-type]')!;
-    const count = reader.querySelector<HTMLElement>('[data-count]')!;
-    const pad = (n: number) => String(n).padStart(2, '0');
-    let at = 0;
-
-    const show = (i: number) => {
-      at = (i + emails.length) % emails.length;
-      const e = emails[at];
-      img.src = `/emails/${e.slug}.webp`;
-      img.height = e.height;
-      img.alt = `${e.brand} email: ${e.label}`;
-      brand.textContent = e.brand;
-      type.textContent = e.label;
-      count.textContent = `${pad(at + 1)} / ${pad(emails.length)}`;
-      phone.scrollTop = 0;
-    };
-
-    screens.addEventListener('click', ev => {
-      const btn = (ev.target as Element).closest<HTMLElement>('[data-open]');
-      if (!btn) return;
-      show(Number(btn.dataset.open));
-      reader.showModal();
-    });
-    reader.querySelector('[data-close]')!.addEventListener('click', () => reader.close());
-    reader.querySelector('[data-prev]')!.addEventListener('click', () => show(at - 1));
-    reader.querySelector('[data-next]')!.addEventListener('click', () => show(at + 1));
-    // A click on the backdrop (the dialog itself, outside its content) closes it; arrow keys page through.
-    reader.addEventListener('click', ev => { if (ev.target === reader) reader.close(); });
-    reader.addEventListener('keydown', ev => {
-      if (ev.key === 'ArrowLeft') show(at - 1);
-      if (ev.key === 'ArrowRight') show(at + 1);
-    });
   }
 </script>
 
@@ -167,26 +110,6 @@ const readerData = JSON.stringify(reelEmails.map(e => ({ slug: e.slug, brand: e.
     transform: translateY(calc(-100% + 1368px));
     transition: transform var(--glide) linear .15s;
   }
-
-  /* The reader: the email at its real size in a plain phone frame, scrolled like on a phone. */
-  .reader {
-    width: min(26rem, 100vw - 2 * var(--gutter)); max-height: 100svh; padding: 0; border: 0;
-    background: transparent; color: var(--bone); overflow: visible;
-  }
-  .reader::backdrop { background: rgba(10, 9, 8, .86); }
-  .reader[open] { display: grid; gap: var(--s-4); }
-  .reader-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s-4); }
-  .reader-brand { font: 360 var(--step-2)/1 var(--font-display); }
-  .reader-type { margin-top: var(--s-2); font-size: var(--step--2); color: var(--ash); }
-  .reader-phone {
-    height: min(42rem, 100svh - 12rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
-    border: 9px solid #24211E; border-radius: 34px; background: #fff;
-  }
-  .reader-phone::-webkit-scrollbar { display: none; }
-  .reader-phone img { width: 100%; height: auto; }
-  .reader-nav { display: flex; align-items: center; justify-content: space-between; }
-  .reader-count { font-size: var(--step--2); color: var(--ash); }
-  .reader .toggle { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; }
 
   @media (max-width: 48rem) {
     .reel-head { grid-template-columns: minmax(0, 1fr); }
