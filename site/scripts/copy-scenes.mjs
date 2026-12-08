@@ -2,7 +2,7 @@
 // Runs before dev and build. Add a scene here when a section starts using it.
 import { cpSync, existsSync } from 'node:fs';
 
-const FRAMES = ['clip2-envelope-opens', 'clip3-sheet-to-flows'];
+const FRAMES = ['clip2-envelope-opens', 'clip3-sheet-to-flows', 'clip4-flows-to-cards'];
 const LOOPS = ['clip1-hero-loop-pingpong.mp4'];
 
 const src = new URL('../../assets/', import.meta.url);

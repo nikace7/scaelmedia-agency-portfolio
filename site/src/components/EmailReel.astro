@@ -1,5 +1,8 @@
 ---
+// "Designs we've built", played over clip4: the flows network turns into a row of 3D phones, which hand over to
+// the real emails in their phone frames. The reel stays pinned while the clip plays, then scrolls on with the page.
 import { reelEmails } from '../data/emails';
+import Scene from './Scene.astro';
 
 // A phone's screen is 9:19; at the image's 600 px width that is this many pixels of email.
 const SCREEN_PX = Math.round((600 * 19) / 9);
@@ -7,11 +10,16 @@ const SCREEN_PX = Math.round((600 * 19) / 9);
 const glide = (height: number) => `${Math.max(((height - SCREEN_PX) / SCREEN_PX) * 2.5, 1).toFixed(1)}s`;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<section class="reel" id="work" aria-labelledby="reel-h" data-reel>
+<Scene frames="clip4-flows-to-cards" length="400svh" class="reel-scene">
+<div class="reel-runway">
+<span class="reel-anchor" id="work"></span>
+<div class="reel-pin">
+<section class="reel" aria-labelledby="reel-h" data-reel>
   <div class="wrap reel-head">
     <h2 id="reel-h">Designs we've built</h2>
     <p class="reel-line">17 emails across 6 industries. Hover over or tap a phone to read the whole email, the way your customers do.</p>
     <div class="reel-controls">
+      <a class="more" href="/work/">See all 17 emails</a>
       <p class="mono reel-count" aria-live="polite" data-count>01 / {pad(reelEmails.length)}</p>
       <button class="toggle mono" type="button" data-prev aria-label="Previous emails">Prev</button>
       <button class="toggle mono" type="button" data-next aria-label="Next emails">Next</button>
@@ -19,8 +27,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   </div>
 
   <ul class="reel-track" data-track>
-    {reelEmails.map(e => (
-      <li class="phone">
+    {reelEmails.map((e, i) => (
+      <li class="phone" style={`--i: ${Math.min(i, 5)}`}>
         <div class="screen" tabindex="0" aria-label={`${e.brand} email, ${e.type.toLowerCase()}`} style={`--glide: ${glide(e.height)}`}>
           <img src={`/emails/${e.slug}.webp`} alt={e.alt} width="600" height={e.height} loading="lazy" decoding="async" />
         </div>
@@ -30,10 +38,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
     ))}
   </ul>
 
-  <div class="wrap">
-    <a class="more" href="/work/">See all 17 emails</a>
-  </div>
 </section>
+</div>
+</div>
+</Scene>
 
 <script>
   // Prev / Next page the track by as many phones as fit; the count shows which ones are in view.
@@ -73,11 +81,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </script>
 
 <style>
-  .reel { display: grid; gap: var(--s-7); padding-block: var(--s-9) var(--s-8); }
+  /* The runway is as long as the scene, so the reel stays pinned for the whole clip. The Work link lands where the
+     real phones have fully arrived (92% of the scroll), not at the top where they are still hidden. */
+  .reel-runway { position: relative; height: var(--length); }
+  .reel-anchor { position: absolute; top: calc((var(--length) - 100svh) * .92); }
+  .reel-pin { position: sticky; top: 0; min-height: 100svh; display: grid; align-content: center; }
+  .reel { display: grid; gap: var(--s-6); padding-block: 5rem var(--s-4); }
+
+  /* The hand-over: the 3D phones finish forming (to 80%), then fade while the real ones rise in, one after another.
+     Driven by the scene's scroll progress --p, so it plays backwards too. Outside a scene --p is unset: shown. */
+  :global(.reel-scene .scene-stage canvas) { opacity: calc(1 - clamp(0, (var(--p, 0) - .8) / .1, 1)); }
+  .phone {
+    --t: clamp(0, (var(--p, 1) - .8 - var(--i) * .015) / .06, 1);
+    opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 3rem)) scale(calc(.92 + var(--t) * .08));
+  }
+  /* A keyboard user tabbing into the reel early sees it at once. */
+  .reel:has(:focus-visible) .phone { --t: 1; }
   .reel-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4) var(--s-7); align-items: end; }
   .reel-head h2 { font-size: var(--step-3); grid-column: 1; }
   .reel-line { grid-column: 1; max-width: 34rem; color: var(--bone-2); }
   .reel-controls { grid-column: 2; grid-row: 1 / 3; display: flex; align-items: center; gap: var(--s-2); }
+  .reel-controls .more { margin-right: var(--s-6); white-space: nowrap; }
   .reel-count { margin-right: var(--s-3); font-size: var(--step--2); color: var(--ash); white-space: nowrap; }
   .reel-controls .toggle { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; }
   .reel-controls .toggle:disabled { opacity: .35; cursor: default; border-color: var(--rule); color: var(--ash); }
@@ -89,7 +113,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none;
   }
   .reel-track::-webkit-scrollbar { display: none; }
-  .phone { flex: 0 0 clamp(15rem, 19vw, 18rem); scroll-snap-align: start; }
+  /* Sized by the screen's height too, so heading, phones and labels all fit the pinned screen on laptops. */
+  .phone { flex: 0 0 min(clamp(15rem, 19vw, 18rem), (100svh - 26rem) * 9 / 19); scroll-snap-align: start; }
   /* Every other phone sits lower, so the row reads as a reel, not a grid. */
   .phone:nth-child(even) { margin-top: var(--s-7); }
 
@@ -112,7 +137,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
   @media (max-width: 48rem) {
     .reel-head { grid-template-columns: minmax(0, 1fr); }
     .reel-controls { grid-column: 1; grid-row: auto; }
-    .phone { flex-basis: 70vw; }
+    /* Phones swipe the track natively, so Prev / Next go; the count stays. Everything fits one pinned screen. */
+    .reel-controls .toggle { display: none; }
+    .reel { gap: var(--s-5); padding-top: 4.5rem; }
+    .phone { flex-basis: min(70vw, (100svh - 26rem) * 9 / 19); }
     .phone:nth-child(even) { margin-top: 0; }
   }
   /* Reduced motion: no glide; the email scrolls inside its phone instead. */
