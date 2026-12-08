@@ -1,0 +1,48 @@
+---
+// ponytail: case-study figures stand in until the agency-wide ones (total revenue, brands served) arrive.
+const figures = [
+  { figure: '$138.8K', what: 'from email in 49 days', who: "Women's fashion" },
+  { figure: '$16K → $106K', what: 'email revenue a month', who: 'Supplements' },
+  { figure: '+37%', what: 'email revenue while store revenue fell 8%', who: 'Food and drink, UK' },
+];
+---
+<section class="wrap proof-bar" aria-label="Proof">
+  <div class="platforms">
+    <p class="eyebrow"><b>We build on</b></p>
+    <ul>
+      <li class="platform">Klaviyo</li>
+      <li><img src="/brand/shopify-partners-white.svg" alt="Shopify Partners" width="529" height="88" /></li>
+      <li class="platform mono">[SMS platform]</li>
+      <li class="platform mono">[Partner badge files]</li>
+    </ul>
+  </div>
+  <ul class="figures">
+    {figures.map(f => (
+      <li class="proof">
+        <span class="figure">{f.figure}</span>
+        <span class="what">{f.what}</span>
+        <span class="mono who">{f.who}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .proof-bar { display: grid; gap: var(--s-8); padding-block: var(--s-8) var(--s-9); }
+  .platforms { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+  .platforms ul { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-7); margin: 0; padding: 0; list-style: none; }
+  .platform { font: 360 var(--step-1)/1 var(--font-display); color: var(--bone-2); }
+  .platform.mono { font: 400 var(--step--2)/1 var(--font-mono); color: var(--ash); }
+  .platforms img { height: 1.25rem; width: auto; opacity: .8; }
+
+  /* Figures lead with the number; uneven columns so the first, biggest result reads first. */
+  .figures { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--s-7) var(--s-8); margin: 0; padding: 0; list-style: none; }
+  .figures .proof { align-content: start; padding-top: var(--s-4); border-top: 1px solid var(--rule-strong); }
+  .figures .figure { font-size: var(--step-3); }
+  .figures li:first-child .figure { font-size: var(--step-4); }
+  .who { font-size: var(--step--2); color: var(--ash); letter-spacing: .04em; text-transform: uppercase; }
+
+  @media (max-width: 52rem) {
+    .figures { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
