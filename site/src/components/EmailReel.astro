@@ -7,9 +7,10 @@ import { wideScreens, tallScreens } from '../data/phone-screens';
 import { quadMatrix } from '../lib/homography';
 import Scene from './Scene.astro';
 
-// One screen, in email pixels: the images' width, and about the 3D screens' proportions.
+// One screen, in email pixels: the images' width, and the 3D screens' proportions (177.8 × 405.5 frame px, 1 : 2.28),
+// so the emails are not stretched. Keep in step with .screen's size below.
 const BOX_W = 600;
-const BOX_H = 1500;
+const BOX_H = 1368;
 // Hover glides the email through its screen at about one screen per 2.5 s.
 const glide = (height: number) => `${Math.max(((height - BOX_H) / BOX_H) * 2.5, 1).toFixed(1)}s`;
 // Landscape shows emails 1–7 on the seven phones; portrait renders show the middle five phones, so emails 2–6.
@@ -148,12 +149,13 @@ const readerData = JSON.stringify(reelEmails.map(e => ({ slug: e.slug, brand: e.
   .screen-box { position: absolute; left: 50%; top: 50%; translate: -50% -50%; scale: var(--cover, 1); }
   .screen-box.tall { display: none; }
 
-  /* Each email is a 600×1500 box warped onto its phone's glass. They light up one after another once the clip
-     has come to rest (Scene holds the last frame for the final 25% of the scroll). */
+  /* Each email is a 600×1368 box (BOX_W × BOX_H) warped onto its phone's glass, corners rounded like the glass.
+     They light up one after another once the clip has come to rest (Scene holds its last frame for the final 25%
+     of the scroll). */
   .screen {
     --t: clamp(0, (var(--p, 1) - .76 - var(--i) * .02) / .06, 1);
-    position: absolute; left: 0; top: 0; width: 600px; height: 1500px; transform-origin: 0 0;
-    padding: 0; border: 0; border-radius: 44px; overflow: hidden; background: #fff; cursor: pointer;
+    position: absolute; left: 0; top: 0; width: 600px; height: 1368px; transform-origin: 0 0;
+    padding: 0; border: 0; border-radius: 50px; overflow: hidden; background: #fff; cursor: pointer;
     opacity: var(--t); visibility: hidden;
   }
   /* They can be pointed at and tabbed to only once the clip has come to rest (Scene marks it .at-rest). */
@@ -161,7 +163,7 @@ const readerData = JSON.stringify(reelEmails.map(e => ({ slug: e.slug, brand: e.
   .screen:focus-visible { outline: 10px solid var(--amber); outline-offset: 14px; }
   .screen img { width: 100%; height: auto; transition: transform .6s var(--ease-out); }
   .screen:hover img, .screen:focus-visible img {
-    transform: translateY(calc(-100% + 1500px));
+    transform: translateY(calc(-100% + 1368px));
     transition: transform var(--glide) linear .15s;
   }
 

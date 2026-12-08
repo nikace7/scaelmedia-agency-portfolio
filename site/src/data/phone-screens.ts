@@ -1,7 +1,8 @@
 import type { Point } from '../lib/homography';
 
 // The lit phone screens in the last frame (187) of clip4-flows-to-cards, in frame pixels, left to right.
-// Measured with tools/find-screens.mjs; measure again if the clip is re-rendered.
+// Measured with tools/find-screens.mjs (an edge line fitted to each side of the glass, corners where they meet);
+// measure again if the clip is re-rendered.
 // Corners: top-left, top-right, bottom-right, bottom-left.
 export interface ScreenSet { width: number; height: number; quads: readonly (readonly Point[])[] }
 
@@ -9,13 +10,13 @@ export interface ScreenSet { width: number; height: number; quads: readonly (rea
 export const wideScreens: ScreenSet = {
   width: 1600, height: 900,
   quads: [
-    [[110, 206], [187, 246], [173, 769], [88, 787]],
-    [[256, 270], [389, 292], [387, 740], [240, 753]],
-    [[465, 321], [629, 321], [626, 727], [469, 732]],
-    [[725, 325], [879, 327], [880, 722], [716, 719]],
-    [[969, 324], [1129, 312], [1129, 732], [970, 726]],
-    [[1208, 294], [1347, 272], [1355, 755], [1216, 741]],
-    [[1418, 240], [1491, 208], [1509, 787], [1426, 771]],
+    [[94.8, 204.9], [198.2, 237], [185.5, 767.4], [74, 800.8]],
+    [[244.6, 262.7], [400.2, 293.8], [392.8, 743.5], [231, 764.1]],
+    [[462.7, 304.9], [639.2, 318], [636.9, 730.7], [458.1, 738.2]],
+    [[710.5, 322.5], [888.3, 322.5], [888.8, 728], [710.5, 726]],
+    [[959.3, 318.8], [1135.7, 305.3], [1141.5, 738.9], [962, 729.4]],
+    [[1198.6, 294.6], [1355.5, 260.7], [1367.1, 761.2], [1205.9, 743.1]],
+    [[1402.9, 240.7], [1504.6, 201.9], [1524.6, 798], [1412.9, 766.8]],
   ],
 };
 
@@ -23,10 +24,10 @@ export const wideScreens: ScreenSet = {
 export const tallScreens: ScreenSet = {
   width: 720, height: 1280,
   quads: [
-    [[12, 524], [95, 540], [97, 821], [0, 829]],
-    [[153, 548], [248, 556], [246, 819], [146, 820]],
-    [[311, 560], [412, 562], [413, 813], [306, 813]],
-    [[471, 556], [571, 551], [572, 820], [467, 813]],
-    [[624, 540], [711, 526], [716, 833], [624, 825]],
+    [[0.5, 518.8], [105.2, 540.5], [102.3, 826.9], [-1.1, 836.2]],
+    [[143.3, 546.2], [256.8, 555.1], [254.8, 820.2], [139.7, 824.9]],
+    [[302.5, 557.5], [416.1, 557.5], [417.2, 817.5], [302.5, 817.5]],
+    [[461.8, 555.9], [575.6, 546.4], [579.6, 826.2], [464.2, 816.8]],
+    [[614.4, 540.6], [718.7, 517.7], [720, 838], [615.6, 826.5]],
   ],
 };
