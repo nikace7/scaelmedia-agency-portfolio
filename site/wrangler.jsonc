@@ -1,0 +1,6 @@
+// Preview of the real site: a static Cloudflare Worker serving dist/. Deploy: npm run deploy
+{
+  "name": "scaelmedia-site",
+  "compatibility_date": "2026-12-03",
+  "assets": { "directory": "./dist" }
+}
