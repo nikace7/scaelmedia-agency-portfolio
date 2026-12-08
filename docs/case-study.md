@@ -80,7 +80,10 @@ Each size was scored against the source clip, and all of them came out around SS
 - **Decode ahead, draw cheap:** drawing a frame that is not decoded yet cost about 15 ms on the main thread, which held
   scrubbing at 48 fps on a 144 Hz screen. Frames near the playhead are now decoded in the background
   (`createImageBitmap`) and the loop only draws decoded ones, which brought it to the screen's full rhythm. Only 8 frames
-  either side are kept decoded, so memory stays bounded.
+  either side are kept decoded.
+- **Keep the bytes, not the pixels:** downloaded frames were first kept as `<img>` elements, and once drawn the browser
+  held each one decoded. After a scroll through the whole page that was about 6 GB (1,128 frames at 1600×900), and the
+  tab crashed. Frames are now kept as their compressed bytes (about 40 MB in all) and decoded only inside that window.
 - **Loops on demand:** the ambient and portal loops further down only load as their scene approaches.
 - **A deploy lesson:** right after a deploy, the CDN briefly answered 404 for some new frames, and those 404s got the
   same year-long cache header as the frames. A failed frame is now retried once, a moment later, under a new URL.

@@ -7,6 +7,7 @@ rm -rf dist
 mkdir -p dist/assets/brand dist/assets/video/mobile dist/assets/frames/mobile
 cp scroll-test.html dist/index.html
 cp assets/brand/shopify-partners-white.svg dist/assets/brand/
+cp -r assets/emails dist/assets/
 # Everything the page references, read from the page itself so these lists never drift.
 clips=$(grep -o 'clip[0-9a-z-]*\.mp4' scroll-test.html | sort -u)
 for c in $clips; do
