@@ -11,14 +11,17 @@ interface Props {
   length?: string;
   /** Start loading at once instead of when the section comes near (the hero). */
   eager?: boolean;
+  /** Share of the scroll at the end that holds the clip's last frame, e.g. for a layer laid over that frame. */
+  hold?: number;
   class?: string;
 }
-const { frames, loop, length = '300svh', eager = false, class: className } = Astro.props;
+const { frames, loop, length = '300svh', eager = false, hold = 0, class: className } = Astro.props;
 ---
-<section class:list={['scene', className]} style={`--length: ${length}`} data-scene={frames} data-loop={loop} data-eager={eager || undefined}>
-  <div class="scene-stage" aria-hidden="true">
-    <canvas></canvas>
-    {loop && <video muted loop playsinline preload={eager ? 'auto' : 'none'}></video>}
+<section class:list={['scene', className]} style={`--length: ${length}`} data-scene={frames} data-loop={loop} data-eager={eager || undefined} data-hold={hold || undefined}>
+  <div class="scene-stage">
+    <canvas aria-hidden="true"></canvas>
+    {loop && <video muted loop playsinline preload={eager ? 'auto' : 'none'} aria-hidden="true"></video>}
+    <slot name="stage" />
   </div>
   <div class="scene-content">
     <slot />
@@ -42,6 +45,7 @@ const { frames, loop, length = '300svh', eager = false, class: className } = Ast
     const canvas = el.querySelector('canvas')!;
     const video = el.querySelector('video');
     const player = new FramePlayer(canvas, `${DIR}/${el.dataset.scene}`, FRAME_COUNT);
+    const clipEnd = 1 - Number(el.dataset.hold ?? 0); // the clip finishes here, then its last frame holds
     let shown = -1;
     let last = 0;
     let active = false;
@@ -63,7 +67,8 @@ const { frames, loop, length = '300svh', eager = false, class: className } = Ast
       shown = shown < 0 || !TAU ? p : shown + (p - shown) * (1 - Math.exp(-dt / TAU));
       if (Math.abs(p - shown) < 1e-4) shown = p;
       el.style.setProperty('--p', shown.toFixed(4));
-      player.show(REDUCED ? 1 : shown); // reduced motion: the clip's last frame, as a still
+      el.classList.toggle('at-rest', shown >= clipEnd); // the clip has finished and holds its last frame
+      player.show(REDUCED ? 1 : Math.min(shown / clipEnd, 1)); // reduced motion: the clip's last frame, as a still
       requestAnimationFrame(tick);
     };
 

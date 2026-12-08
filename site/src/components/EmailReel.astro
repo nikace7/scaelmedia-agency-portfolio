@@ -1,151 +1,201 @@
 ---
-// "Designs we've built", played over clip4: the flows network turns into a row of 3D phones, which hand over to
-// the real emails in their phone frames. The reel stays pinned while the clip plays, then scrolls on with the page.
+// "Designs we've built", played over clip4: the flows network turns into a row of 3D phones, the clip comes to rest,
+// and the real emails light up on those same phones' screens. Hover previews an email in its phone; click or tap
+// opens it full size in a reader. The emails are warped onto the measured screens with a CSS matrix3d each.
 import { reelEmails } from '../data/emails';
+import { wideScreens, tallScreens } from '../data/phone-screens';
+import { quadMatrix } from '../lib/homography';
 import Scene from './Scene.astro';
 
-// A phone's screen is 9:19; at the image's 600 px width that is this many pixels of email.
-const SCREEN_PX = Math.round((600 * 19) / 9);
-// Hover or focus glides the email through its phone at about one screen per 2.5 s, so it can be read as it moves.
-const glide = (height: number) => `${Math.max(((height - SCREEN_PX) / SCREEN_PX) * 2.5, 1).toFixed(1)}s`;
-const pad = (n: number) => String(n).padStart(2, '0');
+// One screen, in email pixels: the images' width, and about the 3D screens' proportions.
+const BOX_W = 600;
+const BOX_H = 1500;
+// Hover glides the email through its screen at about one screen per 2.5 s.
+const glide = (height: number) => `${Math.max(((height - BOX_H) / BOX_H) * 2.5, 1).toFixed(1)}s`;
+// Landscape shows emails 1–7 on the seven phones; portrait renders show the middle five phones, so emails 2–6.
+const layers = [
+  { set: wideScreens, name: 'wide', first: 0 },
+  { set: tallScreens, name: 'tall', first: 1 },
+];
+const readerData = JSON.stringify(reelEmails.map(e => ({ slug: e.slug, brand: e.brand, label: `${e.industry} · ${e.type}`, height: e.height })));
 ---
-<Scene frames="clip4-flows-to-cards" length="400svh" class="reel-scene">
-<div class="reel-runway">
-<span class="reel-anchor" id="work"></span>
-<div class="reel-pin">
-<section class="reel" aria-labelledby="reel-h" data-reel>
-  <div class="wrap reel-head">
-    <h2 id="reel-h">Designs we've built</h2>
-    <p class="reel-line">17 emails across 6 industries. Hover over or tap a phone to read the whole email, the way your customers do.</p>
-    <div class="reel-controls">
-      <a class="more" href="/work/">See all 17 emails</a>
-      <p class="mono reel-count" aria-live="polite" data-count>01 / {pad(reelEmails.length)}</p>
-      <button class="toggle mono" type="button" data-prev aria-label="Previous emails">Prev</button>
-      <button class="toggle mono" type="button" data-next aria-label="Next emails">Next</button>
-    </div>
+<Scene frames="clip4-flows-to-cards" length="400svh" hold={0.25} class="reel-scene">
+  <div class="reel-runway">
+    <span class="reel-anchor" id="work"></span>
+    <header class="wrap reel-head">
+      <h2 id="reel-h">Designs we've built</h2>
+      <div class="reel-aside">
+        <p class="reel-line">17 emails across 6 industries. Hover over a phone to preview it; click or tap to read it in full.</p>
+        <a class="more" href="/work/">See all 17 emails</a>
+      </div>
+    </header>
   </div>
 
-  <ul class="reel-track" data-track>
-    {reelEmails.map((e, i) => (
-      <li class="phone" style={`--i: ${Math.min(i, 5)}`}>
-        <div class="screen" tabindex="0" aria-label={`${e.brand} email, ${e.type.toLowerCase()}`} style={`--glide: ${glide(e.height)}`}>
-          <img src={`/emails/${e.slug}.webp`} alt={e.alt} width="600" height={e.height} loading="lazy" decoding="async" />
-        </div>
-        <p class="phone-brand">{e.brand}</p>
-        <p class="mono phone-type">{e.industry} · {e.type}</p>
-      </li>
+  <div slot="stage" class="screens" role="group" aria-labelledby="reel-h" data-screens>
+    {layers.map(({ set, name, first }) => (
+      <div class:list={['screen-box', name]} style={`width: ${set.width}px; height: ${set.height}px`} data-w={set.width} data-h={set.height}>
+        {set.quads.map((quad, j) => {
+          const e = reelEmails[first + j];
+          return (
+            <button type="button" class="screen" data-open={first + j} aria-label={`Read the ${e.brand} email: ${e.type}`}
+              style={`transform: ${quadMatrix(BOX_W, BOX_H, quad)}; --i: ${j}; --glide: ${glide(e.height)}`}>
+              <img src={`/emails/${e.slug}.webp`} alt="" width="600" height={e.height} loading="lazy" decoding="async" />
+            </button>
+          );
+        })}
+      </div>
     ))}
-  </ul>
-
-</section>
-</div>
-</div>
+  </div>
 </Scene>
 
+<dialog class="reader" aria-labelledby="reader-brand" data-reader data-emails={readerData}>
+  <div class="reader-head">
+    <div>
+      <p class="reader-brand" id="reader-brand" data-brand></p>
+      <p class="mono reader-type" data-type></p>
+    </div>
+    <button class="toggle mono" type="button" data-close>Close</button>
+  </div>
+  <div class="reader-phone" tabindex="0" aria-label="The email; scroll to read it">
+    <img alt="" width="600" data-img />
+  </div>
+  <div class="reader-nav">
+    <button class="toggle mono" type="button" data-prev>Prev</button>
+    <p class="mono reader-count" aria-live="polite" data-count></p>
+    <button class="toggle mono" type="button" data-next>Next</button>
+  </div>
+</dialog>
+
 <script>
-  // Prev / Next page the track by as many phones as fit; the count shows which ones are in view.
-  for (const reel of document.querySelectorAll<HTMLElement>('[data-reel]')) {
-    const track = reel.querySelector<HTMLElement>('[data-track]')!;
-    const prev = reel.querySelector<HTMLButtonElement>('[data-prev]')!;
-    const next = reel.querySelector<HTMLButtonElement>('[data-next]')!;
-    const count = reel.querySelector<HTMLElement>('[data-count]')!;
-    const items = [...track.children] as HTMLElement[];
+  interface ReaderEmail { slug: string; brand: string; label: string; height: number }
+
+  const screens = document.querySelector<HTMLElement>('[data-screens]');
+  const reader = document.querySelector<HTMLDialogElement>('[data-reader]');
+
+  if (screens && reader) {
+    // The 3D render fills the stage like object-fit: cover; each box of screens is scaled the same way.
+    const stage = screens.parentElement!;
+    const boxes = [...screens.querySelectorAll<HTMLElement>('.screen-box')];
+    new ResizeObserver(() => {
+      for (const box of boxes) {
+        const cover = Math.max(stage.clientWidth / Number(box.dataset.w), stage.clientHeight / Number(box.dataset.h));
+        box.style.setProperty('--cover', String(cover));
+      }
+    }).observe(stage);
+
+
+    // The reader: one email at a time, full size, with Prev / Next through all of them.
+    const emails: ReaderEmail[] = JSON.parse(reader.dataset.emails!);
+    const img = reader.querySelector<HTMLImageElement>('[data-img]')!;
+    const phone = reader.querySelector<HTMLElement>('.reader-phone')!;
+    const brand = reader.querySelector<HTMLElement>('[data-brand]')!;
+    const type = reader.querySelector<HTMLElement>('[data-type]')!;
+    const count = reader.querySelector<HTMLElement>('[data-count]')!;
     const pad = (n: number) => String(n).padStart(2, '0');
-    const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    let at = 0;
 
-    const step = () => items[1].offsetLeft - items[0].offsetLeft;
-    const page = (dir: number) => {
-      const fit = Math.max(1, Math.floor(track.clientWidth / step()));
-      track.scrollBy({ left: dir * fit * step(), behavior: smooth });
-    };
-    const update = () => {
-      const box = track.getBoundingClientRect();
-      const shown = items.flatMap((li, i) => {
-        const r = li.getBoundingClientRect();
-        return r.left >= box.left - 4 && r.right <= box.right + 4 ? [i + 1] : [];
-      });
-      const first = shown[0] ?? 1;
-      const last = shown.at(-1) ?? first;
-      count.textContent = `${pad(first)}${last > first ? `–${pad(last)}` : ''} / ${pad(items.length)}`;
-      prev.disabled = track.scrollLeft <= 2;
-      next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+    const show = (i: number) => {
+      at = (i + emails.length) % emails.length;
+      const e = emails[at];
+      img.src = `/emails/${e.slug}.webp`;
+      img.height = e.height;
+      img.alt = `${e.brand} email: ${e.label}`;
+      brand.textContent = e.brand;
+      type.textContent = e.label;
+      count.textContent = `${pad(at + 1)} / ${pad(emails.length)}`;
+      phone.scrollTop = 0;
     };
 
-    prev.addEventListener('click', () => page(-1));
-    next.addEventListener('click', () => page(1));
-    track.addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
-    update();
+    screens.addEventListener('click', ev => {
+      const btn = (ev.target as Element).closest<HTMLElement>('[data-open]');
+      if (!btn) return;
+      show(Number(btn.dataset.open));
+      reader.showModal();
+    });
+    reader.querySelector('[data-close]')!.addEventListener('click', () => reader.close());
+    reader.querySelector('[data-prev]')!.addEventListener('click', () => show(at - 1));
+    reader.querySelector('[data-next]')!.addEventListener('click', () => show(at + 1));
+    // A click on the backdrop (the dialog itself, outside its content) closes it; arrow keys page through.
+    reader.addEventListener('click', ev => { if (ev.target === reader) reader.close(); });
+    reader.addEventListener('keydown', ev => {
+      if (ev.key === 'ArrowLeft') show(at - 1);
+      if (ev.key === 'ArrowRight') show(at + 1);
+    });
   }
 </script>
 
 <style>
-  /* The runway is as long as the scene, so the reel stays pinned for the whole clip. The Work link lands where the
-     real phones have fully arrived (92% of the scroll), not at the top where they are still hidden. */
+  /* The heading stays at the top of the screen for the whole clip. The Work link lands where the emails are lit. */
   .reel-runway { position: relative; height: var(--length); }
-  .reel-anchor { position: absolute; top: calc((var(--length) - 100svh) * .92); }
-  .reel-pin { position: sticky; top: 0; min-height: 100svh; display: grid; align-content: center; }
-  .reel { display: grid; gap: var(--s-6); padding-block: 5rem var(--s-4); }
-
-  /* The hand-over: the 3D phones finish forming (to 80%), then fade while the real ones rise in, one after another.
-     Driven by the scene's scroll progress --p, so it plays backwards too. Outside a scene --p is unset: shown. */
-  :global(.reel-scene .scene-stage canvas) { opacity: calc(1 - clamp(0, (var(--p, 0) - .8) / .1, 1)); }
-  .phone {
-    --t: clamp(0, (var(--p, 1) - .8 - var(--i) * .015) / .06, 1);
-    opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 3rem)) scale(calc(.92 + var(--t) * .08));
+  /* The runway lies over the stage; clicks pass through it to the screens, except on the heading's links. */
+  :global(.reel-scene .scene-content) { pointer-events: none; }
+  .reel-head { pointer-events: auto; }
+  .reel-anchor { position: absolute; top: calc((var(--length) - 100svh) * .9); }
+  .reel-head {
+    position: sticky; top: 0; padding-top: 5.5rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: var(--s-4) var(--s-7); align-items: end;
   }
-  /* A keyboard user tabbing into the reel early sees it at once. */
-  .reel:has(:focus-visible) .phone { --t: 1; }
-  .reel-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4) var(--s-7); align-items: end; }
-  .reel-head h2 { font-size: var(--step-3); grid-column: 1; }
-  .reel-line { grid-column: 1; max-width: 34rem; color: var(--bone-2); }
-  .reel-controls { grid-column: 2; grid-row: 1 / 3; display: flex; align-items: center; gap: var(--s-2); }
-  .reel-controls .more { margin-right: var(--s-6); white-space: nowrap; }
-  .reel-count { margin-right: var(--s-3); font-size: var(--step--2); color: var(--ash); white-space: nowrap; }
-  .reel-controls .toggle { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; }
-  .reel-controls .toggle:disabled { opacity: .35; cursor: default; border-color: var(--rule); color: var(--ash); }
+  .reel-head h2 { font-size: var(--step-3); }
+  .reel-aside { display: grid; gap: var(--s-3); justify-items: start; }
+  .reel-line { color: var(--bone-2); font-size: var(--step--1); }
 
-  /* The track bleeds to the screen edges, but its first phone lines up with the page's left edge. */
-  .reel-track {
-    --edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
-    display: flex; gap: clamp(var(--s-5), 2.5vw, var(--s-7)); margin: 0; padding: 0 var(--edge) var(--s-6); list-style: none;
-    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none;
+  /* The screens layer matches the canvas: same box, same edge fade, so the emails sit on the render exactly. */
+  .screens {
+    position: absolute; inset: 0;
+    -webkit-mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
+            mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
   }
-  .reel-track::-webkit-scrollbar { display: none; }
-  /* Sized by the screen's height too, so heading, phones and labels all fit the pinned screen on laptops. */
-  .phone { flex: 0 0 min(clamp(15rem, 19vw, 18rem), (100svh - 26rem) * 9 / 19); scroll-snap-align: start; }
-  /* Every other phone sits lower, so the row reads as a reel, not a grid. */
-  .phone:nth-child(even) { margin-top: var(--s-7); }
+  .screen-box { position: absolute; left: 50%; top: 50%; translate: -50% -50%; scale: var(--cover, 1); }
+  .screen-box.tall { display: none; }
 
+  /* Each email is a 600×1500 box warped onto its phone's glass. They light up one after another once the clip
+     has come to rest (Scene holds the last frame for the final 25% of the scroll). */
   .screen {
-    container-type: size; aspect-ratio: 9 / 19; overflow: hidden;
-    border: 9px solid #24211E; border-radius: 34px; background: #fff;
-    transition: border-color var(--t-fast);
+    --t: clamp(0, (var(--p, 1) - .76 - var(--i) * .02) / .06, 1);
+    position: absolute; left: 0; top: 0; width: 600px; height: 1500px; transform-origin: 0 0;
+    padding: 0; border: 0; border-radius: 44px; overflow: hidden; background: #fff; cursor: pointer;
+    opacity: var(--t); visibility: hidden;
   }
-  .screen:hover, .screen:focus-visible { border-color: #34302C; }
-  .screen:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
-  /* Hover or focus: the email glides to its end at reading pace; it returns faster when let go. */
+  /* They can be pointed at and tabbed to only once the clip has come to rest (Scene marks it .at-rest). */
+  :global(.reel-scene.at-rest) .screen { visibility: visible; }
+  .screen:focus-visible { outline: 10px solid var(--amber); outline-offset: 14px; }
   .screen img { width: 100%; height: auto; transition: transform .6s var(--ease-out); }
-  .screen:hover img, .screen:focus img {
-    transform: translateY(calc(-100% + 100cqh));
+  .screen:hover img, .screen:focus-visible img {
+    transform: translateY(calc(-100% + 1500px));
     transition: transform var(--glide) linear .15s;
   }
-  .phone-brand { margin-top: var(--s-4); font: 360 var(--step-1)/1.2 var(--font-display); }
-  .phone-type { margin-top: var(--s-1); font-size: var(--step--2); color: var(--ash); }
+
+  /* The reader: the email at its real size in a plain phone frame, scrolled like on a phone. */
+  .reader {
+    width: min(26rem, 100vw - 2 * var(--gutter)); max-height: 100svh; padding: 0; border: 0;
+    background: transparent; color: var(--bone); overflow: visible;
+  }
+  .reader::backdrop { background: rgba(10, 9, 8, .86); }
+  .reader[open] { display: grid; gap: var(--s-4); }
+  .reader-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s-4); }
+  .reader-brand { font: 360 var(--step-2)/1 var(--font-display); }
+  .reader-type { margin-top: var(--s-2); font-size: var(--step--2); color: var(--ash); }
+  .reader-phone {
+    height: min(42rem, 100svh - 12rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    border: 9px solid #24211E; border-radius: 34px; background: #fff;
+  }
+  .reader-phone::-webkit-scrollbar { display: none; }
+  .reader-phone img { width: 100%; height: auto; }
+  .reader-nav { display: flex; align-items: center; justify-content: space-between; }
+  .reader-count { font-size: var(--step--2); color: var(--ash); }
+  .reader .toggle { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; }
 
   @media (max-width: 48rem) {
     .reel-head { grid-template-columns: minmax(0, 1fr); }
-    .reel-controls { grid-column: 1; grid-row: auto; }
-    /* Phones swipe the track natively, so Prev / Next go; the count stays. Everything fits one pinned screen. */
-    .reel-controls .toggle { display: none; }
-    .reel { gap: var(--s-5); padding-top: 4.5rem; }
-    .phone { flex-basis: min(70vw, (100svh - 26rem) * 9 / 19); }
-    .phone:nth-child(even) { margin-top: 0; }
   }
-  /* Reduced motion: no glide; the email scrolls inside its phone instead. */
+  /* Portrait: the 9:16 render shows the middle five phones and fills the screen, so there is no edge fade. */
+  @media (orientation: portrait) {
+    .screens { -webkit-mask-image: none; mask-image: none; }
+    .screen-box.wide { display: none; }
+    .screen-box.tall { display: block; }
+  }
+  /* Reduced motion: no glide; the reader scrolls the email instead. */
   @media (prefers-reduced-motion: reduce) {
-    .screen { overflow-y: auto; scrollbar-width: none; }
-    .screen:hover img, .screen:focus img { transform: none; }
+    .screen:hover img, .screen:focus-visible img { transform: none; }
   }
 </style>
