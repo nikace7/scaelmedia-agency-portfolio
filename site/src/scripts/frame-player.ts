@@ -36,15 +36,18 @@ export class FramePlayer {
     for (let i = 0; i < PARALLEL; i++) void this.slot(take);
   }
 
-  /** Shows the frame at progress p (0–1); the nearest decoded frame stands in until that one is ready. */
+  /** Shows the frame at progress p (0–1); the nearest decoded frame stands in until that one is ready.
+   *  Returns true once that exact frame is on screen (or it failed to load), so callers know they can stop calling. */
   show(p: number) {
     const f = Math.round(Math.min(Math.max(p, 0), 1) * (this.count - 1));
     this.target = f;
     this.keepDecoded(f);
     const g = nearest(this.bitmaps, f, WINDOW);
-    if (g < 0 || g === this.drawn) return;
-    this.ctx.drawImage(this.bitmaps[g]!, 0, 0);
-    this.drawn = g;
+    if (g >= 0 && g !== this.drawn) {
+      this.ctx.drawImage(this.bitmaps[g]!, 0, 0);
+      this.drawn = g;
+    }
+    return this.drawn === f || this.failed.has(f);
   }
 
   /** Frees the decoded frames, for when the scene is far off screen. The downloaded bytes stay. */

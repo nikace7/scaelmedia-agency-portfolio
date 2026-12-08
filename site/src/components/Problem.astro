@@ -76,11 +76,12 @@ const leaks = [
   .mail .btn:active { background: var(--ink-3); color: var(--bone); }
 
   /* Wide screens: copy on the left, and the clip sits right of centre so the network grows beside the email.
-     Once the email has scrolled away (the last 30% of the scroll) it glides back to the centre, uncropped. */
+     It glides there from the centre (where the hero left it) over the first 12% of the scroll, and back to the
+     centre, uncropped, once the email has scrolled away (the last 30%), where the phones scene picks it up. */
   @media (orientation: landscape) and (min-width: 60rem) {
     .problem-grid { grid-template-columns: minmax(0, 36rem); }
     :global(.problem-scene .scene-stage :is(canvas, video)) {
-      transform: translateX(calc(18% * (1 - max(var(--p, 0) - .7, 0) / .3)));
+      transform: translateX(calc(18% * min(var(--p, 0) / .12, 1) * (1 - max(var(--p, 0) - .7, 0) / .3)));
     }
   }
 </style>

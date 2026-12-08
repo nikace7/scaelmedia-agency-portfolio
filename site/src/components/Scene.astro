@@ -1,7 +1,9 @@
 ---
-// A rendered 3D clip pinned behind its section, played by scrolling through the section.
-// The slot is normal page content that scrolls up over the pinned clip. The section's progress (0 at its top,
-// 1 once its last screen is reached) is exposed as --p, so styles can follow the clip without more script.
+// A rendered 3D clip played behind its section by scrolling through it. All scenes share one fixed backdrop: the
+// stage never scrolls, only the clip behind it changes. A scene becomes current when its section reaches the top of
+// the screen, and each clip starts on the frame the one before it ends on, so the hand-over is seamless. Between
+// scenes (plain sections) the last frame holds and dims. The slot is normal page content scrolling over the stage.
+// The section's progress (0 at its top, 1 once its last screen is reached) is exposed as --p for styles to follow.
 interface Props {
   /** Frame folder name in public/scenes, e.g. clip2-envelope-opens */
   frames: string;
@@ -40,16 +42,12 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
   // The page itself scrolls natively; only the clip eases.
   const TAU = REDUCED ? 0 : 0.35;
   const FRAME_COUNT = 188; // every clip is 8 s at 24 fps
+  // Scrolled this share of a screen past a scene's end (or still this far from the next scene), its frame is fully dimmed.
+  const FADE_SPAN = 0.5;
 
-  for (const el of document.querySelectorAll<HTMLElement>('[data-scene]')) {
-    const canvas = el.querySelector('canvas')!;
+  const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')].map(el => {
+    const player = new FramePlayer(el.querySelector('canvas')!, `${DIR}/${el.dataset.scene}`, FRAME_COUNT);
     const video = el.querySelector('video');
-    const player = new FramePlayer(canvas, `${DIR}/${el.dataset.scene}`, FRAME_COUNT);
-    const clipEnd = 1 - Number(el.dataset.hold ?? 0); // the clip finishes here, then its last frame holds
-    let shown = -1;
-    let last = 0;
-    let active = false;
-
     if (video) {
       video.poster = `${DIR}/${el.dataset.scene}/000.webp`; // the loop starts on the clip's first frame
       video.src = `${DIR}/${el.dataset.loop}`;
@@ -57,39 +55,87 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
       if (!REDUCED) video.play().catch(() => {});
     }
     if (el.dataset.eager !== undefined) player.load();
+    return { el, player, clipEnd: 1 - Number(el.dataset.hold ?? 0), shown: -1, near: false };
+  });
 
-    const tick = (now: number) => {
-      if (!active) return;
-      const dt = Math.min((now - last) / 1000, 0.1);
-      last = now;
-      const r = el.getBoundingClientRect();
-      const p = Math.min(Math.max(-r.top / Math.max(r.height - innerHeight, 1), 0), 1);
-      shown = shown < 0 || !TAU ? p : shown + (p - shown) * (1 - Math.exp(-dt / TAU));
-      if (Math.abs(p - shown) < 1e-4) shown = p;
-      el.style.setProperty('--p', shown.toFixed(4));
-      el.classList.toggle('at-rest', shown >= clipEnd); // the clip has finished and holds its last frame
-      player.show(REDUCED ? 1 : Math.min(shown / clipEnd, 1)); // reduced motion: the clip's last frame, as a still
-      requestAnimationFrame(tick);
-    };
+  let current = -1;
+  let running = false;
+  let last = 0;
 
-    // Within two screens: load frames and keep the clip in step. Further away: free the decoded frames.
+  // One loop for all scenes. It runs while the page scrolls, and until the clips have glided to the scroll position
+  // and the current frame is on screen; then it stops until the next scroll.
+  const tick = (now: number) => {
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    const vh = innerHeight;
+    const rects = scenes.map(s => s.el.getBoundingClientRect());
+    // The current scene is the last one whose section has reached the top of the screen (the first, above them all).
+    const cur = Math.max(rects.findLastIndex(r => r.top <= 1), 0);
+    let settled = true;
+
+    scenes.forEach((s, i) => {
+      const r = rects[i];
+      const p = Math.min(Math.max(-r.top / Math.max(r.height - vh, 1), 0), 1);
+      s.shown = s.shown < 0 || !TAU ? p : s.shown + (p - s.shown) * (1 - Math.exp(-dt / TAU));
+      if (Math.abs(p - s.shown) < 1e-4) s.shown = p;
+      else settled = false;
+      s.el.style.setProperty('--p', s.shown.toFixed(4));
+      s.el.classList.toggle('at-rest', s.shown >= s.clipEnd); // the clip has finished and holds its last frame
+    });
+
+    const s = scenes[cur];
+    if (cur !== current) {
+      scenes.forEach((t, i) => t.el.classList.toggle('is-current', i === cur));
+      current = cur;
+      s.player.load();
+    }
+    // The current clip, and the ones near it too, so the next one already has its frame drawn when it takes over.
+    // Reduced motion: each clip's last frame, as a still.
+    scenes.forEach((t, i) => {
+      if (i !== cur && !t.near) return;
+      if (!t.player.show(REDUCED ? 1 : Math.min(t.shown / t.clipEnd, 1))) settled = false;
+    });
+
+    // Past the current scene's end, its last frame dims, and brightens again as the next scene comes up.
+    const past = vh - rects[cur].bottom;
+    const ahead = rects[cur + 1]?.top ?? Infinity;
+    const gap = past > 0 ? Math.min(past, ahead) : 0;
+    s.el.style.setProperty('--fade', Math.min(gap / (FADE_SPAN * vh), 1).toFixed(3));
+
+    if (settled) running = false;
+    else requestAnimationFrame(tick);
+  };
+  const kick = () => {
+    if (running) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(tick);
+  };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', kick);
+  kick();
+
+  // Within two screens: load a scene's frames. Further away (and not current): free its decoded frames.
+  for (const s of scenes) {
     new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        player.load();
-        if (!active) { active = true; last = performance.now(); requestAnimationFrame(tick); }
-      } else {
-        active = false;
-        player.release();
-      }
-    }, { rootMargin: '200% 0px' }).observe(el);
+      s.near = entry.isIntersecting;
+      if (s.near) { s.player.load(); kick(); }
+      else if (scenes[current] !== s) s.player.release();
+    }, { rootMargin: '200% 0px' }).observe(s.el);
   }
 </script>
 
 <style>
   /* At least --length; longer when the content is (a tall email on a phone), so the copy never spills out. */
   .scene { position: relative; min-height: var(--length); }
-  .scene-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--ink); }
-  .scene-stage :is(canvas, video) {
+  /* The shared backdrop: every scene's stage is fixed to the screen, and only the current one shows. Page content
+     comes later in the document and is positioned (see global.css), so it paints over the stage. */
+  .scene-stage {
+    position: fixed; inset: 0; height: 100svh; overflow: hidden; background: var(--ink);
+    visibility: hidden; opacity: calc(1 - var(--fade, 0) * .75);
+  }
+  :global(.scene.is-current) > .scene-stage { visibility: visible; }
+  .scene-stage > :is(canvas, video) {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
     /* Fade the render's edges into the page so its glow never shows a box. */
     -webkit-mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
@@ -97,12 +143,11 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
   }
   /* The idle loop hands over to the scrubbed clip within the first few percent of scroll. */
   .scene-stage video { opacity: calc(1 - var(--p, 0) * 16); }
-  /* Content starts on top of the pinned stage and scrolls up over it. */
-  .scene-content { position: relative; margin-top: -100svh; }
+  .scene-content { position: relative; }
 
   @media (orientation: portrait) {
     /* 9:16 renders fill the screen edge to edge; their background is pure black. */
     .scene-stage { background: #000; }
-    .scene-stage :is(canvas, video) { -webkit-mask-image: none; mask-image: none; }
+    .scene-stage > :is(canvas, video) { -webkit-mask-image: none; mask-image: none; }
   }
 </style>
