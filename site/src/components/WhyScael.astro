@@ -1,0 +1,109 @@
+---
+// "Why Scael Media" and the honest comparison (copy doc, section 9). It answers the two worries that stop a founder
+// booking: "Will I get a junior?" and "Will I be locked in?". Every cell stays fair to the other options.
+// Words in [brackets] await Nischal; they are shown muted so nobody mistakes them for confirmed facts.
+const reasons = [
+  { lead: 'A senior team on your brand.', text: 'Your own [strategist, writer and designer], not a rotating junior.' },
+  { lead: 'Always in the loop.', text: 'A progress update every week and a strategy call every two weeks.' },
+  { lead: 'Fast answers.', text: 'A shared Slack channel, answered within [4] working hours.' },
+  { lead: 'Month to month.', text: 'You stay because it works. [Confirm]' },
+  { lead: 'You own everything.', text: 'Every flow, template and list stays in your Klaviyo account. [Confirm]' },
+];
+const options = ['Scael Media', 'Typical agency', 'In-house hire'];
+const rows: [string, string, string, string][] = [
+  ['Who does the work', '[Strategist, writer and designer]', 'Often one account manager plus juniors', 'One person, rarely both writer and designer'],
+  ['First emails live', '[14] days', '[Weeks]', 'After hiring and onboarding, [2–3 months]'],
+  ['Contract', 'Month to month [confirm]', '[Often 3–6 months]', 'Employment'],
+  ['Monthly cost', '[From $X]', '[Range]', 'Salary [$X] plus tools'],
+  ['Guarantee', '10% more email revenue in 60 days, or fees back', 'Rare', 'None'],
+  ['Who owns the work', 'You', 'Varies', 'You'],
+];
+/** Splits text into plain parts (even indexes) and [bracketed] parts (odd indexes). */
+const parts = (t: string) => t.split(/(\[[^\]]+\])/);
+---
+<section class="wrap why" id="why" aria-labelledby="why-h">
+  <div class="why-top">
+    <header class="why-head">
+      <p class="eyebrow"><b>Why Scael Media</b></p>
+      <h2 id="why-h">Easy to work with. <em>Easy to leave.</em></h2>
+    </header>
+    <ol class="reasons">
+      {reasons.map((r, i) => (
+        <li>
+          <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+          <p><b>{r.lead}</b> {parts(r.text).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="compare">
+    <header class="compare-head">
+      <p class="eyebrow"><b>Your options, honestly</b></p>
+      <h3 id="compare-h">Scael, an agency retainer, or a hire.</h3>
+    </header>
+    <table class="compare-table" aria-labelledby="compare-h">
+      <thead>
+        <tr><td></td>{options.map((o, i) => <th scope="col" class:list={{ us: i === 0 }}>{o}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, ...cells]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {cells.map((c, i) => (
+              <td class:list={{ us: i === 0 }} data-label={options[i]}>
+                <span>{parts(c).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</span>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .why { display: grid; gap: var(--s-10); padding-block: var(--s-9) var(--s-10); }
+  .tbc { font: 400 .82em/1 var(--font-mono); color: var(--ash); }
+
+  /* Heading left, the five reasons right: a short list read as a ledger, not cards. */
+  .why-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7) var(--s-9); align-items: start; }
+  .why-head { display: grid; gap: var(--s-4); position: sticky; top: 6rem; }
+  .why-head h2 { font-size: var(--step-4); }
+  .why-head em { color: var(--bone-2); }
+  .reasons { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-strong); }
+  .reasons li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding-block: var(--s-5); border-bottom: 1px solid var(--rule); }
+  .reasons .n { padding-top: .3em; font-size: var(--step--2); color: var(--ash); }
+  .reasons p { color: var(--bone-2); font-size: var(--step-0); text-wrap: pretty; }
+  .reasons b { display: block; margin-bottom: var(--s-1); font: 360 var(--step-1)/1.2 var(--font-display); color: var(--bone); }
+
+  /* The comparison: our column is set apart by a bone rule and brighter text, nothing louder. */
+  .compare { display: grid; gap: var(--s-6); }
+  .compare-head { display: grid; gap: var(--s-4); }
+  .compare-head h3 { font-size: var(--step-3); }
+  .compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--step--1); }
+  .compare-table th, .compare-table td { padding: var(--s-4) var(--s-5) var(--s-4) 0; text-align: left; vertical-align: top; }
+  .compare-table thead th {
+    padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule-strong);
+    font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ash);
+  }
+  .compare-table thead th.us { color: var(--bone); border-bottom-color: var(--bone); }
+  .compare-table thead td { width: 22%; border-bottom: 1px solid var(--rule-strong); }
+  .compare-table tbody th { font-weight: 400; color: var(--ash); }
+  .compare-table tbody > tr > * { border-bottom: 1px solid var(--rule); }
+  .compare-table tbody td { color: var(--bone-2); text-wrap: pretty; }
+  .compare-table tbody td.us { color: var(--bone); }
+
+  @media (max-width: 52rem) {
+    .why-top { grid-template-columns: minmax(0, 1fr); }
+    .why-head { position: static; }
+    /* Each row becomes a short block: the question, then the three answers, each named. */
+    .compare-table, .compare-table tbody { display: block; }
+    .compare-table thead { display: none; }
+    .compare-table tbody tr { display: grid; gap: var(--s-2); padding-block: var(--s-5); border-bottom: 1px solid var(--rule); }
+    .compare-table tbody > tr > * { padding: 0; border: 0; }
+    .compare-table tbody th { margin-bottom: var(--s-1); font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+    .compare-table tbody td { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--s-3); }
+    .compare-table tbody td::before { content: attr(data-label); color: var(--ash); }
+  }
+</style>
