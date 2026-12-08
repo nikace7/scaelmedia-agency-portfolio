@@ -8,7 +8,8 @@
     "build": "astro check && astro build",
     "prebuild": "node scripts/copy-scenes.mjs",
     "preview": "astro preview",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:prod": "npm run build && node scripts/strip-noindex.mjs && wrangler deploy --env production"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
