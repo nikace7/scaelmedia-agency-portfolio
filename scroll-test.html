@@ -253,19 +253,14 @@
   // A frame that fails is retried once, a moment later and under a new URL: right after a deploy the CDN can briefly
   // answer 404, and that answer gets the same long cache lifetime as the frames.
   const RETRY_MS = 2000;
+  // Frames are kept as their compressed bytes (~40 MB for every clip) and only decoded near the playhead (keepDecoded).
+  // Keeping them as decoded <img>s cost ~6 GB once a viewer had scrolled through, and crashed the tab.
   function loadFrame({ s, f }, retry = false) {
-    const img = new Image();
-    img.src = `${vid(s.el.dataset.src)}/${String(f).padStart(3, '0')}.webp${retry ? '?retry' : ''}`;
-    return img.decode().then(() => {
-      if (!s.scrub.dataset.sized) { // all frames of a clip share one size; resizing clears the canvas
-        Object.assign(s.scrub, { width: img.naturalWidth, height: img.naturalHeight });
-        s.scrub.dataset.sized = 1;
-        s.drawn = -1;
-      }
-      s.frames[f] = img;
-    }, () => retry
-      ? (s.failed.add(f), console.warn(`Frame failed to load: ${img.src}`)) // the nearest loaded frame stands in for it
-      : new Promise(r => setTimeout(r, RETRY_MS)).then(() => loadFrame({ s, f }, true)));
+    const url = `${vid(s.el.dataset.src)}/${String(f).padStart(3, '0')}.webp${retry ? '?retry' : ''}`;
+    return fetch(url).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(blob => { s.frames[f] = blob; },
+      () => retry
+        ? (s.failed.add(f), console.warn(`Frame failed to load: ${url}`)) // the nearest loaded frame stands in for it
+        : new Promise(r => setTimeout(r, RETRY_MS)).then(() => loadFrame({ s, f }, true)));
   }
 
   // PARALLEL download slots; each takes the next job from take() until it returns nothing.
@@ -292,12 +287,11 @@
   function drawFrame(s, f) {
     s.target = f;
     keepDecoded(s, f);
-    // The nearest decoded frame stands in until the exact one is ready; with none decoded yet (just after a jump),
-    // the nearest downloaded frame is drawn directly, once.
-    const b = nearest(s.bitmaps, f, WINDOW);
-    const g = b >= 0 ? b : nearest(s.frames, f);
+    // The nearest decoded frame stands in until the exact one is ready; just after a jump, the last frame drawn stays
+    // up for the few milliseconds the new ones take to decode.
+    const g = nearest(s.bitmaps, f, WINDOW);
     if (g < 0 || g === s.drawn) return;
-    s.ctx.drawImage(b >= 0 ? s.bitmaps[g] : s.frames[g], 0, 0);
+    s.ctx.drawImage(s.bitmaps[g], 0, 0);
     s.drawn = g;
   }
 
@@ -308,8 +302,14 @@
       if (!s.frames[g] || s.bitmaps[g] || s.pending.has(g)) continue;
       s.pending.add(g);
       createImageBitmap(s.frames[g])
-        .then(bmp => { if (Math.abs(g - s.target) > WINDOW) bmp.close(); else s.bitmaps[g] = bmp; },
-          () => console.warn(`Frame failed to decode: ${s.frames[g].src}`))
+        .then(bmp => {
+          if (!s.scrub.dataset.sized) { // all frames of a clip share one size; resizing clears the canvas
+            Object.assign(s.scrub, { width: bmp.width, height: bmp.height });
+            s.scrub.dataset.sized = 1;
+            s.drawn = -1;
+          }
+          if (Math.abs(g - s.target) > WINDOW) bmp.close(); else s.bitmaps[g] = bmp;
+        }, () => console.warn(`Frame ${g} of ${s.el.dataset.src} failed to decode`))
         .finally(() => s.pending.delete(g));
     }
   }
