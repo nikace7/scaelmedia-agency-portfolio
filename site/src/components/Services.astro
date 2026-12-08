@@ -1,0 +1,58 @@
+---
+// What we do (copy doc, section 4). The copy doc pairs each service with a result from the case studies; those are
+// not Scael's own results, so the services stand alone here until real ones exist. Set as an index, not cards.
+const services = [
+  { name: 'Flows', text: 'Messages that go out by themselves when someone signs up, leaves a cart, buys, or goes quiet.', link: { href: '#flows', label: 'See how a flow thinks' } },
+  { name: 'Campaigns', text: 'Planned sends for launches, offers and holidays, on a calendar you see [a month] ahead.' },
+  { name: 'Copy, design and setup', text: 'We write it, design it in your brand, build it in Klaviyo and send it.', link: { href: '#work', label: "See designs we've built" } },
+  { name: 'List growth and pop-ups', text: 'Sign-up forms that turn more of your visitors into subscribers.' },
+  { name: 'Segmentation and deliverability', text: 'The right message to the right people, and more of it in the inbox instead of spam.' },
+  { name: 'Testing', text: 'We test subject lines, offers and timing every month, and keep what sells.' },
+  { name: 'Retention reporting', text: 'We track what each customer costs to win against what they spend over time, group by group.' },
+];
+const parts = (t: string) => t.split(/(\[[^\]]+\])/);
+---
+<section class="wrap services" id="services" aria-labelledby="services-h">
+  <header class="services-head">
+    <p class="eyebrow"><b>What we do</b></p>
+    <h2 id="services-h">We run your email and SMS, start to finish.</h2>
+    <p class="services-line">One team plans, writes, designs, sends and tests everything. You approve; we do the rest.</p>
+  </header>
+
+  <ol class="service-list">
+    {services.map((s, i) => (
+      <li>
+        <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+        <h3>{s.name}</h3>
+        <p>{parts(s.text).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</p>
+        {s.link && <a class="link" href={s.link.href}>{s.link.label}</a>}
+      </li>
+    ))}
+  </ol>
+  <a class="more" href="#book">Find my missed sales</a>
+</section>
+
+<style>
+  .services { display: grid; gap: var(--s-7); justify-items: start; padding-block: var(--s-10) var(--s-9); }
+  .services-head { display: grid; gap: var(--s-4); max-width: 46rem; }
+  .services-head h2 { font-size: var(--step-4); }
+  .services-line { color: var(--bone-2); max-width: var(--measure); }
+
+  /* Number · service · what it is · where to see it. The name leads; the row reads left to right. */
+  .service-list { width: 100%; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-strong); }
+  .service-list li {
+    display: grid; grid-template-columns: 3rem minmax(0, 18rem) minmax(0, 1fr) minmax(0, 12rem); gap: var(--s-2) var(--s-6);
+    align-items: baseline; padding-block: var(--s-5); border-bottom: 1px solid var(--rule);
+    transition: background-color .25s;
+  }
+  .service-list li:hover { background: rgba(238, 232, 220, .025); }
+  .n { font-size: var(--step--2); color: var(--ash); }
+  .service-list h3 { font-size: var(--step-1); }
+  .service-list p { color: var(--bone-2); font-size: var(--step--1); text-wrap: pretty; }
+  .service-list .link { justify-self: end; font-size: var(--step--1); }
+
+  @media (max-width: 60rem) {
+    .service-list li { grid-template-columns: 2.25rem minmax(0, 1fr); }
+    .service-list p, .service-list .link { grid-column: 2; justify-self: start; }
+  }
+</style>

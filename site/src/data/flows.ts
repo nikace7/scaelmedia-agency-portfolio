@@ -18,7 +18,7 @@ export const flows: Flow[] = [
   },
   {
     name: 'Abandoned cart',
-    why: 'Timing beats copy here: one apparel client tested 10 minutes, 1, 4 and 10 hours before the first reminder, and kept the winner.',
+    why: 'Timing beats copy here, so we test it: 10 minutes, 1, 4 and 10 hours before the first reminder, and keep the winner.',
     steps: [
       { k: 'Trigger', t: 'Starts checkout, no order' },
       { k: 'Wait · A/B tested', t: '10 min / 1 h / 4 h / 10 h' },
@@ -30,7 +30,7 @@ export const flows: Flow[] = [
   },
   {
     name: 'Post-purchase',
-    why: 'The second order is where profit starts. Cashback paid as store credit gave one fashion client a reason to come back without discounting.',
+    why: 'The second order is where profit starts. Cashback paid as store credit gives a reason to come back without discounting the brand.',
     steps: [
       { k: 'Trigger', t: 'Order placed' },
       { k: 'Email 1', t: 'Thank you, and what happens next' },

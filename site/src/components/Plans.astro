@@ -1,0 +1,82 @@
+---
+// Plans, from Scael's offer doc: a flat monthly retainer priced by email volume; every plan gets the same full
+// retention work. Three plans side by side as a ledger, not cards; the shared list sits under them once.
+const plans = [
+  { name: 'Starter', price: '1.5K', volume: '12 emails a month', for: 'For brands getting the fundamentals right.' },
+  { name: 'Core', price: '2K', volume: '16, 20 or 24 emails a month', for: 'The sweet spot: enough scope to improve your flows and run steady campaigns at the same time.', pick: true },
+  { name: 'Scale', price: '3K', volume: '30+ emails a month', for: 'For brands scaling hard and treating retention as a main growth channel.' },
+];
+const included = [
+  'Email and SMS flows and campaigns',
+  'Copy, design and full execution',
+  'List growth and pop-up management',
+  'Segmentation and deliverability',
+  'Ongoing A/B and offer testing',
+  'Full retention audits, plus CAC to LTV cohort tracking',
+  'A strategy call every two weeks and a progress update every week',
+  'Slack support, all day, every day',
+];
+---
+<section class="wrap plans" id="plans" aria-labelledby="plans-h">
+  <header class="plans-head">
+    <p class="eyebrow"><b>Plans</b><span>Flat monthly retainer</span></p>
+    <h2 id="plans-h">You always know what it costs.</h2>
+    <p class="plans-line">Plans are priced by how many emails we send for you each month. Every plan gets the full retention work; only the volume changes. Three months to start, then month to month.</p>
+  </header>
+
+  <ol class="plan-list">
+    {plans.map(p => (
+      <li class:list={['plan', { pick: p.pick }]}>
+        <p class="mono plan-top"><span>{p.name}</span>{p.pick && <span class="pick">The sweet spot</span>}</p>
+        <p class="price"><span class="cur">$</span>{p.price}<span class="per">/ month</span></p>
+        <p class="volume">{p.volume}</p>
+        <p class="for">{p.for}</p>
+      </li>
+    ))}
+  </ol>
+
+  <div class="included">
+    <p class="mono included-label">Every plan includes</p>
+    <ul>{included.map(i => <li>{i}</li>)}</ul>
+  </div>
+
+  <div class="plans-act">
+    <a class="btn" href="#book"><span>Get my free email audit</span><small>[20] min</small></a>
+    <p class="small">The audit call tells you which plan your store needs. At least 10% more email revenue in 60 days, or your fees back.</p>
+  </div>
+</section>
+
+<style>
+  .plans { display: grid; gap: var(--s-8); padding-block: var(--s-9) var(--s-10); }
+  .plans-head { display: grid; gap: var(--s-4); max-width: 44rem; }
+  .plans-head h2 { font-size: var(--step-4); }
+  .plans-line { color: var(--bone-2); max-width: var(--measure); text-wrap: pretty; }
+
+  /* Three columns divided by rules; the middle plan is set apart by a bone rule on top, nothing louder. */
+  .plan-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-strong); }
+  .plan { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-6) var(--s-6) var(--s-6) 0; }
+  .plan + .plan { padding-left: var(--s-6); border-left: 1px solid var(--rule); }
+  .plan.pick { margin-top: -1px; border-top: 1px solid var(--bone); }
+  .plan-top { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--bone); }
+  .pick .pick { color: var(--ash); }
+  .price { font: 300 var(--step-5)/.9 var(--font-display); letter-spacing: -.03em; font-variant-numeric: lining-nums; color: var(--bone); }
+  .price .cur { font-size: .5em; vertical-align: .55em; margin-right: .05em; color: var(--bone-2); }
+  .price .per { margin-left: var(--s-2); font: 400 var(--step--1)/1 var(--font-text); letter-spacing: 0; color: var(--ash); }
+  .volume { font: 360 var(--step-1)/1.2 var(--font-display); color: var(--bone); }
+  .for { color: var(--bone-2); font-size: var(--step--1); text-wrap: pretty; }
+
+  .included { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--s-4) var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--rule); }
+  .included-label { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
+  .included ul { columns: 2 16rem; column-gap: var(--s-8); margin: 0; padding: 0; list-style: none; }
+  .included li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); padding-block: var(--s-2); break-inside: avoid; color: var(--bone-2); font-size: var(--step--1); }
+  .included li::before { content: '+'; font-family: var(--font-mono); color: var(--ash); }
+
+  .plans-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-6); }
+  .plans-act .small { max-width: 28rem; }
+
+  @media (max-width: 52rem) {
+    .plan-list { grid-template-columns: minmax(0, 1fr); }
+    .plan, .plan + .plan { padding: var(--s-6) 0; border-left: 0; border-bottom: 1px solid var(--rule); }
+    .included { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
