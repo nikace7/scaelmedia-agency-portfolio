@@ -101,6 +101,8 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
     const ahead = rects[cur + 1]?.top ?? Infinity;
     const gap = past > 0 ? Math.min(past, ahead) : 0;
     s.el.style.setProperty('--fade', Math.min(gap / (FADE_SPAN * vh), 1).toFixed(3));
+    // --exit only rises past the end, for layers that must be gone before the next clip takes over.
+    s.el.style.setProperty('--exit', Math.min(Math.max(past, 0) / (FADE_SPAN * vh), 1).toFixed(3));
 
     if (settled) running = false;
     else requestAnimationFrame(tick);

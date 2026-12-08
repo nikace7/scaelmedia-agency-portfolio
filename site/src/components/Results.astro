@@ -1,0 +1,155 @@
+---
+// Results, played over clip5: the phones from "Designs we've built" fold together and rise as a bar chart while the
+// heading holds at the top. The four case studies then scroll up over the finished, dimmed chart, and each result
+// counts up (anime.js) as its row comes into view. Figures from the copy doc, section 6; never lead with the huge
+// percentage from a near-zero start.
+import Scene from './Scene.astro';
+
+interface Count { from: number; to: number; prefix?: string; suffix?: string }
+interface Result {
+  brand: string;
+  year: string;
+  /** The figure as read when it has finished counting; `count` is the part that counts. */
+  before?: string;
+  count: Count;
+  what: string;
+  start: string;
+  changed: string;
+}
+
+const results: Result[] = [
+  {
+    brand: "Women's fashion, North America", year: '2026',
+    count: { from: 1000, to: 138828, prefix: '$' }, what: 'from email in 49 days',
+    start: 'Under $1K a month from email',
+    changed: 'New pop-up (sign-up rate 4% → 7.5%); abandonment flows that recovered about $40K. Email reached 25% of store revenue.',
+  },
+  {
+    brand: 'Supplements', year: '2022–23',
+    before: '$16K → ', count: { from: 16, to: 106, prefix: '$', suffix: 'K' }, what: 'email revenue a month',
+    start: 'Email was 11% of revenue',
+    changed: 'Redesigned welcome email, three campaigns a week, preview-text testing. Email reached 50% of revenue.',
+  },
+  {
+    brand: 'Apparel', year: '2026',
+    count: { from: 0, to: 121, prefix: '+', suffix: '%' }, what: 'flow revenue in one month ($360K)',
+    start: '[One line from Nischal]',
+    changed: 'Tested four send delays across the flows and kept the winners.',
+  },
+  {
+    brand: 'Food and drink, UK', year: '2024',
+    count: { from: 0, to: 37, prefix: '+', suffix: '%' }, what: 'email revenue while store revenue fell 8%',
+    start: 'Ad spend cut back',
+    changed: "Swapped the pop-up's discount for a gift with purchase (sign-up rate 3.4% → 8.1%). Email reached 24% of revenue.",
+  },
+];
+const num = new Intl.NumberFormat('en-US');
+const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? ''}`;
+---
+<Scene frames="clip5-cards-to-chart" length="300svh" class="results-scene">
+  <div class="results-runway">
+    <span class="results-anchor" id="results"></span>
+    <header class="wrap results-head">
+      <div class="results-title">
+        <p class="eyebrow"><b>Results</b><span>Four case studies</span></p>
+        <h2 id="results-h">What changed for our clients.</h2>
+      </div>
+      <p class="results-line">Four brands, four starting points. Every number comes from the brand's own Klaviyo account.</p>
+    </header>
+  </div>
+</Scene>
+
+<section class="wrap results" aria-labelledby="results-h" data-results>
+  <table class="results-table">
+    <thead>
+      <tr><th scope="col">Brand</th><th scope="col">Result</th><th scope="col">Starting point</th><th scope="col">What we changed</th></tr>
+    </thead>
+    <tbody>
+      {results.map(r => (
+        <tr>
+          <th scope="row" class="brand">{r.brand}<span class="mono year">{r.year}</span></th>
+          <td class="proof">
+            <span class="figure">
+              <span class="visually-hidden">{r.before}{shown(r.count)}</span>
+              <span aria-hidden="true">{r.before}{r.count.prefix}<span data-count={r.count.to} data-from={r.count.from}>{num.format(r.count.to)}</span>{r.count.suffix}</span>
+            </span>
+            <span class="what">{r.what}</span>
+          </td>
+          <td class:list={['start', { mono: r.start.startsWith('[') }]}>{r.start}</td>
+          <td class="changed">{r.changed}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <a class="more" href="#book">See what your list could do: get my free email audit</a>
+</section>
+
+<script>
+  import { animate } from 'animejs';
+
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
+  const num = new Intl.NumberFormat('en-US');
+  const COUNT_MS = 1600;
+
+  // Each figure counts up from its starting point once its row is well into view, once. Rows already scrolled past
+  // (a reload partway down the page) keep their final figure; the page's HTML always holds the final figures.
+  if (!REDUCED) {
+    const io = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        io.unobserve(entry.target);
+        entry.target.querySelectorAll<HTMLElement>('[data-count]').forEach(el => {
+          const n = { v: Number(el.dataset.from) };
+          animate(n, {
+            v: Number(el.dataset.count), duration: COUNT_MS, ease: 'outExpo',
+            onUpdate: () => { el.textContent = num.format(Math.round(n.v)); },
+          });
+        });
+      }
+    }, { rootMargin: '0px 0px -30% 0px' });
+
+    document.querySelectorAll<HTMLElement>('[data-results] tbody tr').forEach(row => {
+      if (row.getBoundingClientRect().top < innerHeight * 0.7) return;
+      row.querySelectorAll<HTMLElement>('[data-count]').forEach(el => { el.textContent = num.format(Number(el.dataset.from)); });
+      io.observe(row);
+    });
+  }
+</script>
+
+<style>
+  /* The heading holds at the top while the phones become the chart; the hero's "Read how" lands here. */
+  .results-runway { position: relative; height: var(--length); }
+  .results-anchor { position: absolute; top: 0; }
+  .results-head {
+    position: sticky; top: 0; padding-top: 5.5rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: var(--s-4) var(--s-7); align-items: end;
+  }
+  .results-title { display: grid; gap: var(--s-4); }
+  .results-head h2 { font-size: var(--step-3); }
+  .results-line { color: var(--bone-2); font-size: var(--step--1); }
+
+  /* The case studies scroll over the finished chart, which the backdrop has dimmed by now. */
+  .results { display: grid; gap: var(--s-7); justify-items: start; padding-block: var(--s-6) var(--s-10); }
+  .results-table { width: 100%; border-collapse: collapse; }
+  .results-table thead th {
+    padding: 0 var(--s-5) var(--s-3) 0; text-align: left; border-bottom: 1px solid var(--rule-strong);
+    font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ash);
+  }
+  .results-table tbody > tr > * { padding: var(--s-6) var(--s-5) var(--s-6) 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; }
+  .results-table tbody > tr > :last-child { padding-right: 0; }
+  .brand { width: 16%; font: 360 var(--step-1)/1.15 var(--font-display); color: var(--bone); }
+  .year { display: block; margin-top: var(--s-2); font-size: var(--step--2); color: var(--ash); letter-spacing: .04em; }
+  .results-table .proof { width: 34%; }
+  .results-table .figure { font-size: var(--step-3); white-space: nowrap; }
+  .start, .changed { color: var(--bone-2); font-size: var(--step--1); text-wrap: pretty; }
+  .start { width: 18%; }
+  .start.mono { color: var(--ash); font-size: var(--step--2); }
+
+  @media (max-width: 52rem) {
+    .results-head { grid-template-columns: minmax(0, 1fr); }
+    .results-table thead { display: none; }
+    .results-table tbody > tr { display: grid; gap: var(--s-3); padding-block: var(--s-6); border-bottom: 1px solid var(--rule); }
+    .results-table tbody > tr > * { width: auto; padding: 0; border: 0; }
+    .results-table .proof { order: -1; }
+  }
+</style>

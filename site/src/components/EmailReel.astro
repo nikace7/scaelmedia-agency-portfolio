@@ -151,15 +151,16 @@ const readerData = JSON.stringify(reelEmails.map(e => ({ slug: e.slug, brand: e.
 
   /* Each email is a 600×1368 box (BOX_W × BOX_H) warped onto its phone's glass, corners rounded like the glass.
      They light up one after another once the clip has come to rest (Scene holds its last frame for the final 25%
-     of the scroll). */
+     of the scroll), and go out again past the section's end, before Results' clip takes over from the bare phones. */
   .screen {
     --t: clamp(0, (var(--p, 1) - .76 - var(--i) * .02) / .06, 1);
     position: absolute; left: 0; top: 0; width: 600px; height: 1368px; transform-origin: 0 0;
     padding: 0; border: 0; border-radius: 50px; overflow: hidden; background: #fff; cursor: pointer;
-    opacity: var(--t); visibility: hidden;
+    opacity: calc(var(--t) * (1 - var(--exit, 0))); visibility: hidden;
   }
-  /* They can be pointed at and tabbed to only once the clip has come to rest (Scene marks it .at-rest). */
-  :global(.reel-scene.at-rest) .screen { visibility: visible; }
+  /* They can be pointed at and tabbed to only once the clip has come to rest (Scene marks it .at-rest), and only
+     while this scene is the one on screen: a visible child would show through its hidden stage. */
+  :global(.reel-scene.is-current.at-rest) .screen { visibility: visible; }
   .screen:focus-visible { outline: 10px solid var(--amber); outline-offset: 14px; }
   .screen img { width: 100%; height: auto; transition: transform .6s var(--ease-out); }
   .screen:hover img, .screen:focus-visible img {
