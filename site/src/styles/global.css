@@ -37,6 +37,8 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 300; }
 
 /* Mono is for facts only: figures, dates, labels. */
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+/* A [bracketed] fact still to be confirmed: muted, so nobody mistakes it for a confirmed one. */
+.tbc { font-family: var(--font-mono); font-size: .82em; color: var(--ash); }
 
 /* ---------- Layout ---------- */
 .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }

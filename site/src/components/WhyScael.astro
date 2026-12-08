@@ -1,7 +1,7 @@
 ---
 // "Why Scael Media" and the honest comparison (copy doc, section 9). It answers the two worries that stop a founder
 // booking: "Will I get a junior?" and "Will I be locked in?". Every cell stays fair to the other options.
-// Words in [brackets] await Nischal; they are shown muted so nobody mistakes them for confirmed facts.
+// Words in [brackets] await Nischal; .tbc (global.css) shows them muted so nobody mistakes them for confirmed facts.
 const reasons = [
   { lead: 'A senior team on your brand.', text: 'Your own [strategist, writer and designer], not a rotating junior.' },
   { lead: 'Always in the loop.', text: 'A progress update every week and a strategy call every two weeks.' },
@@ -64,7 +64,6 @@ const parts = (t: string) => t.split(/(\[[^\]]+\])/);
 
 <style>
   .why { display: grid; gap: var(--s-10); padding-block: var(--s-9) var(--s-10); }
-  .tbc { font: 400 .82em/1 var(--font-mono); color: var(--ash); }
 
   /* Heading left, the five reasons right: a short list read as a ledger, not cards. */
   .why-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7) var(--s-9); align-items: start; }
