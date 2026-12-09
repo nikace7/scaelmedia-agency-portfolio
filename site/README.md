@@ -1,0 +1,89 @@
+# scaelmedia.com
+
+The production site for Scael Media: Astro (static), TypeScript, a little anime.js, served by a Cloudflare Worker.
+
+**Status (9 Dec 2026):** built and running on the preview, not live. Placeholders in [brackets] and the case-study
+wording still need answers before launch: see [`docs/launch-checklist.md`](../docs/launch-checklist.md).
+
+## Run it
+
+```
+cd site
+npm install
+npm run dev        # http://localhost:4321
+```
+
+Add `?motion` to the address to see the 3D animation on a machine with animations turned off.
+The 3D frames are not in git: `predev`/`prebuild` copy them from `../assets/frames` and `../assets/video`
+(`scripts/copy-scenes.mjs`), so those folders must exist locally (see the root README).
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local site with live reload |
+| `npm run build` | Type check (`astro check`) and build into `dist/` |
+| `npm run deploy` | Build and publish the preview (workers.dev, kept out of search) |
+| `npm run deploy:prod` | Build, remove the pre-launch noindex, publish to scaelmedia.com. **Only on launch day.** |
+| `node src/data/testimonials.check.ts` | Fails if the live build could show a sample or unsourced quote |
+| `node src/lib/homography.check.ts` | Checks the maths that fits emails onto the 3D phone screens |
+
+## Folders
+
+```
+site/
+  public/            served as-is: emails, brand, og.jpg, robots.txt, _headers (scenes/ is copied in, not in git)
+  scripts/           build helpers: copy-scenes.mjs, strip-noindex.mjs
+  src/
+    config.ts        the settings to change: Cal.com link, contact email, Klaviyo IDs, minimum revenue
+    pages/           one file per address: index (home), work/, book/, privacy/, terms/, 404, sitemap.xml
+    layouts/         Base (every page's <head>), TextPage (privacy, terms)
+    components/      one file per home-page section, plus header, footer, booking form, email reader
+    data/            content kept out of the markup: emails, flows, testimonials, phone-screen positions
+    scripts/         browser code shared by components: frame-player.ts, scroll-intent.ts
+    lib/             pure functions: homography.ts
+    styles/          tokens.css (colours, type, spacing), global.css (resets and shared pieces)
+```
+
+## Home page, top to bottom
+
+`src/pages/index.astro` lists the sections in order:
+
+1. Hero (3D: envelope opens)
+2. ProofBar
+3. Problem (3D: letter becomes the flow network)
+4. EmailReel (3D: network becomes phones, real emails on their screens)
+5. Services
+6. FlowExplorer
+7. Results (3D: phones become rising bars)
+8. ProfitCalculator
+9. FirstNinetyDays
+10. WhyScael
+11. ClientWords
+12. Guarantee
+13. Plans
+14. Faq
+15. BookCta
+16. SiteFooter
+
+## How the 3D works
+
+- **The clips.** Each clip is 188 WebP frames drawn on a canvas, not a video, so it can stop on any frame.
+  `frame-player.ts` downloads every 8th frame first and decodes only the frames near the one on screen.
+  Each clip starts on the frame the previous one ends on.
+- **The stage.** `Scene.astro` wraps a section and its clip. Every scene's stage is fixed behind the page, and only
+  the current scene's stage shows.
+- **One scroll, one scene.** The downward scroll that reaches a scene glides the page to it and holds the page
+  still while the clip plays by itself (2.4 s). Then the page is the visitor's again.
+  - Wheel, keys and swipes are handled in `scroll-intent.ts`.
+  - The hero glides its copy away while the envelope opens. The other scenes snap their top to the screen.
+  - Scrolling up is never held.
+  - A scene reached by the scrollbar or a link plays without the hold.
+  - With reduced motion, each clip shows its last frame as a still.
+- **For styles.** `--p` is the clip's progress (0 to 1, by time). `--s` is the scroll's progress through the
+  section. `.at-rest` marks a clip that has finished.
+
+## Rules the code keeps
+
+- Never show a sample testimonial live (`data/testimonials.ts` filters them out of production builds).
+- The four case studies are general examples. They must not be presented as Scael's own results before launch.
+- Amber is for booking buttons and proof figures only. Corners have a 2px radius. No pill buttons, arrows on
+  call-to-action buttons, or glows.
