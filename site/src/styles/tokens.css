@@ -19,15 +19,16 @@
   --font-text: 'Host Grotesk Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  /* Fluid scale, 360 → 1440 px. Big jumps between steps: hierarchy comes from scale contrast, not weight. */
+  /* Fluid scale, 360 → 1440 px. Big jumps between steps: hierarchy comes from scale contrast, not weight.
+     The top steps stop growing early (4.5rem for h2), so a heading never fills a big screen. */
   --step--2: .75rem;
   --step--1: .875rem;
   --step-0: clamp(1rem, .96rem + .19vw, 1.125rem);
   --step-1: clamp(1.25rem, 1.18rem + .37vw, 1.5rem);
-  --step-2: clamp(1.625rem, 1.4rem + 1.1vw, 2.375rem);
-  --step-3: clamp(2.25rem, 1.7rem + 2.6vw, 4rem);
-  --step-4: clamp(2.875rem, 1.9rem + 4.6vw, 6rem);
-  --step-5: clamp(3.5rem, 1.9rem + 7.4vw, 8.75rem);
+  --step-2: clamp(1.5rem, 1.3rem + .9vw, 2.125rem);
+  --step-3: clamp(2rem, 1.55rem + 2vw, 3.25rem);
+  --step-4: clamp(2.5rem, 1.75rem + 3.2vw, 4.5rem);
+  --step-5: clamp(3rem, 1.9rem + 5vw, 6.5rem);
 
   /* Space. Sections use the large steps unevenly on purpose; see .section--* in global.css. */
   --s-1: .25rem;

@@ -42,6 +42,10 @@ const figures = [
   .figures li:first-child .figure { font-size: var(--step-4); }
   .who { font-size: var(--step--2); color: var(--ash); letter-spacing: .04em; text-transform: uppercase; }
 
+  @media (orientation: landscape) and (min-width: 60rem) {
+    .proof-bar { min-height: 100svh; align-content: start; }
+  }
+
   @media (max-width: 52rem) {
     .figures { grid-template-columns: minmax(0, 1fr); }
   }

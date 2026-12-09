@@ -33,7 +33,7 @@ const leaks = [
           <ol class="leaks">
             {leaks.map((leak, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span>{leak}</li>)}
           </ol>
-          <p>For the brands in our case studies, email grew to between 24% and 50% of store revenue. Yours can do the same work.</p>
+          <p>In the four case studies further down, email grew to between 24% and 50% of store revenue. Yours can do the same work.</p>
           <p class="sign">Scael Media</p>
           <p class="ps"><b>P.S.</b> The audit is free. If email revenue doesn't rise at least 10% in your first 60 days with us, you get your fees back.</p>
           <a class="btn" href="#book"><span>Get my free email audit</span></a>
@@ -81,7 +81,9 @@ const leaks = [
   @media (orientation: landscape) and (min-width: 60rem) {
     .problem-grid { grid-template-columns: minmax(0, 36rem); }
     :global(.problem-scene .scene-stage :is(canvas, video)) {
-      transform: translateX(calc(18% * min(var(--s, 0) / .12, 1) * (1 - max(var(--s, 0) - .7, 0) / .3)));
+      --in: min(var(--s, 0) / .12, 1);
+      transform: translate(calc(18% * var(--in) * (1 - max(var(--s, 0) - .7, 0) / .3)), calc((1 - var(--in)) * 25%))
+        scale(calc(1 - (1 - var(--in)) * .3));
     }
   }
 </style>

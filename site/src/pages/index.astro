@@ -46,7 +46,7 @@ const orgLd = JSON.stringify({
             <p class="hero-trust mono">[Founder photos] · [Star rating and number of reviews, with the source]</p>
           </div>
           <a class="hero-proof proof" href="#results">
-            <span class="eyebrow"><b>Latest result</b><span>Women's fashion</span></span>
+            <span class="eyebrow"><b>Case study</b><span>Women's fashion</span></span>
             <span class="figure">$138,828</span>
             <span class="what">from email in 49 days, for a brand that started under $1K a month.</span>
             <span class="more">Read how</span>
@@ -89,7 +89,7 @@ const orgLd = JSON.stringify({
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: var(--s-7) var(--s-9); align-items: end; }
   .hero-copy { display: grid; gap: var(--s-5); }
   /* Sized by the screen's height too, so the whole hero fits the first screen on short laptops. */
-  .hero-copy h1 { max-width: 17ch; font-size: clamp(2.75rem, min(7vw, 10.5svh), 7.5rem); }
+  .hero-copy h1 { max-width: 17ch; font-size: clamp(2.75rem, min(6vw, 9svh), 6.5rem); }
   .hero-copy .lede { max-width: 32rem; }
   .hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-5); margin-top: var(--s-3); }
   .hero-act .small { color: var(--bone-2); line-height: 1.45; }
@@ -100,11 +100,14 @@ const orgLd = JSON.stringify({
   .hero-proof:hover .more { background-size: 100% 1px, 100% 1px; }
 
   /* Wide screens: the envelope waits up and to the right of the headline, then glides to the centre in the first quarter of
-     the clip, as the copy leaves, so the seal never sits behind the words. */
+     the clip, as the copy leaves, so the seal never sits behind the words. In the last 40% it settles lower and smaller
+     (--land), under the proof figures the glide lands on; the Problem clip starts from that same pose. */
   @media (orientation: landscape) and (min-width: 60rem) {
     :global(.hero-scene .scene-stage :is(canvas, video)) {
       --off: calc(1 - min(var(--p, 0) * 4, 1));
-      transform: translate(calc(var(--off) * 17%), calc(var(--off) * -9%)) scale(calc(1 - var(--off) * .12));
+      --land: calc(max(var(--p, 0) - .6, 0) / .4);
+      transform: translate(calc(var(--off) * 22%), calc(var(--off) * -9% + var(--land) * 25%))
+        scale(calc(1 - var(--off) * .2 - var(--land) * .3));
     }
   }
 
