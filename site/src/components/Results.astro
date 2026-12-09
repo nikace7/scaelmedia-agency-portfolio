@@ -1,7 +1,7 @@
 ---
-// Results, played over clip5: the phones from "Designs we've built" fold together and rise as a bar chart while the
-// heading holds at the top. The four case studies then scroll up over the finished, dimmed chart, and each result
-// counts up (anime.js) as its row comes into view. Figures from the copy doc, section 6; never lead with the huge
+// Results, played over clip5: the phones from "Designs we've built" fold together and rise as a bar chart, and the
+// case studies arrive with it: the table sits right under the heading, each figure counting up (anime.js) in step with
+// the bars as its row comes into view. Once the bars have risen the chart dims behind the table. Figures from the copy doc, section 6; never lead with the huge
 // percentage from a near-zero start.
 import Scene from './Scene.astro';
 
@@ -46,7 +46,7 @@ const results: Result[] = [
 const num = new Intl.NumberFormat('en-US');
 const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? ''}`;
 ---
-<Scene frames="clip5-cards-to-chart" class="results-scene">
+<Scene frames="clip5-cards-to-chart" length="0" class="results-scene">
   <div class="results-runway">
     <span class="results-anchor" id="results"></span>
     <header class="wrap results-head">
@@ -89,7 +89,7 @@ const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? '
 
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
   const num = new Intl.NumberFormat('en-US');
-  const COUNT_MS = 1600;
+  const COUNT_MS = 2400; // as long as the bars take to rise (PLAY_S in Scene.astro)
 
   // Each figure counts up from its starting point once its row is well into view, once. Rows already scrolled past
   // (a reload partway down the page) keep their final figure; the page's HTML always holds the final figures.
@@ -117,18 +117,19 @@ const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? '
 </script>
 
 <style>
-  /* The heading holds at the top while the phones become the chart; the hero's "Read how" lands here. */
-  .results-runway { position: relative; height: var(--length); }
+  /* The scene is only the heading: the page stops with it at the top and the table under it. The hero's "Read how"
+     lands here. */
+  .results-runway { position: relative; }
   .results-anchor { position: absolute; top: 0; }
   .results-head {
-    position: sticky; top: 0; padding-top: 5.5rem;
+    padding-top: 5.5rem;
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: var(--s-4) var(--s-7); align-items: end;
   }
   .results-title { display: grid; gap: var(--s-4); }
   .results-head h2 { font-size: var(--step-3); }
   .results-line { color: var(--bone-2); font-size: var(--step--1); }
 
-  /* The case studies scroll over the finished chart, which the backdrop has dimmed by now. */
+  /* The case studies sit over the chart, which dims once its bars have risen. */
   .results { display: grid; gap: var(--s-7); justify-items: start; padding-block: var(--s-6) var(--s-10); }
   .results-table { width: 100%; border-collapse: collapse; }
   .results-table thead th {

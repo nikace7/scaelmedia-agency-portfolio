@@ -74,7 +74,10 @@ site/
 - **One scroll, one scene.** The downward scroll that reaches a scene glides the page to it and holds the page
   still while the clip plays by itself (2.4 s). Then the page is the visitor's again.
   - Wheel, keys and swipes are handled in `scroll-intent.ts`.
-  - The hero glides its copy away while the envelope opens. The other scenes snap their top to the screen.
+  - The hero glides its copy away while the envelope opens, and lands on the proof figures. The other scenes snap
+    their top to the screen.
+  - Every clip lands with content on screen, never alone. A clip is never dimmed while it plays; once it has finished
+    it dims behind the content over it (Results: the figures count up in step with the bars).
   - Scrolling up is never held.
   - A scene reached by the scrollbar or a link plays without the hold.
   - With reduced motion, each clip shows its last frame as a still.

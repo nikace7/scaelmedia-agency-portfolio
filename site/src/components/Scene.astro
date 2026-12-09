@@ -15,7 +15,8 @@ interface Props {
   length?: string;
   /** Start loading at once instead of when the section comes near (the hero). */
   eager?: boolean;
-  /** The page glides through the whole section while the clip plays, instead of stopping at its top (the hero). */
+  /** The page glides past the whole section while the clip plays, instead of stopping at its top, so the clip lands
+   *  under the section after it (the hero). */
   glide?: boolean;
   class?: string;
 }
@@ -111,10 +112,11 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
       if (!t.player.show(REDUCED ? 1 : t.shown)) settled = false;
     });
 
-    // Past the current scene's end, its last frame dims, and brightens again as the next scene comes up.
+    // Past the current scene's end, its last frame dims, and brightens again as the next scene comes up. A clip that
+    // is still playing is never dimmed: it dims once it has finished, behind the content it landed under.
     const past = vh - rects[cur].bottom;
     const ahead = rects[cur + 1]?.top ?? Infinity;
-    const gap = past > 0 ? Math.min(past, ahead) : 0;
+    const gap = past > 0 && s.shown >= 1 ? Math.min(past, ahead) : 0;
     s.el.style.setProperty('--fade', Math.min(gap / (FADE_SPAN * vh), 1).toFixed(3));
     // --exit only rises past the end, for layers that must be gone before the next clip takes over.
     s.el.style.setProperty('--exit', Math.min(Math.max(past, 0) / (FADE_SPAN * vh), 1).toFixed(3));
@@ -143,14 +145,14 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
     requestAnimationFrame(step);
   };
 
-  // The scroll gesture that reaches a scene: the hero glides through its whole section while its clip plays, the
-  // others glide their top to the top of the screen. Judged by where the scroll would land (px further down), so a
+  // The scroll gesture that reaches a scene: the hero glides past its whole section while its clip plays, landing on
+  // the section after it; the others glide their top to the top of the screen. Judged by where the scroll would land (px further down), so a
   // fast flick can't skip past. Returns false when no scene is that close.
   const onDown = (px: number) => {
     const vh = innerHeight;
     for (const [i, s] of scenes.entries()) {
       const r = s.el.getBoundingClientRect();
-      const end = r.height - vh;
+      const end = r.height;
       if (s.glide && r.top <= 1 && -r.top < end - 1) {
         held = i;
         glideTo(scrollY + r.top + end, Math.max(PLAY_S * (1 + r.top / end), SNAP_S));
@@ -186,7 +188,7 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
      comes later in the document and is positioned (see global.css), so it paints over the stage. */
   .scene-stage {
     position: fixed; inset: 0; height: 100svh; overflow: hidden; background: var(--ink);
-    visibility: hidden; opacity: calc(1 - var(--fade, 0) * .75);
+    visibility: hidden; opacity: calc(1 - var(--fade, 0) * .75); transition: opacity .6s var(--ease-out);
   }
   :global(.scene.is-current) > .scene-stage { visibility: visible; }
   .scene-stage > :is(canvas, video) {
