@@ -1,5 +1,6 @@
 #!/bin/bash
-# Usage (from the repo root): bash tools/make-mobile.sh   — reads graded clips in assets/video/, writes assets/video/mobile/
+# Usage (from the repo root): bash tools/make-mobile.sh [dir] [clips]   — reads graded clips in assets/video/, writes
+# assets/video/mobile/. [clips] limits it to some clips, e.g. bash tools/make-mobile.sh assets/video "clip8*.mp4"
 # 9:16 versions: keep a centred slice of each 16:9 clip, scale it to 1080 wide, sit it as a band in a 1080x1920 frame
 # and feather the band's top/bottom into black. Slice width per clip comes from where its content lives.
 set -e
@@ -10,7 +11,7 @@ band() { # $1 = crop width in source px, $2 = band height (even), $3 = top offse
     -vf "format=gray,geq=lum='255*(st(0,clip(min((Y-$3)/$L,($3+$2-Y)/$L),0,1))*ld(0)*(3-2*ld(0)))'" "$m"
   echo "crop=$1:1080:(1920-$1)/2:0,scale=1080:$2,pad=1080:1920:0:$3:black|$m"
 }
-for src in clip*.mp4; do
+for src in ${2:-clip*.mp4}; do
   case "$src" in
     clip3*) spec=$(band 1248 936 492);;   # envelope sits left of centre, flows run off the right edge
     clip4*|clip5*) spec=$(band 1344 868 526);;   # wide row of cards / chart

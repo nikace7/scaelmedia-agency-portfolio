@@ -54,7 +54,7 @@ site/
 5. Services
 6. FlowExplorer
 7. Results (3D: phones become rising bars)
-8. ProfitCalculator
+8. ProfitCalculator (3D from here to Faq: the ambient waves loop)
 9. FirstNinetyDays
 10. WhyScael
 11. ClientWords
@@ -81,6 +81,9 @@ site/
   - Scrolling up is never held.
   - A scene reached by the scrollbar or a link plays without the hold.
   - With reduced motion, each clip shows its last frame as a still.
+- **Results stops early.** The bar chart clip ends at frame 168 (`last` on its Scene), before the rendered bars melt.
+- **One constant backdrop after it.** From the profit calculator to the FAQ, a loop-only Scene plays slow chrome and
+  gold waves (clip8). It fades in once the bar chart is passed and never holds the page.
 - **For styles.** `--p` is the clip's progress (0 to 1, by time). `--s` is the scroll's progress through the
   section. `.at-rest` marks a clip that has finished.
 

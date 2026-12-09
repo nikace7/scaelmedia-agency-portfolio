@@ -1,7 +1,8 @@
 ---
 // Results, played over clip5: the phones from "Designs we've built" fold together and rise as a bar chart, and the
 // case studies arrive with it: the table sits right under the heading, each figure counting up (anime.js) in step with
-// the bars as its row comes into view. Once the bars have risen the chart dims behind the table. Figures from the copy doc, section 6; never lead with the huge
+// the bars as its row comes into view. Once the bars have risen the chart dims behind the table. The clip stops at
+// frame 168, a few frames before the rendered bars start to melt (172). Figures from the copy doc, section 6; never lead with the huge
 // percentage from a near-zero start.
 import Scene from './Scene.astro';
 
@@ -46,7 +47,7 @@ const results: Result[] = [
 const num = new Intl.NumberFormat('en-US');
 const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? ''}`;
 ---
-<Scene frames="clip5-cards-to-chart" length="0" class="results-scene">
+<Scene frames="clip5-cards-to-chart" last={168} length="0" class="results-scene">
   <div class="results-runway">
     <span class="results-anchor" id="results"></span>
     <header class="wrap results-head">

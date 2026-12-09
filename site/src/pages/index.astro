@@ -60,13 +60,16 @@ const orgLd = JSON.stringify({
     <Services />
     <FlowExplorer />
     <Results />
-    <ProfitCalculator />
-    <FirstNinetyDays />
-    <WhyScael />
-    <ClientWords />
-    <Guarantee />
-    <Plans />
-    <Faq />
+    <!-- After the bar chart, one constant backdrop for the rest of the page: slow chrome and gold waves. -->
+    <Scene loop="clip8-ambient-loop-pingpong.mp4" length="0" class="ambient-scene">
+      <ProfitCalculator />
+      <FirstNinetyDays />
+      <WhyScael />
+      <ClientWords />
+      <Guarantee />
+      <Plans />
+      <Faq />
+    </Scene>
 
     <BookCta />
   </main>

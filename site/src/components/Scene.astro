@@ -5,11 +5,15 @@
 // the clip plays by itself (scroll-intent.ts), then the page is the visitor's again. A scene reached another way
 // (scrollbar, a link) plays on its own without the hold. Scrolled back above a scene, its clip rewinds out of sight so
 // it plays again next time. Between scenes (plain sections) the last frame holds and dims.
+// A scene with a loop and no frames is a backdrop only: the loop fades in when it becomes current and runs as long as
+// its sections are on screen (the ambient waves behind the page's second half). The page is never held for it.
 // Exposed for styles: --p, the clip's progress (0–1, by time), and --s, the scroll's progress through the section.
 interface Props {
-  /** Frame folder name in public/scenes, e.g. clip2-envelope-opens */
-  frames: string;
-  /** Optional idle loop shown before the clip plays, e.g. clip1-hero-loop-pingpong.mp4 */
+  /** Frame folder name in public/scenes, e.g. clip2-envelope-opens. Leave out for a loop-only backdrop. */
+  frames?: string;
+  /** Last frame to play (0–187), for a clip whose rendered ending isn't wanted. Default: the whole clip. */
+  last?: number;
+  /** Idle loop shown before the clip plays (e.g. clip1-hero-loop-pingpong.mp4), or the whole backdrop without frames. */
   loop?: string;
   /** Height of the section; longer when its content is. */
   length?: string;
@@ -20,11 +24,11 @@ interface Props {
   glide?: boolean;
   class?: string;
 }
-const { frames, loop, length = '100svh', eager = false, glide = false, class: className } = Astro.props;
+const { frames, last, loop, length = '100svh', eager = false, glide = false, class: className } = Astro.props;
 ---
-<section class:list={['scene', className]} style={`--length: ${length}`} data-scene={frames} data-loop={loop} data-eager={eager || undefined} data-glide={glide || undefined}>
+<section class:list={['scene', className, { 'loop-only': !frames }]} style={`--length: ${length}`} data-stage data-scene={frames} data-last={last} data-loop={loop} data-eager={eager || undefined} data-glide={glide || undefined}>
   <div class="scene-stage">
-    <canvas aria-hidden="true"></canvas>
+    {frames && <canvas aria-hidden="true"></canvas>}
     {loop && <video muted loop playsinline preload={eager ? 'auto' : 'none'} aria-hidden="true"></video>}
     <slot name="stage" />
   </div>
@@ -42,7 +46,7 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !params.has('motion');
   // Portrait screens get the 9:16 renders (decided once, at load).
   const DIR = matchMedia('(orientation: portrait)').matches ? '/scenes/mobile' : '/scenes';
-  const FRAME_COUNT = 188; // every clip is 8 s at 24 fps
+  const LAST_FRAME = 187; // every clip is 8 s at 24 fps
   const PLAY_S = 2.4; // a clip plays in this long (about 3x its rendered speed)
   const REWIND_S = 0.8; // and rewinds, out of sight, in this long
   const SNAP_S = 0.7; // the glide that brings a scene's top to the top of the screen
@@ -51,17 +55,22 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
   // Scrolled this share of a screen past a scene's end (or still this far from the next scene), its frame is fully dimmed.
   const FADE_SPAN = 0.5;
 
-  const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')].map(el => {
-    const player = new FramePlayer(el.querySelector('canvas')!, `${DIR}/${el.dataset.scene}`, FRAME_COUNT);
+  const scenes = [...document.querySelectorAll<HTMLElement>('[data-stage]')].map(el => {
+    const { scene: frames, loop, last = LAST_FRAME } = el.dataset;
+    const canvas = el.querySelector('canvas');
+    const player = frames && canvas ? new FramePlayer(canvas, `${DIR}/${frames}`, Number(last) + 1) : null;
     const video = el.querySelector('video');
-    if (video) {
-      video.poster = `${DIR}/${el.dataset.scene}/000.webp`; // the loop starts on the clip's first frame
-      video.src = `${DIR}/${el.dataset.loop}`;
-      // Reduced motion keeps the poster as a still. Autoplay can also be refused (low-power mode): the poster stays then too.
+    if (video && frames) video.poster = `${DIR}/${frames}/000.webp`; // the idle loop starts on the clip's first frame
+    // The loop downloads and plays only while its scene is near. Reduced motion keeps the poster as a still. Autoplay
+    // can also be refused (low-power mode): the poster stays then too.
+    const startLoop = () => {
+      if (!video) return;
+      if (!video.src) video.src = `${DIR}/${loop}`;
       if (!REDUCED) video.play().catch(() => {});
-    }
-    if (el.dataset.eager !== undefined) player.load();
-    return { el, player, glide: el.dataset.glide !== undefined, shown: 0, near: false };
+    };
+    const stopLoop = () => video?.pause();
+    if (el.dataset.eager !== undefined) { player?.load(); startLoop(); }
+    return { el, player, startLoop, stopLoop, glide: el.dataset.glide !== undefined, shown: 0, near: false };
   });
 
   let current = -1;
@@ -93,7 +102,7 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
       // so it waits for the page to leave the very top.
       const on = i === held || (r.top <= 1 && (i > 0 || scrollY > 1));
       const goal = on ? 1 : 0;
-      s.shown = REDUCED ? goal : on ? Math.min(s.shown + dt / PLAY_S, 1) : Math.max(s.shown - dt / REWIND_S, 0);
+      s.shown = REDUCED || !s.player ? goal : on ? Math.min(s.shown + dt / PLAY_S, 1) : Math.max(s.shown - dt / REWIND_S, 0);
       if (s.shown !== goal) settled = false;
       s.el.style.setProperty('--p', s.shown.toFixed(4));
       s.el.classList.toggle('at-rest', s.shown >= 1); // the clip has finished and holds its last frame
@@ -105,13 +114,13 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
     if (cur !== current) {
       scenes.forEach((t, i) => t.el.classList.toggle('is-current', i === cur));
       current = cur;
-      s.player.load();
+      s.player?.load();
     }
     // The current clip, and the ones near it too, so the next one already has its frame drawn when it takes over.
     // Reduced motion: each clip's last frame, as a still.
     scenes.forEach((t, i) => {
       if (i !== cur && !t.near) return;
-      if (!t.player.show(REDUCED ? 1 : t.shown)) settled = false;
+      if (t.player && !t.player.show(REDUCED ? 1 : t.shown)) settled = false;
     });
 
     // Past the current scene's end, its last frame dims, and brightens again as the next scene comes up. A clip that
@@ -153,6 +162,7 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
   const onDown = (px: number) => {
     const vh = innerHeight;
     for (const [i, s] of scenes.entries()) {
+      if (!s.player) continue; // a backdrop has no clip to play
       const r = s.el.getBoundingClientRect();
       const end = r.height;
       if (s.glide && r.top <= 1 && -r.top < end - 1) {
@@ -173,12 +183,13 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
   addEventListener('resize', kick);
   kick();
 
-  // Within two screens: load a scene's frames. Further away (and not current): free its decoded frames.
+  // Within two screens: load a scene's frames and play its loop. Further away (and not current): free its decoded
+  // frames and pause the loop.
   for (const s of scenes) {
     new IntersectionObserver(([entry]) => {
       s.near = entry.isIntersecting;
-      if (s.near) { s.player.load(); kick(); }
-      else if (scenes[current] !== s) s.player.release();
+      if (s.near) { s.player?.load(); s.startLoop(); kick(); }
+      else { s.stopLoop(); if (scenes[current] !== s) s.player?.release(); }
     }, { rootMargin: '200% 0px' }).observe(s.el);
   }
 </script>
@@ -200,7 +211,10 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
             mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
   }
   /* The idle loop hands over to the clip within its first few percent. */
-  .scene-stage video { opacity: calc(1 - var(--p, 0) * 16); }
+  .scene:not(.loop-only) > .scene-stage > video { opacity: calc(1 - var(--p, 0) * 16); }
+  /* A backdrop loop fades in when its scene takes the stage (the clip before it has just cut out). */
+  .loop-only > .scene-stage > video { opacity: 0; transition: opacity 1.2s var(--ease-out); }
+  :global(.scene.loop-only.is-current) > .scene-stage > video { opacity: 1; }
   .scene-content { position: relative; }
 
   @media (orientation: portrait) {
