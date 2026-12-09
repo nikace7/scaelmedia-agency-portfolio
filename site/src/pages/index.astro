@@ -17,6 +17,7 @@ import BookCta from '../components/BookCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Services from '../components/Services.astro';
 import FlowExplorer from '../components/FlowExplorer.astro';
+import Team from '../components/Team.astro';
 const orgLd = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'Organization', name: 'Scael Media', url: Astro.site?.href,
   description: 'Email and SMS retention agency for DTC brands.',
@@ -65,6 +66,7 @@ const orgLd = JSON.stringify({
       <ProfitCalculator />
       <FirstNinetyDays />
       <WhyScael />
+      <Team />
       <ClientWords />
       <Guarantee />
       <Plans />
