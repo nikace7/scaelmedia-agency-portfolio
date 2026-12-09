@@ -31,7 +31,7 @@ const orgLd = JSON.stringify({
   <script slot="head" type="application/ld+json" set:html={orgLd} />
   <SiteHeader />
   <main id="main">
-    <Scene frames="clip2-envelope-opens" loop="clip1-hero-loop-pingpong.mp4" length="340svh" eager class="hero-scene">
+    <Scene frames="clip2-envelope-opens" loop="clip1-hero-loop-pingpong.mp4" eager glide class="hero-scene">
       <div class="hero">
         <div class="wrap hero-grid">
           <div class="hero-copy">
@@ -52,6 +52,7 @@ const orgLd = JSON.stringify({
           </a>
         </div>
       </div>
+      <div class="hero-clear"></div>
     </Scene>
 
     <ProofBar />
@@ -74,12 +75,15 @@ const orgLd = JSON.stringify({
 </Base>
 
 <style>
-  /* The copy fills the first screen and scrolls away as the envelope opens behind it. The gradient travels with it. */
+  /* The copy fills the first screen. The first scroll glides it away while the envelope opens behind it, and the open
+     envelope is left alone on the screen after it (.hero-clear), however tall the copy is. The gradient travels with
+     the copy. */
   .hero {
     min-height: 100svh; display: flex; align-items: flex-end;
     padding: calc(4rem + var(--s-7)) 0 var(--s-8);
     background: linear-gradient(to top, var(--ink) 0%, rgba(10, 9, 8, .82) 30%, transparent 70%);
   }
+  .hero-clear { height: 100svh; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: var(--s-7) var(--s-9); align-items: end; }
   .hero-copy { display: grid; gap: var(--s-5); }
   /* Sized by the screen's height too, so the whole hero fits the first screen on short laptops. */
@@ -94,10 +98,10 @@ const orgLd = JSON.stringify({
   .hero-proof:hover .more { background-size: 100% 1px, 100% 1px; }
 
   /* Wide screens: the envelope waits up and to the right of the headline, then glides to the centre as the copy
-     leaves (the first quarter of the scroll), so the seal never sits behind the words. */
+     leaves (the first quarter of the way), so the seal never sits behind the words. */
   @media (orientation: landscape) and (min-width: 60rem) {
     :global(.hero-scene .scene-stage :is(canvas, video)) {
-      --off: calc(1 - min(var(--p, 0) * 4, 1));
+      --off: calc(1 - min(var(--s, 0) * 4, 1));
       transform: translate(calc(var(--off) * 17%), calc(var(--off) * -9%)) scale(calc(1 - var(--off) * .12));
     }
   }
@@ -113,7 +117,7 @@ const orgLd = JSON.stringify({
     .hero { align-items: flex-start; padding-top: 44svh; background: linear-gradient(transparent 34svh, rgba(10, 9, 8, .9) 46svh, var(--ink) 70svh); }
     .hero-act .small br { display: none; }
     :global(.hero-scene .scene-stage :is(canvas, video)) {
-      --off: calc(1 - min(var(--p, 0) * 4, 1));
+      --off: calc(1 - min(var(--s, 0) * 4, 1));
       transform: translateY(calc(var(--off) * -19%)) scale(calc(1 - var(--off) * .1));
     }
   }

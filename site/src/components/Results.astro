@@ -46,7 +46,7 @@ const results: Result[] = [
 const num = new Intl.NumberFormat('en-US');
 const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? ''}`;
 ---
-<Scene frames="clip5-cards-to-chart" length="300svh" class="results-scene">
+<Scene frames="clip5-cards-to-chart" class="results-scene">
   <div class="results-runway">
     <span class="results-anchor" id="results"></span>
     <header class="wrap results-head">

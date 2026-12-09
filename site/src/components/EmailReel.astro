@@ -21,7 +21,7 @@ const layers = [
 ];
 const industries = new Set(allEmails.map(e => e.industry)).size;
 ---
-<Scene frames="clip4-flows-to-cards" length="400svh" hold={0.25} class="reel-scene">
+<Scene frames="clip4-flows-to-cards" class="reel-scene">
   <div class="reel-runway">
     <span class="reel-anchor" id="work"></span>
     <header class="wrap reel-head">
@@ -69,12 +69,12 @@ const industries = new Set(allEmails.map(e => e.industry)).size;
 </script>
 
 <style>
-  /* The heading stays at the top of the screen for the whole clip. The Work link lands where the emails are lit. */
+  /* One screen: the heading at the top, the phones behind it. The Work link lands here. */
   .reel-runway { position: relative; height: var(--length); }
   /* The runway lies over the stage; clicks pass through it to the screens, except on the heading's links. */
   :global(.reel-scene .scene-content) { pointer-events: none; }
   .reel-head { pointer-events: auto; }
-  .reel-anchor { position: absolute; top: calc((var(--length) - 100svh) * .9); }
+  .reel-anchor { position: absolute; top: 0; }
   .reel-head {
     position: sticky; top: 0; padding-top: 5.5rem;
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: var(--s-4) var(--s-7); align-items: end;
@@ -93,14 +93,15 @@ const industries = new Set(allEmails.map(e => e.industry)).size;
   .screen-box.tall { display: none; }
 
   /* Each email is a 600×1368 box (BOX_W × BOX_H) warped onto its phone's glass, corners rounded like the glass.
-     They light up one after another once the clip has come to rest (Scene holds its last frame for the final 25%
-     of the scroll), and go out again past the section's end, before Results' clip takes over from the bare phones. */
+     They light up one after another once the clip has come to rest, and go out again past the section's end,
+     before Results' clip takes over from the bare phones. */
   .screen {
-    --t: clamp(0, (var(--p, 1) - .76 - var(--i) * .02) / .06, 1);
     position: absolute; left: 0; top: 0; width: 600px; height: 1368px; transform-origin: 0 0;
     padding: 0; border: 0; border-radius: 50px; overflow: hidden; background: #fff; cursor: pointer;
-    opacity: calc(var(--t) * (1 - var(--exit, 0))); visibility: hidden;
+    opacity: calc(1 - var(--exit, 0)); visibility: hidden;
   }
+  :global(.reel-scene.at-rest) .screen { animation: light-up .5s var(--ease-out) calc(var(--i) * 90ms) backwards; }
+  @keyframes light-up { from { opacity: 0; } }
   /* They can be pointed at and tabbed to only once the clip has come to rest (Scene marks it .at-rest), and only
      while this scene is the one on screen: a visible child would show through its hidden stage. */
   :global(.reel-scene.is-current.at-rest) .screen { visibility: visible; }

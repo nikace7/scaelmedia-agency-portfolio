@@ -1,25 +1,27 @@
 ---
-// A rendered 3D clip played behind its section by scrolling through it. All scenes share one fixed backdrop: the
-// stage never scrolls, only the clip behind it changes. A scene becomes current when its section reaches the top of
-// the screen, and each clip starts on the frame the one before it ends on, so the hand-over is seamless. Between
-// scenes (plain sections) the last frame holds and dims. The slot is normal page content scrolling over the stage.
-// The section's progress (0 at its top, 1 once its last screen is reached) is exposed as --p for styles to follow.
+// A rendered 3D clip behind its section. All scenes share one fixed backdrop: the stage never scrolls, only the clip
+// behind it changes. Each clip starts on the frame the one before it ends on, so the hand-over is seamless.
+// One scroll plays one clip: the downward scroll that reaches a scene glides the page to it and holds it there while
+// the clip plays by itself (scroll-intent.ts), then the page is the visitor's again. A scene reached another way
+// (scrollbar, a link) plays on its own without the hold. Scrolled back above a scene, its clip rewinds out of sight so
+// it plays again next time. Between scenes (plain sections) the last frame holds and dims.
+// Exposed for styles: --p, the clip's progress (0–1, by time), and --s, the scroll's progress through the section.
 interface Props {
   /** Frame folder name in public/scenes, e.g. clip2-envelope-opens */
   frames: string;
-  /** Optional idle loop shown before scrolling in, e.g. clip1-hero-loop-pingpong.mp4 */
+  /** Optional idle loop shown before the clip plays, e.g. clip1-hero-loop-pingpong.mp4 */
   loop?: string;
-  /** Scroll length of the section; the clip plays across all but its last screen. */
+  /** Height of the section; longer when its content is. */
   length?: string;
   /** Start loading at once instead of when the section comes near (the hero). */
   eager?: boolean;
-  /** Share of the scroll at the end that holds the clip's last frame, e.g. for a layer laid over that frame. */
-  hold?: number;
+  /** The page glides through the whole section while the clip plays, instead of stopping at its top (the hero). */
+  glide?: boolean;
   class?: string;
 }
-const { frames, loop, length = '300svh', eager = false, hold = 0, class: className } = Astro.props;
+const { frames, loop, length = '100svh', eager = false, glide = false, class: className } = Astro.props;
 ---
-<section class:list={['scene', className]} style={`--length: ${length}`} data-scene={frames} data-loop={loop} data-eager={eager || undefined} data-hold={hold || undefined}>
+<section class:list={['scene', className]} style={`--length: ${length}`} data-scene={frames} data-loop={loop} data-eager={eager || undefined} data-glide={glide || undefined}>
   <div class="scene-stage">
     <canvas aria-hidden="true"></canvas>
     {loop && <video muted loop playsinline preload={eager ? 'auto' : 'none'} aria-hidden="true"></video>}
@@ -32,16 +34,19 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
 
 <script>
   import { FramePlayer } from '../scripts/frame-player';
+  import { holdScroll } from '../scripts/scroll-intent';
 
   const params = new URLSearchParams(location.search);
   // ?motion plays the clips on a machine with animations turned off, for testing.
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !params.has('motion');
   // Portrait screens get the 9:16 renders (decided once, at load).
   const DIR = matchMedia('(orientation: portrait)').matches ? '/scenes/mobile' : '/scenes';
-  // Seconds the visuals take to glide to the scroll position, so wheel ticks become one continuous move.
-  // The page itself scrolls natively; only the clip eases.
-  const TAU = REDUCED ? 0 : 0.35;
   const FRAME_COUNT = 188; // every clip is 8 s at 24 fps
+  const PLAY_S = 2.4; // a clip plays in this long (about 3x its rendered speed)
+  const REWIND_S = 0.8; // and rewinds, out of sight, in this long
+  const SNAP_S = 0.7; // the glide that brings a scene's top to the top of the screen
+  // A downward scroll takes the page to the next scene once that scene fills this share of the screen.
+  const SNAP_ZONE = 0.5;
   // Scrolled this share of a screen past a scene's end (or still this far from the next scene), its frame is fully dimmed.
   const FADE_SPAN = 0.5;
 
@@ -55,33 +60,43 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
       if (!REDUCED) video.play().catch(() => {});
     }
     if (el.dataset.eager !== undefined) player.load();
-    return { el, player, clipEnd: 1 - Number(el.dataset.hold ?? 0), shown: -1, near: false };
+    return { el, player, glide: el.dataset.glide !== undefined, shown: 0, near: false };
   });
 
   let current = -1;
   let running = false;
   let last = 0;
+  let held = -1; // the scene a scroll gesture is playing; the page is held until its clip has finished
+  let gliding = false;
 
-  // One loop for all scenes. It runs while the page scrolls, and until the clips have glided to the scroll position
-  // and the current frame is on screen; then it stops until the next scroll.
+  const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
+  const easeInOut = (t: number) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+  // One loop for all scenes. It runs while the page scrolls or a clip plays, and stops once everything has settled.
   const tick = (now: number) => {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     const vh = innerHeight;
     const rects = scenes.map(s => s.el.getBoundingClientRect());
     // The current scene is the last one whose section has reached the top of the screen (the first, above them all).
-    const cur = Math.max(rects.findLastIndex(r => r.top <= 1), 0);
-    let settled = true;
+    // A scene the page is gliding to takes the stage at once: its first frame is the one already showing.
+    const cur = Math.max(rects.findLastIndex(r => r.top <= 1), held, 0);
+    let settled = !gliding;
 
     scenes.forEach((s, i) => {
       const r = rects[i];
-      const p = Math.min(Math.max(-r.top / Math.max(r.height - vh, 1), 0), 1);
-      s.shown = s.shown < 0 || !TAU ? p : s.shown + (p - s.shown) * (1 - Math.exp(-dt / TAU));
-      if (Math.abs(p - s.shown) < 1e-4) s.shown = p;
-      else settled = false;
+      s.el.style.setProperty('--s', clamp(-r.top / Math.max(r.height - vh, 1)).toFixed(4));
+      // A clip plays once its scene is on, and rewinds once the page is back above it. The hero is on from the start,
+      // so it waits for the page to leave the very top.
+      const on = i === held || (r.top <= 1 && (i > 0 || scrollY > 1));
+      const goal = on ? 1 : 0;
+      s.shown = REDUCED ? goal : on ? Math.min(s.shown + dt / PLAY_S, 1) : Math.max(s.shown - dt / REWIND_S, 0);
+      if (s.shown !== goal) settled = false;
       s.el.style.setProperty('--p', s.shown.toFixed(4));
-      s.el.classList.toggle('at-rest', s.shown >= s.clipEnd); // the clip has finished and holds its last frame
+      s.el.classList.toggle('at-rest', s.shown >= 1); // the clip has finished and holds its last frame
     });
+
+    if (held >= 0 && !gliding && scenes[held].shown >= 1) held = -1;
 
     const s = scenes[cur];
     if (cur !== current) {
@@ -93,7 +108,7 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
     // Reduced motion: each clip's last frame, as a still.
     scenes.forEach((t, i) => {
       if (i !== cur && !t.near) return;
-      if (!t.player.show(REDUCED ? 1 : Math.min(t.shown / t.clipEnd, 1))) settled = false;
+      if (!t.player.show(REDUCED ? 1 : t.shown)) settled = false;
     });
 
     // Past the current scene's end, its last frame dims, and brightens again as the next scene comes up.
@@ -104,7 +119,7 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
     // --exit only rises past the end, for layers that must be gone before the next clip takes over.
     s.el.style.setProperty('--exit', Math.min(Math.max(past, 0) / (FADE_SPAN * vh), 1).toFixed(3));
 
-    if (settled) running = false;
+    if (settled && held < 0) running = false;
     else requestAnimationFrame(tick);
   };
   const kick = () => {
@@ -113,6 +128,43 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
     last = performance.now();
     requestAnimationFrame(tick);
   };
+
+  // Scrolls the page to y over the given time. The page is held meanwhile, so nothing else moves it.
+  const glideTo = (y: number, seconds: number) => {
+    const from = scrollY;
+    const t0 = performance.now();
+    gliding = true;
+    const step = (now: number) => {
+      const t = clamp((now - t0) / 1000 / seconds);
+      scrollTo({ top: from + (y - from) * easeInOut(t), behavior: 'instant' });
+      if (t < 1) requestAnimationFrame(step);
+      else { gliding = false; kick(); }
+    };
+    requestAnimationFrame(step);
+  };
+
+  // The scroll gesture that reaches a scene: the hero glides through its whole section while its clip plays, the
+  // others glide their top to the top of the screen. Judged by where the scroll would land (px further down), so a
+  // fast flick can't skip past. Returns false when no scene is that close.
+  const onDown = (px: number) => {
+    const vh = innerHeight;
+    for (const [i, s] of scenes.entries()) {
+      const r = s.el.getBoundingClientRect();
+      const end = r.height - vh;
+      if (s.glide && r.top <= 1 && -r.top < end - 1) {
+        held = i;
+        glideTo(scrollY + r.top + end, Math.max(PLAY_S * (1 + r.top / end), SNAP_S));
+      } else if (!s.glide && r.top > 1 && r.top - px <= SNAP_ZONE * vh) {
+        held = i;
+        glideTo(scrollY + r.top, SNAP_S);
+      } else continue;
+      kick();
+      return true;
+    }
+    return false;
+  };
+
+  if (!REDUCED) holdScroll({ busy: () => held >= 0, onDown });
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', kick);
   kick();
@@ -143,7 +195,7 @@ const { frames, loop, length = '300svh', eager = false, hold = 0, class: classNa
     -webkit-mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
             mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
   }
-  /* The idle loop hands over to the scrubbed clip within the first few percent of scroll. */
+  /* The idle loop hands over to the clip within its first few percent. */
   .scene-stage video { opacity: calc(1 - var(--p, 0) * 16); }
   .scene-content { position: relative; }
 
