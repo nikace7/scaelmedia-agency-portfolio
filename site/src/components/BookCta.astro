@@ -31,7 +31,7 @@ const gets = [
   // The ambient loop only plays while the section is on screen, and never with reduced motion (its poster stays).
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
   const DIR = matchMedia('(orientation: portrait)').matches ? '/scenes/mobile' : '/scenes';
-  const video = document.querySelector<HTMLVideoElement>('[data-loop]');
+  const video = document.querySelector<HTMLVideoElement>('video[data-loop]');
   if (video) {
     video.poster = `${DIR}/clip2-envelope-opens/000.webp`;
     new IntersectionObserver(([e]) => {
