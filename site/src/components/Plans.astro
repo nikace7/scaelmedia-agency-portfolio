@@ -1,6 +1,8 @@
 ---
 // Plans, from Scael's offer doc: a flat monthly retainer priced by email volume; every plan gets the same full
-// retention work. Three plans side by side as a ledger, not cards; the shared list sits under them once.
+// retention work. It opens with the honest comparison (Scael, a retainer agency, an in-house hire), so the price
+// lands next to the alternatives. The other columns never name a rival's price: they say what to check instead.
+// Three plans follow as a ledger, not cards, with the guarantee right under the prices. [Brackets] show muted.
 const plans = [
   { name: 'Starter', price: '1.5K', volume: '12 emails a month', for: 'For brands getting the fundamentals right.' },
   { name: 'Core', price: '2K', volume: '16, 20 or 24 emails a month', for: 'The sweet spot: enough scope to improve your flows and run steady campaigns at the same time.', pick: true },
@@ -16,11 +18,48 @@ const included = [
   'A strategy call every two weeks and a progress update every week',
   'Slack support, all day, every day',
 ];
+const options = ['Scael Media', 'Retainer agency', 'In-house hire'];
+const rows: [string, string, string, string][] = [
+  ['How you pay', 'A flat monthly fee, set by how many emails we send', 'A fixed monthly fee', 'Salary and tools'],
+  ['What it costs', 'From $1,500 a month', 'Depends on the agency', 'Recruiting, a salary and tools'],
+  ['Who does the work', 'The two founders, Nischal and Nikesh', 'Check who is actually on your account', 'One hire, rarely both writer and designer'],
+  ['First emails live', 'In [14] days', 'Ask for a date before signing', 'After hiring and onboarding'],
+  ['Commitment', 'Three months, then month to month', 'Check the agreement', 'Ongoing employment'],
+  ['Guarantee', '10% more email revenue in 60 days, or your fees back', 'Rare', 'None'],
+  ['Who owns the work', 'You, in your own Klaviyo account [Confirm]', 'Confirm before signing', 'You'],
+];
+/** Splits text into plain parts (even indexes) and [bracketed] parts (odd indexes). */
+const parts = (t: string) => t.split(/(\[[^\]]+\])/);
 ---
 <section class="wrap plans" id="plans" aria-labelledby="plans-h">
+  <div class="compare">
+    <header class="plans-head">
+      <p class="eyebrow"><b>Plans</b><span>Your options, honestly</span></p>
+      <h2 id="plans-h">Scael, an agency retainer, or a hire.</h2>
+      <p class="plans-line">Same email and SMS work, three ways to run it. Compare who does the work, what you sign and who keeps it.</p>
+    </header>
+    <table class="compare-table" aria-labelledby="plans-h">
+      <thead>
+        <tr><td></td>{options.map((o, i) => <th scope="col" class:list={{ us: i === 0 }}>{o}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, ...cells]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {cells.map((c, i) => (
+              <td class:list={{ us: i === 0 }} data-label={options[i]}>
+                <span>{parts(c).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</span>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
   <header class="plans-head">
-    <p class="eyebrow"><b>Plans</b><span>Flat monthly retainer</span></p>
-    <h2 id="plans-h">You always know what it costs.</h2>
+    <p class="mono included-label">Flat monthly retainer</p>
+    <h3 class="plans-h3">You always know what it costs.</h3>
     <p class="plans-line">Plans are priced by how many emails we send for you each month. Every plan gets the full retention work; only the volume changes. Three months to start, then month to month.</p>
   </header>
 
@@ -35,6 +74,8 @@ const included = [
     ))}
   </ol>
 
+  <p class="promise"><b>Every plan carries the guarantee:</b> at least 10% more email revenue in your first 60 days, or we refund our fees in full. <a href="#guarantee">Read the terms</a></p>
+
   <div class="included">
     <p class="mono included-label">Every plan includes</p>
     <ul>{included.map(i => <li>{i}</li>)}</ul>
@@ -42,7 +83,7 @@ const included = [
 
   <div class="plans-act">
     <a class="btn" href="#book"><span>Get my free email audit</span><small>[20] min</small></a>
-    <p class="small">The audit call tells you which plan your store needs. At least 10% more email revenue in 60 days, or your fees back.</p>
+    <p class="small">The audit call tells you which plan your store needs.</p>
   </div>
 </section>
 
@@ -50,6 +91,27 @@ const included = [
   .plans { display: grid; gap: var(--s-8); padding-block: var(--s-9) var(--s-10); }
   .plans-head { display: grid; gap: var(--s-4); max-width: 44rem; }
   .plans-head h2 { font-size: var(--step-4); }
+  .plans-h3 { font-size: var(--step-3); }
+
+  /* The comparison: our column is set apart by a bone rule and brighter text, nothing louder. */
+  .compare { display: grid; gap: var(--s-7); padding-bottom: var(--s-6); }
+  .compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--step--1); }
+  .compare-table th, .compare-table td { padding: var(--s-4) var(--s-5) var(--s-4) 0; text-align: left; vertical-align: top; }
+  .compare-table thead th {
+    padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule-strong);
+    font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ash);
+  }
+  .compare-table thead th.us { color: var(--bone); border-bottom-color: var(--bone); }
+  .compare-table thead td { width: 22%; border-bottom: 1px solid var(--rule-strong); }
+  .compare-table tbody th { font-weight: 400; color: var(--ash); }
+  .compare-table tbody > tr > * { border-bottom: 1px solid var(--rule); }
+  .compare-table tbody td { color: var(--bone-2); text-wrap: pretty; }
+  .compare-table tbody td.us { color: var(--bone); }
+
+  /* The guarantee sits right under the prices, where the decision is made. */
+  .promise { max-width: 52rem; padding-left: var(--s-4); border-left: 1px solid var(--bone); color: var(--bone-2); text-wrap: pretty; }
+  .promise b { font-weight: 500; color: var(--bone); }
+  .promise a { color: var(--bone); text-underline-offset: .2em; }
   .plans-line { color: var(--bone-2); max-width: var(--measure); text-wrap: pretty; }
 
   /* Three columns divided by rules; the middle plan is set apart by a bone rule on top, nothing louder. */
@@ -78,5 +140,13 @@ const included = [
     .plan-list { grid-template-columns: minmax(0, 1fr); }
     .plan, .plan + .plan { padding: var(--s-6) 0; border-left: 0; border-bottom: 1px solid var(--rule); }
     .included { grid-template-columns: minmax(0, 1fr); }
+    /* Each comparison row becomes a short block: the question, then the three answers, each named. */
+    .compare-table, .compare-table tbody { display: block; }
+    .compare-table thead { display: none; }
+    .compare-table tbody tr { display: grid; gap: var(--s-2); padding-block: var(--s-5); border-bottom: 1px solid var(--rule); }
+    .compare-table tbody > tr > * { padding: 0; border: 0; }
+    .compare-table tbody th { margin-bottom: var(--s-1); font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+    .compare-table tbody td { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--s-3); }
+    .compare-table tbody td::before { content: attr(data-label); color: var(--ash); }
   }
 </style>

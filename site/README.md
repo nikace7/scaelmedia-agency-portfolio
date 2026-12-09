@@ -56,13 +56,14 @@ site/
 7. Results (3D: phones become rising bars)
 8. ProfitCalculator (3D from here to Faq: the ambient waves loop)
 9. FirstNinetyDays
-10. WhyScael
-11. ClientWords
-12. Guarantee
-13. Plans
-14. Faq
-15. BookCta
-16. SiteFooter
+10. WhyScael (five short reasons)
+11. Team (Nischal and Nikesh, the founders who do the work)
+12. ClientWords
+13. Guarantee
+14. Plans (the honest comparison with an agency or a hire, then the three prices and the guarantee)
+15. Faq
+16. BookCta
+17. SiteFooter
 
 ## How the 3D works
 
