@@ -75,7 +75,9 @@ const { frames, loop, length = '100svh', eager = false, glide = false, class: cl
 
   // One loop for all scenes. It runs while the page scrolls or a clip plays, and stops once everything has settled.
   const tick = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.1);
+    // The first frame after kick() can be stamped before kick's own clock reading: never let time run backwards, or a
+    // finished clip slips off its last frame for a frame and everything waiting on it (.at-rest, the dimming) blinks.
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
     last = now;
     const vh = innerHeight;
     const rects = scenes.map(s => s.el.getBoundingClientRect());
