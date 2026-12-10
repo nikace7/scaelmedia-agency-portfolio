@@ -59,15 +59,18 @@ const orgLd = JSON.stringify({
     <EmailReel />
     <Services />
     <Results />
-    <!-- From here the page is still: the 3D tells the story above, the decision sections stay plain. -->
-    <ProfitCalculator />
-    <FirstNinetyDays />
-    <WhyScael />
-    <Team />
-    <ClientWords />
-    <Guarantee />
-    <Plans />
-    <Faq />
+    <!-- From here the page is still: the 3D tells the story above. The decision sections sit on a still of the
+         gold and chrome waves that stays put while they scroll over it. -->
+    <div class="backdrop">
+      <ProfitCalculator />
+      <FirstNinetyDays />
+      <WhyScael />
+      <Team />
+      <ClientWords />
+      <Guarantee />
+      <Plans />
+      <Faq />
+    </div>
 
     <BookCta />
   </main>
@@ -107,6 +110,21 @@ const orgLd = JSON.stringify({
     }
   }
 
+
+  /* The waves still: fixed to the screen, but clipped to this stretch of the page (clip-path clips fixed children),
+     so it shows only behind these sections. Its top and bottom fade into the plain dark around it. */
+  .backdrop { isolation: isolate; clip-path: inset(0); }
+  .backdrop::before {
+    content: ''; position: fixed; inset: 0; z-index: -2; opacity: .5;
+    background: url('/backdrop/waves.webp') center bottom / cover no-repeat;
+  }
+  .backdrop::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--grain), linear-gradient(var(--ink), transparent 50svh, transparent calc(100% - 50svh), var(--ink));
+  }
+  @media (orientation: portrait) {
+    .backdrop::before { background-image: url('/backdrop/waves-portrait.webp'); }
+  }
 
   @media (max-width: 60rem) {
     .hero-grid { grid-template-columns: minmax(0, 1fr); }

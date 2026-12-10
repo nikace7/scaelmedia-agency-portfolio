@@ -7,8 +7,13 @@
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* A faint film grain over the dark, so the page reads like a print, not flat digital black. One small SVG noise
+   tile, drawn once. It sits under the content, so images and text stay clean. */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
 body {
-  margin: 0; background: var(--ink); color: var(--bone);
+  margin: 0; background: var(--grain), var(--ink); color: var(--bone);
   font: 400 var(--step-0)/1.6 var(--font-text);
   font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;

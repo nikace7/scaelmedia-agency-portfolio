@@ -54,7 +54,7 @@ site/
 5. Services (open one row at a time; beside it, the work itself: the flow explorer, a send calendar, a real email,
    a pop-up, segments, a test result. From here down the page is still.)
 6. Results
-7. ProfitCalculator
+7. ProfitCalculator (from here to Faq: the still of the waves behind)
 8. FirstNinetyDays
 9. WhyScael (five short reasons)
 10. Team (Nischal and Nikesh, the founders who do the work)
@@ -85,6 +85,13 @@ site/
 - **Three scenes, then stillness.** The 3D tells the story (envelope, network, phones); the sections where people
   decide stay plain. The bar chart behind Results (clip5) and the waves behind the second half (clip8) were removed,
   and the booking section shows a still frame instead of a loop.
+- **A still of the waves behind the decision sections.** From the profit calculator to the FAQ, one frame of the
+  waves loop (`public/backdrop/waves.webp`, 25 KB; `waves-portrait.webp` on phones, 10 KB) stays fixed while the
+  sections scroll over it, at half strength, fading into plain dark above and below. Remade from assets with
+  `ffmpeg -ss 0 -i assets/video/clip8-ambient-loop-pingpong.mp4 -frames:v 1 -c:v libwebp -quality 72 waves.webp`
+  (the phone one from `assets/video/mobile/`, scaled to 900 px wide).
+- **Film grain.** `--grain` (global.css) is a small SVG noise tile under the content of every dark area, so the
+  black never looks flat. It never sits over images or text.
 - **Passed scenes get out of the way.** A finished clip dims as you scroll past it; the email reel's phones fade out
   completely, so nothing sits behind Services or anything after it.
 - **The hero loop ships light.** The site plays `clip1-hero-loop-pingpong-lite.mp4` (2 MB desktop, 1.6 MB phone,
