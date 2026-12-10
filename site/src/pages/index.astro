@@ -16,7 +16,6 @@ import Plans from '../components/Plans.astro';
 import BookCta from '../components/BookCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Services from '../components/Services.astro';
-import Team from '../components/Team.astro';
 const orgLd = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'Organization', name: 'Scael Media', url: Astro.site?.href,
   description: 'Email and SMS retention agency for DTC brands.',
@@ -42,7 +41,7 @@ const orgLd = JSON.stringify({
               <a class="btn" href="#book"><span>Get my free email audit</span><small>[20] min</small></a>
               <p class="small">At least 10% more email revenue in your first 60 days, <br />or your fees back.</p>
             </div>
-            <p class="hero-trust mono">[Founder photos] · [Star rating and number of reviews, with the source]</p>
+            <p class="hero-trust mono">[Star rating and number of reviews, with the source]</p>
           </div>
           <a class="hero-proof proof" href="#results">
             <span class="eyebrow"><b>Case study</b><span>Women's fashion</span></span>
@@ -65,7 +64,6 @@ const orgLd = JSON.stringify({
       <ProfitCalculator />
       <FirstNinetyDays />
       <WhyScael />
-      <Team />
       <ClientWords />
       <Guarantee />
       <Plans />

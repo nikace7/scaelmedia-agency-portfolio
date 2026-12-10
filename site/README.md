@@ -57,13 +57,12 @@ site/
 7. ProfitCalculator (from here to Faq: the still of the waves behind)
 8. FirstNinetyDays
 9. WhyScael (five short reasons)
-10. Team (Nischal and Nikesh, the founders who do the work)
-11. ClientWords
-12. Guarantee
-13. Plans (the honest comparison with an agency or a hire, then the three plans by email volume, no prices: the fee is quoted on the audit call)
-14. Faq
-15. BookCta (a still of the envelope behind the form)
-16. SiteFooter
+10. ClientWords
+11. Guarantee
+12. Plans (the honest comparison with an agency or a hire, then the expertise on every account and what's included; no tiers or prices, both are set on the audit call)
+13. Faq
+14. BookCta (a still of the envelope behind the form)
+15. SiteFooter
 
 ## How the 3D works
 
