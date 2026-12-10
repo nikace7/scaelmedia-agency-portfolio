@@ -49,6 +49,8 @@ const data = JSON.stringify(emails.map(e => ({ slug: e.slug, brand: e.brand, lab
       type.textContent = e.label;
       count.textContent = `${pad(at + 1)} / ${pad(emails.length)}`;
       phone.scrollTop = 0;
+      // The neighbours load now, so Prev / Next never shows an empty frame.
+      for (const j of [at - 1, at + 1]) new Image().src = `/emails/${emails[(j + emails.length) % emails.length].slug}.webp`;
     };
 
     document.addEventListener('click', ev => {
@@ -75,6 +77,8 @@ const data = JSON.stringify(emails.map(e => ({ slug: e.slug, brand: e.brand, lab
     background: transparent; color: var(--bone); overflow: visible;
   }
   .reader::backdrop { background: rgba(10, 9, 8, .86); }
+  /* The page behind stays where it was while an email is open (a wheel over the backdrop would scroll it). */
+  :global(html:has(.reader[open])) { overflow: hidden; }
   .reader[open] { display: grid; gap: var(--s-4); }
   .reader-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s-4); }
   .reader-brand { font: 360 var(--step-2)/1 var(--font-display); }

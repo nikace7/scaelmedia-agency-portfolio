@@ -25,7 +25,8 @@ a { color: inherit; }
 p { margin: 0; }
 p + p { margin-top: 1em; }
 /* Page sections paint over the fixed scene backdrop (Scene.astro), in document order, without z-index. */
-main > *, .scene-content > * { position: relative; }
+/* Not dialogs: an open modal must keep the browser's position: fixed, or opening one scrolls the page to its top. */
+main > :not(dialog), .scene-content > :not(dialog) { position: relative; }
 
 h1, h2, h3, .display {
   margin: 0; font-family: var(--font-display); font-weight: 340;
