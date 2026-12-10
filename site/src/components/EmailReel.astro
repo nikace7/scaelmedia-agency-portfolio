@@ -110,6 +110,37 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
       return img.decode().catch(() => {});
     };
 
+    // Every design, fetched and decoded in the background one at a time once the reel is near, the ones Next brings
+    // first: a slide then never waits on the network, nor shows an empty glass.
+    const decoded: HTMLImageElement[] = [];
+    const preload = async () => {
+      const n = shownBox()?.children.length ?? 7;
+      for (let k = 0; k < total; k++) {
+        const img = new Image();
+        img.src = emails[mod(offset + n + k)].src;
+        decoded.push(img);
+        await img.decode().catch(() => {});
+      }
+    };
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      preload();
+    }, { rootMargin: '100% 0px' });
+    near.observe(section);
+
+    // The box not on show (the other orientation's phones) is brought up to date when it comes on, without moving.
+    let synced = shownBox();
+    const sync = () => {
+      const box = shownBox();
+      if (!box || box === synced) return;
+      synced = box;
+      box.querySelectorAll<HTMLElement>('.screen').forEach((btn, j) => {
+        const slot = btn.querySelector<HTMLElement>('.slot.on')!;
+        if (btn.dataset.open !== String(mod(offset + j))) fill(btn, slot, mod(offset + j));
+      });
+    };
+
     const showCount = () => {
       const n = shownBox()?.children.length ?? 7;
       const last = offset + n - 1;
@@ -126,13 +157,17 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
       busy = true;
       offset = mod(offset + d);
       const dir = Math.sign(d);
-      const moves = boxes.map(box => [...box.querySelectorAll<HTMLElement>('.screen')].map((btn, j) => {
+      const box = shownBox();
+      if (!box) { busy = false; return; }
+      synced = box;
+      const moves = [...box.querySelectorAll<HTMLElement>('.screen')].map((btn, j) => {
         const out = btn.querySelector<HTMLElement>('.slot.on')!;
         const inn = btn.querySelector<HTMLElement>('.slot:not(.on)')!;
-        return { box, out, inn, ready: fill(btn, inn, mod(offset + j)) };
-      })).flat();
+        return { out, inn, ready: fill(btn, inn, mod(offset + j)) };
+      });
       const animate = !REDUCED && section.matches('.is-current.at-rest');
-      if (animate) await Promise.race([Promise.all(moves.map(m => m.ready)), wait(600)]);
+      // Slide only once every incoming email is drawn (at once, when preloaded; on a slow line, up to a few seconds).
+      if (animate) await Promise.race([Promise.all(moves.map(m => m.ready)), wait(4000)]);
       for (const { inn } of moves) {
         inn.style.transition = 'none';
         inn.style.transform = `translateX(${dir * 100}%)`;
@@ -191,7 +226,7 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
         && section.matches('.is-current.at-rest') && r.bottom > innerHeight * .6) go(1);
     }, AUTOPLAY_MS);
 
-    addEventListener('resize', showCount);
+    addEventListener('resize', () => { sync(); showCount(); });
     showCount();
   }
 </script>
