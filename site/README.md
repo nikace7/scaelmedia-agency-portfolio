@@ -25,6 +25,7 @@ The 3D frames are not in git: `predev`/`prebuild` copy them from `../assets/fram
 | `npm run deploy:prod` | Build, remove the pre-launch noindex, publish to scaelmedia.com. **Only on launch day.** |
 | `node src/data/testimonials.check.ts` | Fails if the live build could show a sample or unsourced quote |
 | `node src/lib/homography.check.ts` | Checks the maths that fits emails onto the 3D phone screens |
+| `node src/lib/validate.check.ts` | Checks the booking form's store address and email rules against good and bad examples |
 
 ## Folders
 

@@ -3,10 +3,10 @@
 // profit per customer = order value × margin × orders − cost to win them; "buys once" is the same with one order.
 // ponytail: placeholder defaults until Nischal confirms them, along with the formula.
 const fields = [
-  { id: 'aov', label: 'Average order value', unit: 'USD', value: 65, min: 1, max: 100000, step: 1 },
-  { id: 'margin', label: 'Gross margin', unit: '%', value: 60, min: 1, max: 100, step: 1 },
-  { id: 'orders', label: 'Orders per customer in a year', unit: 'orders', value: 3, min: 1, max: 100, step: 0.1 },
-  { id: 'cac', label: 'Cost to win a customer', unit: 'USD', value: 40, min: 0, max: 100000, step: 1 },
+  { id: 'aov', label: 'Average order value', unit: 'USD', value: 65, min: 1, max: 100000, step: 'any' },
+  { id: 'margin', label: 'Gross margin', unit: '%', value: 60, min: 1, max: 100, step: 'any' },
+  { id: 'orders', label: 'Orders per customer in a year', unit: 'orders', value: 3, min: 1, max: 100, step: 'any' },
+  { id: 'cac', label: 'Cost to win a customer', unit: 'USD', value: 40, min: 0, max: 100000, step: 'any' },
 ];
 const [aov, margin, orders, cac] = fields.map(f => f.value);
 const profit = (n: number) => aov * (margin / 100) * n - cac;
@@ -24,7 +24,7 @@ const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v)).to
         <label class="field">
           <span class="field-label">{f.label}</span>
           <span class="field-input">
-            <input type="number" name={f.id} inputmode="decimal" value={f.value} min={f.min} max={f.max} step={f.step} required />
+            <input type="number" name={f.id} inputmode="decimal" value={f.value} min={f.min} max={f.max} step={f.step} required data-label={f.label} />
             <span class="mono field-unit">{f.unit}</span>
           </span>
         </label>
@@ -44,7 +44,7 @@ const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v)).to
         </div>
       </dl>
       <p class="calc-line">Profit per customer, after what you paid to win them. Email and SMS are how a one-time buyer becomes the second number.</p>
-      <p class="calc-error small" data-error hidden>Fill in all four numbers to see your result.</p>
+      <p class="calc-error small" data-error hidden aria-live="polite"></p>
       <a class="more" href="#book">Find your real repeat rate in the audit</a>
     </div>
   </form>
@@ -65,10 +65,13 @@ const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v)).to
 
     const update = () => {
       const [aov, margin, orders, cac] = ['aov', 'margin', 'orders', 'cac'].map(read);
-      // An empty or out-of-range field leaves the last good result in place and says what is missing.
-      const valid = form.checkValidity() && [aov, margin, orders, cac].every(Number.isFinite);
-      error.hidden = valid;
-      if (!valid) return;
+      // An empty or out-of-range field leaves the last good result in place and says which number to fix.
+      const wrong = [...form.querySelectorAll<HTMLInputElement>('input')].find(i => !i.checkValidity() || !Number.isFinite(i.valueAsNumber));
+      error.hidden = !wrong;
+      if (wrong) {
+        error.textContent = `${wrong.dataset.label}: enter a number from ${wrong.min} to ${Number(wrong.max).toLocaleString('en-US')}.`;
+        return;
+      }
       for (const out of outputs) {
         const n = out.dataset.out === 'orders' ? orders : 1;
         const to = aov * (margin / 100) * n - cac;

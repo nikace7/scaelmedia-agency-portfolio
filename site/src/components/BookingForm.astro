@@ -33,7 +33,7 @@ const TOTAL = 3;
 
     <fieldset class="step field" data-step="2">
       <legend class="q"><label for={`${id}-url`}>What’s your store’s web address?</label></legend>
-      <input class="input" id={`${id}-url`} name="store" type="text" inputmode="url" autocomplete="url" placeholder="yourstore.com" required aria-describedby={`${id}-url-err`} />
+      <input class="input" id={`${id}-url`} name="store" type="text" inputmode="url" autocomplete="url" placeholder="yourstore.com" maxlength="200" required aria-describedby={`${id}-url-err`} />
       <span class="error" id={`${id}-url-err`} hidden>Add your store’s address, like yourstore.com</span>
     </fieldset>
 
@@ -42,11 +42,12 @@ const TOTAL = 3;
       <div class="pair">
         <div class="field">
           <label for={`${id}-name`}>Your name</label>
-          <input class="input" id={`${id}-name`} name="name" type="text" autocomplete="name" required />
+          <input class="input" id={`${id}-name`} name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby={`${id}-name-err`} />
+          <span class="error" id={`${id}-name-err`} hidden>Add your name, so we know who to expect</span>
         </div>
         <div class="field">
           <label for={`${id}-email`}>Work email</label>
-          <input class="input" id={`${id}-email`} name="email" type="email" autocomplete="email" required aria-describedby={`${id}-email-err`} />
+          <input class="input" id={`${id}-email`} name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby={`${id}-email-err`} />
           <span class="error" id={`${id}-email-err`} hidden>That email looks incomplete, like name@yourstore.com</span>
         </div>
       </div>
@@ -68,6 +69,8 @@ const TOTAL = 3;
 </div>
 
 <script>
+  import { looksLikeSite, looksLikeEmail } from '../lib/validate';
+
   // One question per screen. Choices move on by themselves; typed answers use Next. Back never loses an answer.
   // Cal.com opens as a pop-up over this page, answers filled in. Cal.com's own loader snippet (kept as they ship it)
   // queues calls until embed.js arrives. If the embed cannot load (blocked, offline), the booking page opens instead.
@@ -109,7 +112,12 @@ const TOTAL = 3;
   };
 
   const ADVANCE_MS = 220; // a beat to see the choice land before the next question
-  const looksLikeSite = (v: string) => /^\S+\.\S{2,}$/.test(v.trim().replace(/^https?:\/\//, ''));
+  const RULES: Record<string, (v: string) => boolean> = {
+    store: looksLikeSite,
+    name: v => v.length > 0,
+    email: looksLikeEmail,
+  };
+  const fieldOk = (input: HTMLInputElement) => RULES[input.name]?.(input.value.trim()) ?? input.checkValidity();
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-booking]')) {
     const form = root.querySelector<HTMLFormElement>('[data-form]')!;
@@ -134,19 +142,29 @@ const TOTAL = 3;
     };
 
     // A step is done when its inputs are valid; text steps also say what is wrong under the field.
-    const stepOk = (i: number) => {
-      let ok = true;
-      for (const input of steps[i].querySelectorAll<HTMLInputElement>('input')) {
-        const err = input.getAttribute('aria-describedby');
-        const bad = input.name === 'store' ? !looksLikeSite(input.value) : !input.checkValidity() && input.type !== 'radio';
-        if (input.type === 'radio') { if (!steps[i].querySelector('input:checked')) ok = false; continue; }
-        input.closest('.field')?.toggleAttribute('data-invalid', bad);
-        input.setAttribute('aria-invalid', String(bad));
-        if (err) document.getElementById(err)!.hidden = !bad;
-        if (bad) { ok = false; input.focus(); }
-      }
-      return ok;
+    // Marks a typed field right or wrong, with its message under it.
+    const mark = (input: HTMLInputElement, bad: boolean) => {
+      input.closest('.field')?.toggleAttribute('data-invalid', bad);
+      input.setAttribute('aria-invalid', String(bad));
+      const err = input.getAttribute('aria-describedby');
+      if (err) document.getElementById(err)!.hidden = !bad;
     };
+
+    // A step is done when its choice is made and its typed answers pass; the first wrong field gets focus.
+    const stepOk = (i: number) => {
+      if (steps[i].querySelector('input[type=radio]')) return Boolean(steps[i].querySelector('input:checked'));
+      const typed = [...steps[i].querySelectorAll<HTMLInputElement>('input')];
+      const bad = typed.filter(input => !fieldOk(input));
+      typed.forEach(input => mark(input, bad.includes(input)));
+      bad[0]?.focus();
+      return bad.length === 0;
+    };
+
+    // Once a field has been flagged, its message clears as soon as the answer is right.
+    form.addEventListener('input', ev => {
+      const input = ev.target as HTMLInputElement;
+      if (input.getAttribute('aria-invalid') === 'true' && fieldOk(input)) mark(input, false);
+    });
 
     const outcome = (panel: HTMLElement) => {
       form.hidden = true;
@@ -176,13 +194,17 @@ const TOTAL = 3;
     form.addEventListener('submit', ev => {
       ev.preventDefault();
       if (!steps.every((_, i) => stepOk(i) || (show(i), false))) return;
+      if (submit.disabled) return; // a double click opens the calendar once
       const data = new FormData(form);
+      const answer = (k: string) => String(data.get(k) ?? '').trim();
       const cal = root.dataset.cal;
       if (!cal) { outcome(offline); return; }
       // The notes carry the answers into the booking; Cal.com's prefill fields take name and email.
-      const notes = `Revenue: ${data.get('revenue')}
-Store: ${data.get('store')}`;
-      openCal(cal, { name: String(data.get('name')), email: String(data.get('email')), notes });
+      const notes = `Revenue: ${answer('revenue')}
+Store: ${answer('store')}`;
+      submit.disabled = true;
+      setTimeout(() => { submit.disabled = false; }, 1500);
+      openCal(cal, { name: answer('name'), email: answer('email'), notes });
     });
 
     show(0, false);
