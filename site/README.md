@@ -60,7 +60,7 @@ site/
 11. Team (Nischal and Nikesh, the founders who do the work)
 12. ClientWords
 13. Guarantee
-14. Plans (the honest comparison with an agency or a hire, then the three prices and the guarantee)
+14. Plans (the honest comparison with an agency or a hire, then the three plans by email volume, no prices: the fee is quoted on the audit call)
 15. Faq
 16. BookCta
 17. SiteFooter

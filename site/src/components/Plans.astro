@@ -1,12 +1,12 @@
 ---
-// Plans, from Scael's offer doc: a flat monthly retainer priced by email volume; every plan gets the same full
-// retention work. It opens with the honest comparison (Scael, a retainer agency, an in-house hire), so the price
-// lands next to the alternatives. The other columns never name a rival's price: they say what to check instead.
-// Three plans follow as a ledger, not cards, with the guarantee right under the prices. [Brackets] show muted.
+// Plans, from Scael's offer doc: a flat monthly retainer sized by email volume; every plan gets the same full
+// retention work. It opens with the honest comparison (Scael, a retainer agency, an in-house hire). No prices on the
+// site: the fee is quoted on the audit call, once the plan is chosen. Three plans follow as a ledger, not cards,
+// led by their monthly email volume, with the guarantee right under them. [Brackets] show muted.
 const plans = [
-  { name: 'Starter', price: '1.5K', volume: '12 emails a month', for: 'For brands getting the fundamentals right.' },
-  { name: 'Core', price: '2K', volume: '16, 20 or 24 emails a month', for: 'The sweet spot: enough scope to improve your flows and run steady campaigns at the same time.', pick: true },
-  { name: 'Scale', price: '3K', volume: '30+ emails a month', for: 'For brands scaling hard and treating retention as a main growth channel.' },
+  { name: 'Starter', count: '12', for: 'For brands getting the fundamentals right.' },
+  { name: 'Core', count: '16–24', for: 'The sweet spot: enough scope to improve your flows and run steady campaigns at the same time.', pick: true },
+  { name: 'Scale', count: '30+', for: 'For brands scaling hard and treating retention as a main growth channel.' },
 ];
 const included = [
   'Email and SMS flows and campaigns',
@@ -21,7 +21,7 @@ const included = [
 const options = ['Scael Media', 'Retainer agency', 'In-house hire'];
 const rows: [string, string, string, string][] = [
   ['How you pay', 'A flat monthly fee, set by how many emails we send', 'A fixed monthly fee', 'Salary and tools'],
-  ['What it costs', 'From $1,500 a month', 'Depends on the agency', 'Recruiting, a salary and tools'],
+  ['What it costs', 'Quoted on the audit call, then fixed', 'Depends on the agency', 'Recruiting, a salary and tools'],
   ['Who does the work', 'The two founders, Nischal and Nikesh', 'Check who is actually on your account', 'One hire, rarely both writer and designer'],
   ['First emails live', 'In [14] days', 'Ask for a date before signing', 'After hiring and onboarding'],
   ['Commitment', 'Three months, then month to month', 'Check the agreement', 'Ongoing employment'],
@@ -59,16 +59,15 @@ const parts = (t: string) => t.split(/(\[[^\]]+\])/);
 
   <header class="plans-head">
     <p class="mono included-label">Flat monthly retainer</p>
-    <h3 class="plans-h3">You always know what it costs.</h3>
-    <p class="plans-line">Plans are priced by how many emails we send for you each month. Every plan gets the full retention work; only the volume changes. Three months to start, then month to month.</p>
+    <h3 class="plans-h3">Sized by volume. Priced on the call.</h3>
+    <p class="plans-line">Plans differ only in how many emails we send for you each month; every plan gets the full retention work. We quote the fee on the audit call, once we've seen your store, and it stays flat. Three months to start, then month to month.</p>
   </header>
 
   <ol class="plan-list">
     {plans.map(p => (
       <li class:list={['plan', { pick: p.pick }]}>
         <p class="mono plan-top"><span>{p.name}</span>{p.pick && <span class="pick">The sweet spot</span>}</p>
-        <p class="price"><span class="cur">$</span>{p.price}<span class="per">/ month</span></p>
-        <p class="volume">{p.volume}</p>
+        <p class="count">{p.count}<span class="per">emails a month</span></p>
         <p class="for">{p.for}</p>
       </li>
     ))}
@@ -83,7 +82,7 @@ const parts = (t: string) => t.split(/(\[[^\]]+\])/);
 
   <div class="plans-act">
     <a class="btn" href="#book"><span>Get my free email audit</span><small>[20] min</small></a>
-    <p class="small">The audit call tells you which plan your store needs.</p>
+    <p class="small">On the audit call we pick the plan your store needs and quote the fee.</p>
   </div>
 </section>
 
@@ -121,10 +120,8 @@ const parts = (t: string) => t.split(/(\[[^\]]+\])/);
   .plan.pick { margin-top: -1px; border-top: 1px solid var(--bone); }
   .plan-top { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--bone); }
   .pick .pick { color: var(--ash); }
-  .price { font: 300 var(--step-5)/.9 var(--font-display); letter-spacing: -.03em; font-variant-numeric: lining-nums; color: var(--bone); }
-  .price .cur { font-size: .5em; vertical-align: .55em; margin-right: .05em; color: var(--bone-2); }
-  .price .per { margin-left: var(--s-2); font: 400 var(--step--1)/1 var(--font-text); letter-spacing: 0; color: var(--ash); }
-  .volume { font: 360 var(--step-1)/1.2 var(--font-display); color: var(--bone); }
+  .count { font: 300 var(--step-5)/.9 var(--font-display); letter-spacing: -.03em; font-variant-numeric: lining-nums; color: var(--bone); }
+  .count .per { margin-left: var(--s-3); font: 400 var(--step--1)/1 var(--font-text); letter-spacing: 0; color: var(--ash); }
   .for { color: var(--bone-2); font-size: var(--step--1); text-wrap: pretty; }
 
   .included { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--s-4) var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--rule); }
