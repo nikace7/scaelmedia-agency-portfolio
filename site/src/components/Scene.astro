@@ -200,7 +200,9 @@ const { frames, last, loop, length = '100svh', eager = false, glide = false, cla
   /* The shared backdrop: every scene's stage is fixed to the screen, and only the current one shows. Page content
      comes later in the document and is positioned (see global.css), so it paints over the stage. */
   .scene-stage {
-    position: fixed; inset: 0; height: 100svh; overflow: hidden; background: var(--ink);
+    /* Pure black, the renders' own background (not the page's warm ink), so a render that doesn't reach the screen's
+       edge never shows as a darker box. */
+    position: fixed; inset: 0; height: 100svh; overflow: hidden; background: #000;
     visibility: hidden; opacity: calc(1 - var(--fade, 0) * .75); transition: opacity .6s var(--ease-out);
   }
   :global(.scene.is-current) > .scene-stage { visibility: visible; }

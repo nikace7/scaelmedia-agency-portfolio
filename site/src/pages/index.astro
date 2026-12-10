@@ -106,9 +106,6 @@ const orgLd = JSON.stringify({
     :global(.hero-scene .scene-stage :is(canvas, video)) {
       --off: calc(1 - min(var(--p, 0) * 4, 1));
       --land: calc(max(var(--p, 0) - .6, 0) / .4);
-      /* Moved and shrunk, the render's edges land on screen: fade it out right at each edge so no box shows. */
-      -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
-              mask-image: radial-gradient(closest-side, #000 62%, transparent);
       transform: translate(calc(var(--off) * 22%), calc(var(--off) * -9% + var(--land) * 25%))
         scale(calc(1 - var(--off) * .2 - var(--land) * .3));
     }

@@ -75,18 +75,16 @@ const leaks = [
   .mail .btn:hover { background: var(--ink); color: var(--bone); }
   .mail .btn:active { background: var(--ink-3); color: var(--bone); }
 
-  /* Wide screens: copy on the left, and the clip sits right of centre so the network grows beside the email.
-     It glides there from the centre (where the hero left it) over the first 12% of the section, and back to the
-     centre, uncropped, once the email has scrolled away (the last 30%), where the phones scene picks it up. */
+  /* Wide screens: the clip starts where the hero left the envelope (lower, smaller) and grows to fill the screen in
+     the first third of its play (--in). As the email arrives it shifts right of centre, scaled up so it still covers
+     the screen (--k, first 12% of the section), and returns to the centre for the phones scene (last 30%). */
   @media (orientation: landscape) and (min-width: 60rem) {
     .problem-grid { grid-template-columns: minmax(0, 36rem); }
     :global(.problem-scene .scene-stage :is(canvas, video)) {
-      --in: min(var(--s, 0) / .12, 1);
-      /* Moved and shrunk, the render's edges land on screen: fade it out right at each edge so no box shows. */
-      -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
-              mask-image: radial-gradient(closest-side, #000 62%, transparent);
-      transform: translate(calc(18% * var(--in) * (1 - max(var(--s, 0) - .7, 0) / .3)), calc((1 - var(--in)) * 25%))
-        scale(calc(1 - (1 - var(--in)) * .3));
+      --in: min(var(--p, 0) / .35, 1);
+      --k: calc(min(var(--s, 0) / .12, 1) * (1 - max(var(--s, 0) - .7, 0) / .3));
+      transform: translate(calc(var(--k) * 12%), calc((1 - var(--in)) * 25%))
+        scale(calc((1 - (1 - var(--in)) * .3) * (1 + var(--k) * .25)));
     }
   }
 </style>
