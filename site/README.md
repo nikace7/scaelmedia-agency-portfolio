@@ -50,7 +50,8 @@ site/
 1. Hero (3D: envelope opens)
 2. ProofBar
 3. Problem (3D: letter becomes the flow network)
-4. EmailReel (3D: network becomes phones, real emails on their screens)
+4. EmailReel (3D: network becomes phones, real emails on their screens; then the last frame holds while each
+   stretch of scroll swaps the phones to the next set, so all the designs show here: 3 pages on wide screens, 4 on phones)
 5. Services (open one row at a time; beside it, the work itself: the flow explorer, a send calendar, a real email,
    a pop-up, segments, a test result. From here down the page is still.)
 6. Results

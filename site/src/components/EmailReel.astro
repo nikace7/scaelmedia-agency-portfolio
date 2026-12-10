@@ -1,8 +1,12 @@
 ---
 // "Designs we've built", played over clip4: the flows network turns into a row of 3D phones, the clip comes to rest,
-// and the real emails light up on those same phones' screens. Hover previews an email in its phone; click or tap
-// opens it full size in a reader. The emails are warped onto the measured screens with a CSS matrix3d each.
-import { reelEmails, allEmails } from '../data/emails';
+// and the real emails light up on those same phones' screens. Then the scene holds that last frame while the page
+// scrolls on: every stretch of scroll (PAGE_SVH) swaps all the phones to the next set of designs, so every email in
+// the portfolio shows here in a few scrolls. Each swap slides the old email up and out of its glass as the next
+// rises in, phone by phone from left to right; scrolling back reverses it. Hover previews an email in its phone;
+// click or tap opens it full size in a reader that pages through all of them. The emails are warped onto the
+// measured screens with a CSS matrix3d each.
+import { allEmails } from '../data/emails';
 import EmailReader from './EmailReader.astro';
 import { wideScreens, tallScreens } from '../data/phone-screens';
 import { quadMatrix } from '../lib/homography';
@@ -14,34 +18,54 @@ const BOX_W = 600;
 const BOX_H = 1368;
 // Hover glides the email through its screen at about one screen per 2.5 s.
 const glide = (height: number) => `${Math.max(((height - BOX_H) / BOX_H) * 2.5, 1).toFixed(1)}s`;
-// Landscape shows emails 1–7 on the seven phones; portrait renders show the middle five phones, so emails 2–6.
+// Landscape renders show seven phones, portrait ones the middle five. Each page shows n emails in a row; the pages'
+// starting points are spread evenly from the first email to the last n, so the sets overlap a little rather than the
+// last page repeating the first, and the final page always ends on the last design.
+const total = allEmails.length;
 const layers = [
-  { set: wideScreens, name: 'wide', first: 0 },
-  { set: tallScreens, name: 'tall', first: 1 },
-];
+  { set: wideScreens, name: 'wide' },
+  { set: tallScreens, name: 'tall' },
+].map(l => ({ ...l, pages: Math.ceil(total / l.set.quads.length) }));
+const start = (n: number, pages: number, p: number) => (pages > 1 ? Math.round((p * (total - n)) / (pages - 1)) : 0);
 const industries = new Set(allEmails.map(e => e.industry)).size;
+// One page of designs per this much scroll. The section's length follows each orientation's page count (--pages).
+const PAGE_SVH = 70;
+const [wide, tall] = layers.map(l => l.pages);
 ---
-<Scene frames="clip4-flows-to-cards" class="reel-scene">
+<Scene frames="clip4-flows-to-cards" length={`calc(100svh + var(--pages) * ${PAGE_SVH}svh)`} class="reel-scene">
   <div class="reel-runway">
     <span class="reel-anchor" id="work"></span>
     <header class="wrap reel-head">
       <h2 id="reel-h">Designs we've built</h2>
       <div class="reel-aside">
-        <p class="reel-line">{allEmails.length} emails across {industries} industries. Hover over a phone to preview it; click or tap to read it in full.</p>
-        <a class="more" href="/work/">See all {allEmails.length} emails</a>
+        <p class="reel-line">{allEmails.length} emails across {industries} industries. Keep scrolling to see them all. Hover over a phone to preview it; click or tap to read it in full.</p>
+        <p class="reel-count" aria-live="polite">
+          <span class="mono" data-count>01–07 / {String(allEmails.length).padStart(2, '0')}</span>
+          <span class="ticks" data-ticks aria-hidden="true"></span>
+        </p>
       </div>
     </header>
   </div>
 
-  <div slot="stage" class="screens" role="group" aria-labelledby="reel-h" data-screens>
-    {layers.map(({ set, name, first }) => (
-      <div class:list={['screen-box', name]} style={`width: ${set.width}px; height: ${set.height}px`} data-w={set.width} data-h={set.height}>
+  <div slot="stage" class="screens" role="group" aria-labelledby="reel-h" data-screens data-total={allEmails.length}>
+    {layers.map(({ set, name, pages }) => (
+      <div class:list={['screen-box', name]} style={`width: ${set.width}px; height: ${set.height}px`}
+        data-w={set.width} data-h={set.height} data-pages={pages} data-n={set.quads.length}
+        data-starts={Array.from({ length: pages }, (_, p) => start(set.quads.length, pages, p)).join(',')}>
         {set.quads.map((quad, j) => {
-          const e = reelEmails[first + j];
+          const e = allEmails[j];
           return (
-            <button type="button" class="screen" data-open={first + j} aria-label={`Read the ${e.brand} email: ${e.type}`}
-              style={`transform: ${quadMatrix(BOX_W, BOX_H, quad)}; --i: ${j}; --glide: ${glide(e.height)}`}>
-              <img src={`/emails/${e.slug}.webp`} alt="" width="600" height={e.height} loading="lazy" decoding="async" />
+            <button type="button" class="screen" data-open={j} aria-label={`Read the ${e.brand} email: ${e.type}`}
+              style={`transform: ${quadMatrix(BOX_W, BOX_H, quad)}; --i: ${j}`}>
+              {Array.from({ length: pages }, (_, p) => {
+                const k = start(set.quads.length, pages, p) + j;
+                const m = allEmails[k];
+                return (
+                  <span class="pg" style={`--k: ${p}; --glide: ${glide(m.height)}`} data-label={`Read the ${m.brand} email: ${m.type}`} data-email={k}>
+                    <img src={`/emails/${m.slug}.webp`} alt="" width="600" height={m.height} loading="lazy" decoding="async" />
+                  </span>
+                );
+              })}
             </button>
           );
         })}
@@ -50,7 +74,8 @@ const industries = new Set(allEmails.map(e => e.industry)).size;
   </div>
 </Scene>
 
-<EmailReader emails={reelEmails} />
+<EmailReader emails={allEmails} />
+<style is:inline set:html={`.reel-scene{--pages:${wide}}@media (orientation:portrait){.reel-scene{--pages:${tall}}}`}></style>
 
 <script>
   const screens = document.querySelector<HTMLElement>('[data-screens]');
@@ -65,6 +90,50 @@ const industries = new Set(allEmails.map(e => e.industry)).size;
         box.style.setProperty('--cover', String(cover));
       }
     }).observe(stage);
+
+    // Pages: how far the page has scrolled through the section picks the set of designs on the phones. The swap
+    // itself is a CSS transition on --page, so it plays out the same however fast the scroll was.
+    const section = screens.closest<HTMLElement>('.reel-scene')!;
+    const count = section.querySelector<HTMLElement>('[data-count]')!;
+    const ticks = section.querySelector<HTMLElement>('[data-ticks]')!;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let page = -1;
+    let box: HTMLElement | undefined;
+
+    const update = () => {
+      const shown = boxes.find(b => b.offsetParent !== null);
+      if (!shown) return;
+      const pages = Number(shown.dataset.pages);
+      const n = Number(shown.dataset.n);
+      if (shown !== box) { // first run, or the screen turned
+        box = shown;
+        page = -1;
+        ticks.replaceChildren(...Array.from({ length: pages }, () => document.createElement('i')));
+      }
+      const r = section.getBoundingClientRect();
+      const s = Math.min(Math.max(-r.top / Math.max(r.height - innerHeight, 1), 0), 1);
+      const next = Math.min(Math.floor(s * pages), pages - 1);
+      if (next === page) return;
+      page = next;
+      screens.style.setProperty('--page', String(page));
+      for (const btn of shown.querySelectorAll<HTMLButtonElement>('.screen')) {
+        const pg = btn.querySelectorAll<HTMLElement>('.pg')[page];
+        btn.dataset.open = pg.dataset.email;
+        btn.setAttribute('aria-label', pg.dataset.label!);
+      }
+      const total = Number(screens.dataset.total);
+      const first = Number(shown.dataset.starts!.split(',')[page]);
+      count.textContent = `${pad(first + 1)}–${pad(first + n)} / ${pad(total)}`;
+      [...ticks.children].forEach((t, i) => t.classList.toggle('on', i === page));
+    };
+    let queued = false;
+    addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; update(); });
+    }, { passive: true });
+    addEventListener('resize', update);
+    update();
   }
 </script>
 
@@ -82,6 +151,12 @@ const industries = new Set(allEmails.map(e => e.industry)).size;
   .reel-head h2 { font-size: var(--step-3); }
   .reel-aside { display: grid; gap: var(--s-3); justify-items: start; }
   .reel-line { color: var(--bone-2); font-size: var(--step--1); }
+  /* Where you are in the designs: the range on the phones, and one tick per page. */
+  .reel-count { display: flex; align-items: center; gap: var(--s-4); }
+  .reel-count .mono { font-size: var(--step--2); letter-spacing: .06em; color: var(--bone); font-variant-numeric: tabular-nums; }
+  .ticks { display: flex; gap: var(--s-1); }
+  .ticks :global(i) { width: 1.5rem; height: 1px; background: var(--rule-strong); transition: background-color .4s; }
+  .ticks :global(i.on) { background: var(--bone); }
 
   /* The screens layer matches the canvas: same box, same edge fade, so the emails sit on the render exactly. */
   .screens {
@@ -108,6 +183,13 @@ const industries = new Set(allEmails.map(e => e.industry)).size;
      while this scene is the one on screen: a visible child would show through its hidden stage. */
   :global(.reel-scene.is-current.at-rest) .screen { visibility: visible; }
   .screen:focus-visible { outline: 10px solid var(--amber); outline-offset: 14px; }
+  /* One page per email this phone shows; the one at --page sits on the glass, earlier ones above it, later ones
+     below. Changing --page slides them all, the phones one after another, left to right. */
+  .pg {
+    position: absolute; inset: 0; overflow: hidden; background: #fff;
+    transform: translateY(calc((var(--k) - var(--page, 0)) * 100%));
+    transition: transform .9s cubic-bezier(.65, 0, .35, 1) calc(var(--i) * 70ms);
+  }
   .screen img { width: 100%; height: auto; transition: transform .6s var(--ease-out); }
   .screen:hover img, .screen:focus-visible img {
     transform: translateY(calc(-100% + 1368px));
@@ -126,5 +208,6 @@ const industries = new Set(allEmails.map(e => e.industry)).size;
   /* Reduced motion: no glide; the reader scrolls the email instead. */
   @media (prefers-reduced-motion: reduce) {
     .screen:hover img, .screen:focus-visible img { transform: none; }
+    .pg { transition: none; }
   }
 </style>
