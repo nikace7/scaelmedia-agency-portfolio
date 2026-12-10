@@ -1,11 +1,10 @@
 ---
 // "Designs we've built", played over clip4: the flows network turns into a row of 3D phones, the clip comes to rest,
-// and the real emails light up on those same phones' screens. Then the scene holds that last frame while the page
-// scrolls on: every stretch of scroll (PAGE_SVH) swaps all the phones to the next set of designs, so every email in
-// the portfolio shows here in a few scrolls. Each swap slides the old email up and out of its glass as the next
-// rises in, phone by phone from left to right; scrolling back reverses it. Hover previews an email in its phone;
-// click or tap opens it full size in a reader that pages through all of them. The emails are warped onto the
-// measured screens with a CSS matrix3d each.
+// and the real emails light up on those same phones' screens. Then they travel: Next (or a swipe, a sideways trackpad
+// swipe, the arrow keys, or the slow autoplay) slides every email left out of its glass and into the next phone
+// along, a new design entering at the right, so all of them pass through the arc of phones like a carousel; Prev runs
+// it back. Hover previews an email in its phone; click or tap opens it full size in a reader that pages through all
+// of them. The emails are warped onto the measured screens with a CSS matrix3d each.
 import { allEmails } from '../data/emails';
 import EmailReader from './EmailReader.astro';
 import { wideScreens, tallScreens } from '../data/phone-screens';
@@ -18,54 +17,44 @@ const BOX_W = 600;
 const BOX_H = 1368;
 // Hover glides the email through its screen at about one screen per 2.5 s.
 const glide = (height: number) => `${Math.max(((height - BOX_H) / BOX_H) * 2.5, 1).toFixed(1)}s`;
-// Landscape renders show seven phones, portrait ones the middle five. Each page shows n emails in a row; the pages'
-// starting points are spread evenly from the first email to the last n, so the sets overlap a little rather than the
-// last page repeating the first, and the final page always ends on the last design.
-const total = allEmails.length;
+// Landscape renders show seven phones, portrait ones the middle five; phone j shows email (offset + j).
 const layers = [
   { set: wideScreens, name: 'wide' },
   { set: tallScreens, name: 'tall' },
-].map(l => ({ ...l, pages: Math.ceil(total / l.set.quads.length) }));
-const start = (n: number, pages: number, p: number) => (pages > 1 ? Math.round((p * (total - n)) / (pages - 1)) : 0);
+];
 const industries = new Set(allEmails.map(e => e.industry)).size;
-// One page of designs per this much scroll. The section's length follows each orientation's page count (--pages).
-const PAGE_SVH = 70;
-const [wide, tall] = layers.map(l => l.pages);
+const label = (i: number) => `Read the ${allEmails[i].brand} email: ${allEmails[i].type}`;
+const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.webp`, height: e.height, glide: glide(e.height), label: label(i) })));
 ---
-<Scene frames="clip4-flows-to-cards" length={`calc(100svh + var(--pages) * ${PAGE_SVH}svh)`} class="reel-scene">
+<Scene frames="clip4-flows-to-cards" class="reel-scene">
   <div class="reel-runway">
     <span class="reel-anchor" id="work"></span>
     <header class="wrap reel-head">
       <h2 id="reel-h">Designs we've built</h2>
       <div class="reel-aside">
-        <p class="reel-line">{allEmails.length} emails across {industries} industries. Keep scrolling to see them all. Hover over a phone to preview it; click or tap to read it in full.</p>
-        <p class="reel-count" aria-live="polite">
-          <span class="mono" data-count>01–07 / {String(allEmails.length).padStart(2, '0')}</span>
-          <span class="ticks" data-ticks aria-hidden="true"></span>
-        </p>
+        <p class="reel-line">{allEmails.length} emails across {industries} industries. Swipe the phones or use Next to send them round; click or tap one to read it in full.</p>
+        <div class="reel-controls">
+          <button class="toggle mono" type="button" data-step="-1" aria-controls="reel-screens">Prev</button>
+          <span class="mono reel-count" data-count>01–07 / {allEmails.length}</span>
+          <button class="toggle mono" type="button" data-step="1" aria-controls="reel-screens">Next</button>
+        </div>
+        <span class="ticks" aria-hidden="true">{allEmails.map(() => <i />)}</span>
       </div>
     </header>
   </div>
 
-  <div slot="stage" class="screens" role="group" aria-labelledby="reel-h" data-screens data-total={allEmails.length}>
-    {layers.map(({ set, name, pages }) => (
-      <div class:list={['screen-box', name]} style={`width: ${set.width}px; height: ${set.height}px`}
-        data-w={set.width} data-h={set.height} data-pages={pages} data-n={set.quads.length}
-        data-starts={Array.from({ length: pages }, (_, p) => start(set.quads.length, pages, p)).join(',')}>
+  <div slot="stage" class="screens" id="reel-screens" role="group" aria-labelledby="reel-h" data-screens data-emails={meta}>
+    {layers.map(({ set, name }) => (
+      <div class:list={['screen-box', name]} style={`width: ${set.width}px; height: ${set.height}px`} data-w={set.width} data-h={set.height}>
         {set.quads.map((quad, j) => {
           const e = allEmails[j];
           return (
-            <button type="button" class="screen" data-open={j} aria-label={`Read the ${e.brand} email: ${e.type}`}
+            <button type="button" class="screen" data-open={j} aria-label={label(j)}
               style={`transform: ${quadMatrix(BOX_W, BOX_H, quad)}; --i: ${j}`}>
-              {Array.from({ length: pages }, (_, p) => {
-                const k = start(set.quads.length, pages, p) + j;
-                const m = allEmails[k];
-                return (
-                  <span class="pg" style={`--k: ${p}; --glide: ${glide(m.height)}`} data-label={`Read the ${m.brand} email: ${m.type}`} data-email={k}>
-                    <img src={`/emails/${m.slug}.webp`} alt="" width="600" height={m.height} loading="lazy" decoding="async" />
-                  </span>
-                );
-              })}
+              <span class="slot on" style={`--glide: ${glide(e.height)}`}>
+                <img src={`/emails/${e.slug}.webp`} alt="" width="600" height={e.height} loading="lazy" decoding="async" draggable="false" />
+              </span>
+              <span class="slot"><img alt="" width="600" decoding="async" draggable="false" /></span>
             </button>
           );
         })}
@@ -75,9 +64,10 @@ const [wide, tall] = layers.map(l => l.pages);
 </Scene>
 
 <EmailReader emails={allEmails} />
-<style is:inline set:html={`.reel-scene{--pages:${wide}}@media (orientation:portrait){.reel-scene{--pages:${tall}}}`}></style>
 
 <script>
+  interface ReelEmail { src: string; height: number; glide: string; label: string }
+
   const screens = document.querySelector<HTMLElement>('[data-screens]');
 
   if (screens) {
@@ -91,49 +81,118 @@ const [wide, tall] = layers.map(l => l.pages);
       }
     }).observe(stage);
 
-    // Pages: how far the page has scrolled through the section picks the set of designs on the phones. The swap
-    // itself is a CSS transition on --page, so it plays out the same however fast the scroll was.
+    const emails: ReelEmail[] = JSON.parse(screens.dataset.emails!);
+    const total = emails.length;
     const section = screens.closest<HTMLElement>('.reel-scene')!;
     const count = section.querySelector<HTMLElement>('[data-count]')!;
-    const ticks = section.querySelector<HTMLElement>('[data-ticks]')!;
+    const ticks = [...section.querySelectorAll<HTMLElement>('.ticks i')];
+    const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
+    const SLIDE_MS = 750; // keep in step with .slot's transition
+    const AUTOPLAY_MS = 3200;
+    const IDLE_MS = 6000; // autoplay waits this long after you last touched it
+    const mod = (n: number) => ((n % total) + total) % total;
     const pad = (n: number) => String(n).padStart(2, '0');
-    let page = -1;
-    let box: HTMLElement | undefined;
+    const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+    const shownBox = () => boxes.find(b => b.offsetParent !== null);
+    let offset = 0;
+    let busy = false;
+    let touched = 0;
 
-    const update = () => {
-      const shown = boxes.find(b => b.offsetParent !== null);
-      if (!shown) return;
-      const pages = Number(shown.dataset.pages);
-      const n = Number(shown.dataset.n);
-      if (shown !== box) { // first run, or the screen turned
-        box = shown;
-        page = -1;
-        ticks.replaceChildren(...Array.from({ length: pages }, () => document.createElement('i')));
-      }
-      const r = section.getBoundingClientRect();
-      const s = Math.min(Math.max(-r.top / Math.max(r.height - innerHeight, 1), 0), 1);
-      const next = Math.min(Math.floor(s * pages), pages - 1);
-      if (next === page) return;
-      page = next;
-      screens.style.setProperty('--page', String(page));
-      for (const btn of shown.querySelectorAll<HTMLButtonElement>('.screen')) {
-        const pg = btn.querySelectorAll<HTMLElement>('.pg')[page];
-        btn.dataset.open = pg.dataset.email;
-        btn.setAttribute('aria-label', pg.dataset.label!);
-      }
-      const total = Number(screens.dataset.total);
-      const first = Number(shown.dataset.starts!.split(',')[page]);
-      count.textContent = `${pad(first + 1)}–${pad(first + n)} / ${pad(total)}`;
-      [...ticks.children].forEach((t, i) => t.classList.toggle('on', i === page));
+    // Puts email i on a slot (and on its phone's button, for the reader); resolves once the image can be drawn.
+    const fill = (btn: HTMLElement, slot: HTMLElement, i: number) => {
+      const e = emails[i];
+      const img = slot.querySelector('img')!;
+      img.height = e.height;
+      img.src = e.src;
+      slot.style.setProperty('--glide', e.glide);
+      btn.dataset.open = String(i);
+      btn.setAttribute('aria-label', e.label);
+      return img.decode().catch(() => {});
     };
-    let queued = false;
-    addEventListener('scroll', () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { queued = false; update(); });
-    }, { passive: true });
-    addEventListener('resize', update);
-    update();
+
+    const showCount = () => {
+      const n = shownBox()?.children.length ?? 7;
+      const last = offset + n - 1;
+      count.textContent = last < total
+        ? `${pad(offset + 1)}–${pad(last + 1)} / ${total}`
+        : `${pad(offset + 1)}${offset + 1 < total ? `–${pad(total)}` : ''} · 01–${pad(last - total + 1)} / ${total}`;
+      ticks.forEach((t, i) => t.classList.toggle('on', mod(i - offset) < n));
+    };
+
+    // Moves every phone on by d emails. The incoming email waits beside the glass (right for Next, left for Prev),
+    // then both slide across together: the one leaving a phone is the one entering its neighbour.
+    const go = async (d: number) => {
+      if (busy || !d) return;
+      busy = true;
+      offset = mod(offset + d);
+      const dir = Math.sign(d);
+      const moves = boxes.map(box => [...box.querySelectorAll<HTMLElement>('.screen')].map((btn, j) => {
+        const out = btn.querySelector<HTMLElement>('.slot.on')!;
+        const inn = btn.querySelector<HTMLElement>('.slot:not(.on)')!;
+        return { box, out, inn, ready: fill(btn, inn, mod(offset + j)) };
+      })).flat();
+      const animate = !REDUCED && section.matches('.is-current.at-rest');
+      if (animate) await Promise.race([Promise.all(moves.map(m => m.ready)), wait(600)]);
+      for (const { inn } of moves) {
+        inn.style.transition = 'none';
+        inn.style.transform = `translateX(${dir * 100}%)`;
+      }
+      void screens.offsetWidth; // the incoming emails are in place beside the glass before they move
+      for (const { out, inn } of moves) {
+        inn.style.transition = animate ? '' : 'none';
+        out.style.transition = animate ? '' : 'none';
+        inn.style.transform = 'translateX(0)';
+        out.style.transform = `translateX(${-dir * 100}%)`;
+        inn.classList.add('on');
+        out.classList.remove('on');
+      }
+      showCount();
+      if (animate) await wait(SLIDE_MS);
+      busy = false;
+    };
+    const nudge = (d: number) => { touched = performance.now(); go(d); };
+
+    for (const b of section.querySelectorAll<HTMLElement>('[data-step]')) b.addEventListener('click', () => nudge(Number(b.dataset.step)));
+
+    // Swipe or drag the phones sideways. A swipe is not a click, so it does not open the reader.
+    let x0: number | null = null;
+    let y0 = 0;
+    let swiped = false;
+    screens.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; swiped = false; touched = performance.now(); });
+    screens.addEventListener('pointerup', e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - y0)) { swiped = true; nudge(dx < 0 ? 1 : -1); }
+      x0 = null;
+    });
+    screens.addEventListener('click', e => { if (swiped) { e.stopPropagation(); swiped = false; } }, true);
+    // A sideways trackpad swipe, one step per gesture.
+    screens.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 25) { e.preventDefault(); if (!busy) nudge(e.deltaX > 0 ? 1 : -1); }
+    }, { passive: false });
+    section.addEventListener('keydown', e => {
+      if (!(e.target as Element).closest('.screens, .reel-controls')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nudge(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(-1); }
+    });
+
+    // Autoplay: one step every few seconds while the phones are on screen and nobody is pointing at, touching,
+    // focusing or reading them. Never with reduced motion.
+    let hovered = false;
+    for (const el of [screens, section.querySelector('.reel-controls')!]) {
+      el.addEventListener('pointerenter', () => { hovered = true; });
+      el.addEventListener('pointerleave', () => { hovered = false; });
+    }
+    if (!REDUCED) setInterval(() => {
+      const r = section.getBoundingClientRect();
+      const idle = performance.now() - touched > IDLE_MS;
+      const focused = section.contains(document.activeElement) && document.activeElement !== document.body;
+      if (idle && !hovered && !focused && !document.hidden && !document.querySelector('dialog[open]')
+        && section.matches('.is-current.at-rest') && r.bottom > innerHeight * .6) go(1);
+    }, AUTOPLAY_MS);
+
+    addEventListener('resize', showCount);
+    showCount();
   }
 </script>
 
@@ -151,12 +210,13 @@ const [wide, tall] = layers.map(l => l.pages);
   .reel-head h2 { font-size: var(--step-3); }
   .reel-aside { display: grid; gap: var(--s-3); justify-items: start; }
   .reel-line { color: var(--bone-2); font-size: var(--step--1); }
-  /* Where you are in the designs: the range on the phones, and one tick per page. */
-  .reel-count { display: flex; align-items: center; gap: var(--s-4); }
-  .reel-count .mono { font-size: var(--step--2); letter-spacing: .06em; color: var(--bone); font-variant-numeric: tabular-nums; }
-  .ticks { display: flex; gap: var(--s-1); }
-  .ticks :global(i) { width: 1.5rem; height: 1px; background: var(--rule-strong); transition: background-color .4s; }
-  .ticks :global(i.on) { background: var(--bone); }
+  /* Prev / Next, the range on the phones, and one tick per email with the ones on the phones lit. */
+  .reel-controls { display: flex; align-items: center; gap: var(--s-4); }
+  .reel-controls .toggle { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; }
+  .reel-count { font-size: var(--step--2); letter-spacing: .06em; color: var(--bone); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ticks { display: flex; gap: 3px; }
+  .ticks i { width: .9rem; height: 1px; background: var(--rule-strong); transition: background-color .5s; }
+  .ticks i.on { background: var(--bone); }
 
   /* The screens layer matches the canvas: same box, same edge fade, so the emails sit on the render exactly. */
   .screens {
@@ -183,13 +243,14 @@ const [wide, tall] = layers.map(l => l.pages);
      while this scene is the one on screen: a visible child would show through its hidden stage. */
   :global(.reel-scene.is-current.at-rest) .screen { visibility: visible; }
   .screen:focus-visible { outline: 10px solid var(--amber); outline-offset: 14px; }
-  /* One page per email this phone shows; the one at --page sits on the glass, earlier ones above it, later ones
-     below. Changing --page slides them all, the phones one after another, left to right. */
-  .pg {
+  .screens { touch-action: pan-y; user-select: none; }
+  /* Two slots per phone: the email on the glass (.on), and the next one waiting beside it. A move slides both
+     across the glass in the plane of the screen (SLIDE_MS in the script). */
+  .slot {
     position: absolute; inset: 0; overflow: hidden; background: #fff;
-    transform: translateY(calc((var(--k) - var(--page, 0)) * 100%));
-    transition: transform .9s cubic-bezier(.65, 0, .35, 1) calc(var(--i) * 70ms);
+    transition: transform .75s cubic-bezier(.65, 0, .35, 1);
   }
+  .slot:not(.on) { transform: translateX(100%); }
   .screen img { width: 100%; height: auto; transition: transform .6s var(--ease-out); }
   .screen:hover img, .screen:focus-visible img {
     transform: translateY(calc(-100% + 1368px));
@@ -208,6 +269,6 @@ const [wide, tall] = layers.map(l => l.pages);
   /* Reduced motion: no glide; the reader scrolls the email instead. */
   @media (prefers-reduced-motion: reduce) {
     .screen:hover img, .screen:focus-visible img { transform: none; }
-    .pg { transition: none; }
+    .slot { transition: none; }
   }
 </style>
