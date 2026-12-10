@@ -20,15 +20,16 @@
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   /* Fluid scale, 360 → 1440 px. Big jumps between steps: hierarchy comes from scale contrast, not weight.
-     The top steps stop growing early (4.5rem for h2), so a heading never fills a big screen. */
+     The display steps also follow the screen's height (svh), so a heading takes the same share of a short laptop
+     screen (1536x830 at 125% zoom) as of a tall monitor, and stop at 4rem for h2. */
   --step--2: .75rem;
   --step--1: .875rem;
   --step-0: clamp(1rem, .96rem + .19vw, 1.125rem);
   --step-1: clamp(1.25rem, 1.18rem + .37vw, 1.5rem);
   --step-2: clamp(1.5rem, 1.3rem + .9vw, 2.125rem);
-  --step-3: clamp(2rem, 1.55rem + 2vw, 3.25rem);
-  --step-4: clamp(2.5rem, 1.75rem + 3.2vw, 4.5rem);
-  --step-5: clamp(3rem, 1.9rem + 5vw, 6.5rem);
+  --step-3: clamp(1.875rem, min(1.4rem + 1.8vw, 5.5svh), 3rem);
+  --step-4: clamp(2.25rem, min(1.5rem + 2.8vw, 7svh), 4rem);
+  --step-5: clamp(2.75rem, min(1.8rem + 4.4vw, 9svh), 5.75rem);
 
   /* Space. Sections use the large steps unevenly on purpose; see .section--* in global.css. */
   --s-1: .25rem;

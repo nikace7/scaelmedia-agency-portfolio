@@ -82,6 +82,9 @@ const leaks = [
     .problem-grid { grid-template-columns: minmax(0, 36rem); }
     :global(.problem-scene .scene-stage :is(canvas, video)) {
       --in: min(var(--s, 0) / .12, 1);
+      /* Moved and shrunk, the render's edges land on screen: fade it out right at each edge so no box shows. */
+      -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
+              mask-image: radial-gradient(closest-side, #000 62%, transparent);
       transform: translate(calc(18% * var(--in) * (1 - max(var(--s, 0) - .7, 0) / .3)), calc((1 - var(--in)) * 25%))
         scale(calc(1 - (1 - var(--in)) * .3));
     }
