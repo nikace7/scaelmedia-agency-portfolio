@@ -45,6 +45,7 @@ The production site is built with Astro (see `site/`).
 | `scroll-test.html` | Scroll prototype: eased playback, idle loops, timeline, 9:16 switch on portrait screens |
 | `tools/grade-amber.sh` | Bakes the amber grade into every clip |
 | `tools/make-mobile.sh` | Builds the 1080×1920 phone versions |
+| `tools/make-lite.sh` | Makes the lighter copy of the hero loop the site plays (same look, a third of the size) |
 | `tools/make-frames.sh` | Turns the scroll clips into WebP image sequences (desktop and phone) |
 | `tools/build-demo.sh`, `wrangler.jsonc` | Assemble and deploy the live demo as a static Cloudflare Worker |
 | `assets/keyframes/` | Frames used to chain clips together |

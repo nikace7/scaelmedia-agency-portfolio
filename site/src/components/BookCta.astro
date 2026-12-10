@@ -36,7 +36,7 @@ const gets = [
     video.poster = `${DIR}/clip2-envelope-opens/000.webp`;
     new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) { video.pause(); return; }
-      if (!video.src) video.src = `${DIR}/clip1-hero-loop-pingpong.mp4`;
+      if (!video.src) video.src = `${DIR}/clip1-hero-loop-pingpong-lite.mp4`;
       if (!REDUCED) video.play().catch(() => {});
     }, { rootMargin: '25% 0px' }).observe(video);
   }

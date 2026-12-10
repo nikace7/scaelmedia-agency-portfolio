@@ -47,7 +47,7 @@ const { frames, last, loop, length = '100svh', eager = false, glide = false, cla
   // Portrait screens get the 9:16 renders (decided once, at load).
   const DIR = matchMedia('(orientation: portrait)').matches ? '/scenes/mobile' : '/scenes';
   const LAST_FRAME = 187; // every clip is 8 s at 24 fps
-  const PLAY_S = 2.4; // a clip plays in this long (about 3x its rendered speed)
+  const PLAY_S = 1.5; // a clip plays in this long (about 5x its rendered speed); the page is held meanwhile
   const REWIND_S = 0.8; // and rewinds, out of sight, in this long
   const SNAP_S = 0.7; // the glide that brings a scene's top to the top of the screen
   // A downward scroll takes the page to the next scene once that scene fills this share of the screen.
@@ -212,9 +212,10 @@ const { frames, last, loop, length = '100svh', eager = false, glide = false, cla
   }
   /* The idle loop hands over to the clip within its first few percent. */
   .scene:not(.loop-only) > .scene-stage > video { opacity: calc(1 - var(--p, 0) * 16); }
-  /* A backdrop loop fades in when its scene takes the stage (the clip before it has just cut out). */
+  /* A backdrop loop fades in when its scene takes the stage (the clip before it has just cut out), at half strength
+     so the text over it stays easy to read. */
   .loop-only > .scene-stage > video { opacity: 0; transition: opacity 1.2s var(--ease-out); }
-  :global(.scene.loop-only.is-current) > .scene-stage > video { opacity: 1; }
+  :global(.scene.loop-only.is-current) > .scene-stage > video { opacity: .5; }
   .scene-content { position: relative; }
 
   @media (orientation: portrait) {

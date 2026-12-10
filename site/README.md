@@ -73,7 +73,7 @@ site/
 - **The stage.** `Scene.astro` wraps a section and its clip. Every scene's stage is fixed behind the page, and only
   the current scene's stage shows.
 - **One scroll, one scene.** The downward scroll that reaches a scene glides the page to it and holds the page
-  still while the clip plays by itself (2.4 s). Then the page is the visitor's again.
+  still while the clip plays by itself (1.5 s). Then the page is the visitor's again.
   - Wheel, keys and swipes are handled in `scroll-intent.ts`.
   - The hero glides its copy away while the envelope opens, and lands on the proof figures. The other scenes snap
     their top to the screen.
@@ -84,7 +84,12 @@ site/
   - With reduced motion, each clip shows its last frame as a still.
 - **Results stops early.** The bar chart clip ends at frame 168 (`last` on its Scene), before the rendered bars melt.
 - **One constant backdrop after it.** From the profit calculator to the FAQ, a loop-only Scene plays slow chrome and
-  gold waves (clip8). It fades in once the bar chart is passed and never holds the page.
+  gold waves (clip8), at half strength so text over it reads easily. It fades in once the bar chart is passed and
+  never holds the page.
+- **Passed scenes get out of the way.** A finished clip dims as you scroll past it; the email reel's phones fade out
+  completely, so nothing sits behind Services and the flow explorer.
+- **The hero loop ships light.** The site plays `clip1-hero-loop-pingpong-lite.mp4` (2 MB desktop, 1.6 MB phone,
+  instead of 7.1 and 5.8), made by `tools/make-lite.sh` from the original, which stays in assets/video.
 - **For styles.** `--p` is the clip's progress (0 to 1, by time). `--s` is the scroll's progress through the
   section. `.at-rest` marks a clip that has finished.
 

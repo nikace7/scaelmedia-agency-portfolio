@@ -100,6 +100,8 @@ const industries = new Set(allEmails.map(e => e.industry)).size;
     padding: 0; border: 0; border-radius: 50px; overflow: hidden; background: #fff; cursor: pointer;
     opacity: calc(1 - var(--exit, 0)); visibility: hidden;
   }
+  /* Once the reel is passed, the phones fade out fully rather than staying dim behind Services and the flows. */
+  :global(.scene.reel-scene > .scene-stage) { opacity: calc(1 - var(--fade, 0)); }
   :global(.reel-scene.at-rest) .screen { animation: light-up .5s var(--ease-out) calc(var(--i) * 90ms) backwards; }
   @keyframes light-up { from { opacity: 0; } }
   /* They can be pointed at and tabbed to only once the clip has come to rest (Scene marks it .at-rest), and only

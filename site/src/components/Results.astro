@@ -90,7 +90,7 @@ const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? '
 
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
   const num = new Intl.NumberFormat('en-US');
-  const COUNT_MS = 2400; // as long as the bars take to rise (PLAY_S in Scene.astro)
+  const COUNT_MS = 1500; // as long as the bars take to rise (PLAY_S in Scene.astro)
 
   // Each figure counts up from its starting point once its row is well into view, once. Rows already scrolled past
   // (a reload partway down the page) keep their final figure; the page's HTML always holds the final figures.
