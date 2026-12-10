@@ -29,8 +29,6 @@ const rows: [string, string, string, string][] = [
   ['Guarantee', '10% more email revenue in 60 days, or your fees back', 'Rare', 'None'],
   ['Who owns the work', 'You, in your own Klaviyo account', 'Confirm before signing', 'You'],
 ];
-/** Splits text into plain parts (even indexes) and [bracketed] parts (odd indexes). */
-const parts = (t: string) => t.split(/(\[[^\]]+\])/);
 ---
 <section class="wrap plans" id="plans" aria-labelledby="plans-h">
   <div class="compare">
@@ -49,7 +47,7 @@ const parts = (t: string) => t.split(/(\[[^\]]+\])/);
             <th scope="row">{label}</th>
             {cells.map((c, i) => (
               <td class:list={{ us: i === 0 }} data-label={options[i]}>
-                <span>{parts(c).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</span>
+                <span>{c}</span>
               </td>
             ))}
           </tr>

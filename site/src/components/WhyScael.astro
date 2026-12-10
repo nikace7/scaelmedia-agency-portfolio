@@ -8,8 +8,6 @@ const reasons = [
   { lead: 'No long lock-in.', text: 'A three-month start, then month to month. You stay because it works.' },
   { lead: 'You own everything.', text: 'Every flow, template and list stays in your Klaviyo account.' },
 ];
-/** Splits text into plain parts (even indexes) and [bracketed] parts (odd indexes). */
-const parts = (t: string) => t.split(/(\[[^\]]+\])/);
 ---
 <section class="wrap why" id="why" aria-labelledby="why-h">
   <div class="why-top">
@@ -21,7 +19,7 @@ const parts = (t: string) => t.split(/(\[[^\]]+\])/);
       {reasons.map((r, i) => (
         <li>
           <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
-          <p><b>{r.lead}</b> {parts(r.text).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</p>
+          <p><b>{r.lead}</b> {r.text}</p>
         </li>
       ))}
     </ol>

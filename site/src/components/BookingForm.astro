@@ -77,6 +77,7 @@ const TOTAL = 3;
   const EMBED = 'https://app.cal.com/embed/embed.js';
   let warmed = false;
   let failed = false;
+  let waiting: URL | null = null; // the booking page to open if the embed fails after someone asked for the calendar
   const cal = () => (window as unknown as { Cal: CalFn }).Cal;
 
   const warmCal = (link: string) => {
@@ -85,7 +86,10 @@ const TOTAL = 3;
     // @ts-ignore
     (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, EMBED, "init");
     cal()('init', NS, { origin: 'https://cal.com' });
-    document.querySelector(`script[src="${EMBED}"]`)?.addEventListener('error', () => { failed = true; });
+    document.querySelector(`script[src="${EMBED}"]`)?.addEventListener('error', () => {
+      failed = true;
+      if (waiting) location.assign(waiting);
+    });
     const api = cal().ns[NS];
     api('ui', { theme: 'dark', cssVarsPerTheme: { dark: { 'cal-brand': '#F0A848' } }, layout: 'month_view' });
     api('preload', { calLink: link });
@@ -96,13 +100,11 @@ const TOTAL = 3;
   };
 
   const openCal = (link: string, prefill: Record<string, string>) => {
+    const page = new URL(`https://cal.com/${link}`);
+    page.search = new URLSearchParams(prefill).toString();
     warmCal(link);
-    if (failed) {
-      const page = new URL(`https://cal.com/${link}`);
-      page.search = new URLSearchParams(prefill).toString();
-      location.assign(page);
-      return;
-    }
+    if (failed) { location.assign(page); return; }
+    waiting = page;
     cal().ns[NS]('modal', { calLink: link, config: { ...prefill, theme: 'dark', layout: 'month_view' } });
   };
 
@@ -157,7 +159,10 @@ const TOTAL = 3;
       if (root.dataset.cal) warmCal(root.dataset.cal);
       const input = ev.target as HTMLInputElement;
       if (input.type !== 'radio') return;
-      setTimeout(() => show(at + 1), ADVANCE_MS);
+      // Advance from the step the choice was made on, once: arrow keys fire a change per option, and a second queued
+      // move must not skip the next question.
+      const from = at;
+      setTimeout(() => { if (at === from) show(from + 1); }, ADVANCE_MS);
     });
     next.addEventListener('click', () => { if (stepOk(at)) show(at + 1); });
     back.addEventListener('click', () => show(at - 1));

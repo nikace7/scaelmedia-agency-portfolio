@@ -40,7 +40,6 @@ const services = [
     includes: ['A/B tests on campaigns and flows', 'A weekly update and a call every two weeks', 'What each customer costs to win against what they spend'],
   },
 ];
-const parts = (t: string) => t.split(/(\[[^\]]+\])/);
 const pad = (n: number) => String(n).padStart(2, '0');
 
 // An example November (2026: the 1st is a Sunday, Black Friday the 27th). Weeks start on Monday.
@@ -81,7 +80,7 @@ const variants = [
               <span class="mono mark" aria-hidden="true"></span>
             </summary>
             <div class="svc-text">
-              <p>{parts(s.text).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</p>
+              <p>{s.text}</p>
               <ul>{s.includes.map(x => <li>{x}</li>)}</ul>
               {s.link && <a class="link" href={s.link.href}>{s.link.label}</a>}
             </div>

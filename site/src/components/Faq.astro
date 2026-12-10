@@ -15,7 +15,6 @@ const faqs = [
   ['Is there a minimum contract?', 'Three months to start, so flows and campaigns have time to show what they can do. After that it is month to month.'],
   ['What happens to the work if I leave?', 'You keep all of it. Every flow, template and list stays in your Klaviyo account.'],
 ];
-const parts = (t: string) => t.split(/(\[[^\]]+\])/);
 ---
 <section class="wrap faq-section" id="faq" aria-labelledby="faq-h">
   <header class="faq-head">
@@ -31,7 +30,7 @@ const parts = (t: string) => t.split(/(\[[^\]]+\])/);
           <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
           <span class="q">{q}</span>
         </summary>
-        <p class="answer">{parts(a).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</p>
+        <p class="answer">{a}</p>
       </details>
     ))}
   </div>
