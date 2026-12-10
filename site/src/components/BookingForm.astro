@@ -1,5 +1,6 @@
 ---
-// The booking form, one question per screen (copy doc, section 13). Five short steps, then Cal.com to pick a time,
+// The booking form, one question per screen: revenue, the store's address (so we can review it before the call) and
+// where to send the invite; everything else is asked on the call. Then Cal.com to pick a time,
 // with the answers passed along as the booking's notes. Every answer leads to a booking: revenue only tells us what
 // to prepare for the call, it never turns anyone away.
 // Without JavaScript the questions show, but the form cannot be sent (so answers never land in a URL); the email
@@ -15,13 +16,11 @@ const revenue = [
   { value: '250k-1m', label: '250K–1M USD' },
   { value: '1m-plus', label: '1M USD or more' },
 ];
-const platforms = ['Klaviyo', 'Another platform', 'None yet'];
-const problems = ['Customers buy once and don’t return', 'Carts get abandoned', 'Emails don’t get opened', 'No time to run email', 'Something else'];
-const TOTAL = 5;
+const TOTAL = 3;
 ---
 <div class="booking" data-booking data-cal={CAL_LINK ?? undefined} id={id}>
   <form class="booking-form" novalidate data-form>
-    <p class="mono progress" aria-live="polite"><span data-progress>Step 1 of {TOTAL}</span> · about 2 minutes</p>
+    <p class="mono progress" aria-live="polite"><span data-progress>Step 1 of {TOTAL}</span> · under a minute</p>
 
     <fieldset class="step field" data-step="1">
       <legend class="q">What does your store make in a month?</legend>
@@ -39,20 +38,6 @@ const TOTAL = 5;
     </fieldset>
 
     <fieldset class="step field" data-step="3">
-      <legend class="q">Which email platform do you use?</legend>
-      <div class="choices">
-        {platforms.map(p => <label class="choice"><input type="radio" name="platform" value={p} required />{p}</label>)}
-      </div>
-    </fieldset>
-
-    <fieldset class="step field" data-step="4">
-      <legend class="q">What’s the biggest problem right now?</legend>
-      <div class="choices">
-        {problems.map(p => <label class="choice"><input type="radio" name="problem" value={p} required />{p}</label>)}
-      </div>
-    </fieldset>
-
-    <fieldset class="step field" data-step="5">
       <legend class="q">Where should we send the invite?</legend>
       <div class="pair">
         <div class="field">
@@ -152,7 +137,7 @@ const TOTAL = 5;
       if (!cal) { outcome(offline); return; }
       // ponytail: Cal.com's documented prefill parameters carry the answers to the booking page. Swap for the
       // inline embed if the booking should stay on this site.
-      const notes = `Revenue: ${data.get('revenue')}\nStore: ${data.get('store')}\nPlatform: ${data.get('platform')}\nBiggest problem: ${data.get('problem')}`;
+      const notes = `Revenue: ${data.get('revenue')}\nStore: ${data.get('store')}`;
       const url = new URL(`https://cal.com/${cal}`);
       url.search = new URLSearchParams({ name: String(data.get('name')), email: String(data.get('email')), notes }).toString();
       location.assign(url);

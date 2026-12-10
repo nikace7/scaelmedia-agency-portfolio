@@ -173,7 +173,8 @@ fieldset.field { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 
 /* Choice rows: one answer per row, the whole row is the target. */
 .choices { display: grid; gap: var(--s-2); margin: 0; padding: 0; border: 0; }
-.choice { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 3.5rem; padding: 0 var(--s-5); border: 1px solid var(--rule); border-radius: var(--radius); cursor: pointer; transition: border-color var(--t-fast), background-color var(--t-fast); }
+/* .choices .choice: outranks .field label's padding: 0, or the answer sits on the box's edge. */
+.choices .choice { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 3.5rem; padding: 0 var(--s-5); border: 1px solid var(--rule); border-radius: var(--radius); cursor: pointer; transition: border-color var(--t-fast), background-color var(--t-fast); }
 .choice:hover { border-color: var(--rule-strong); background: var(--ink-2); }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 .choice .mono { font-size: var(--step--2); color: var(--ash); }
