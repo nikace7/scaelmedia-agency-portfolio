@@ -1,14 +1,13 @@
 ---
 // Client words (copy doc, section 10): one quote that names a result, large, then a wall of shorter ones.
-// Only real, sourced quotes reach the live site; until one exists the section is left out of the live build
-// entirely. Sample quotes (layout filler) appear on the local dev server only, marked as samples.
+// Only real, sourced quotes show, on the live site and the local preview alike; until one exists the section is
+// left out entirely. The sample quotes in data/testimonials.ts are never shown.
 // ponytail: the copy doc's client video goes beside the lead quote once one exists.
 import { liveTestimonials, type Testimonial } from '../data/testimonials';
 
-const quotes = liveTestimonials(import.meta.env.DEV);
+const quotes = liveTestimonials(false);
 const lead = quotes.find(q => q.result) ?? quotes[0];
 const wall = quotes.filter(q => q !== lead);
-const hasSamples = quotes.some(q => q.sample);
 const who = (q: Testimonial) => [q.name, q.name ? q.role : `${q.role}, ${q.industry}`].filter(Boolean).join(', ');
 ---
 {lead && (
@@ -16,7 +15,6 @@ const who = (q: Testimonial) => [q.name, q.name ? q.role : `${q.role}, ${q.indus
     <header class="words-head">
       <p class="eyebrow"><b>Client words</b></p>
       <h2 id="words-h">What our clients say.</h2>
-      {hasSamples && <p class="mono sample-note">Sample quotes for layout. Local preview only; never built into the live site.</p>}
     </header>
 
     <figure class="lead">
@@ -48,7 +46,6 @@ const who = (q: Testimonial) => [q.name, q.name ? q.role : `${q.role}, ${q.indus
   .words { display: grid; gap: var(--s-8); padding-block: var(--s-9) var(--s-10); }
   .words-head { display: grid; gap: var(--s-4); }
   .words-head h2 { font-size: var(--step-4); }
-  .sample-note { justify-self: start; padding: var(--s-2) var(--s-3); border: 1px dashed var(--rule-strong); font-size: var(--step--2); color: var(--ash); }
   blockquote { margin: 0; }
 
   /* The lead quote: set like a pull quote, its figure on the right where the eye lands after reading. */
