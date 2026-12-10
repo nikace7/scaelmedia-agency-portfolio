@@ -1,6 +1,7 @@
 ---
 // The final call to action (copy doc, section 13). The page ends by starting the booking in place: the first
-// question is already on screen. Behind it, the hero's ambient loop returns, so the page ends where it began.
+// question is already on screen. Behind it, a still of the hero's envelope, so the page ends where it began, and
+// nothing moves while people fill in the form.
 import BookingForm from './BookingForm.astro';
 import { HELLO_EMAIL } from '../config';
 
@@ -11,7 +12,10 @@ const gets = [
 ];
 ---
 <section class="book" id="book" aria-labelledby="book-h">
-  <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" data-loop></video>
+  <picture class="book-still" aria-hidden="true">
+    <source media="(orientation: portrait)" srcset="/scenes/mobile/clip2-envelope-opens/000.webp" />
+    <img src="/scenes/clip2-envelope-opens/000.webp" alt="" loading="lazy" decoding="async" />
+  </picture>
   <div class="wrap book-grid">
     <div class="book-copy">
       <p class="eyebrow"><b>Free audit</b><span>[20] minutes</span></p>
@@ -27,24 +31,9 @@ const gets = [
   </div>
 </section>
 
-<script>
-  // The ambient loop only plays while the section is on screen, and never with reduced motion (its poster stays).
-  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
-  const DIR = matchMedia('(orientation: portrait)').matches ? '/scenes/mobile' : '/scenes';
-  const video = document.querySelector<HTMLVideoElement>('video[data-loop]');
-  if (video) {
-    video.poster = `${DIR}/clip2-envelope-opens/000.webp`;
-    new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) { video.pause(); return; }
-      if (!video.src) video.src = `${DIR}/clip1-hero-loop-pingpong-lite.mp4`;
-      if (!REDUCED) video.play().catch(() => {});
-    }, { rootMargin: '25% 0px' }).observe(video);
-  }
-</script>
-
 <style>
   .book { position: relative; overflow: hidden; padding-block: var(--s-10); background: var(--ink); }
-  .book-loop {
+  .book-still img {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .45;
     -webkit-mask-image: radial-gradient(ellipse 70% 70% at 70% 50%, #000 40%, transparent 100%);
             mask-image: radial-gradient(ellipse 70% 70% at 70% 50%, #000 40%, transparent 100%);
@@ -59,6 +48,6 @@ const gets = [
 
   @media (max-width: 52rem) {
     .book-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .book-loop { opacity: .3; }
+    .book-still img { opacity: .3; }
   }
 </style>

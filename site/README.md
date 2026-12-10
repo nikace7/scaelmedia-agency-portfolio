@@ -51,19 +51,19 @@ site/
 2. ProofBar
 3. Problem (3D: letter becomes the flow network)
 4. EmailReel (3D: network becomes phones, real emails on their screens)
-5. Services
-6. FlowExplorer
-7. Results (3D: phones become rising bars)
-8. ProfitCalculator (3D from here to Faq: the ambient waves loop)
-9. FirstNinetyDays
-10. WhyScael (five short reasons)
-11. Team (Nischal and Nikesh, the founders who do the work)
-12. ClientWords
-13. Guarantee
-14. Plans (the honest comparison with an agency or a hire, then the three plans by email volume, no prices: the fee is quoted on the audit call)
-15. Faq
-16. BookCta
-17. SiteFooter
+5. Services (open one row at a time; beside it, the work itself: the flow explorer, a send calendar, a real email,
+   a pop-up, segments, a test result. From here down the page is still.)
+6. Results
+7. ProfitCalculator
+8. FirstNinetyDays
+9. WhyScael (five short reasons)
+10. Team (Nischal and Nikesh, the founders who do the work)
+11. ClientWords
+12. Guarantee
+13. Plans (the honest comparison with an agency or a hire, then the three plans by email volume, no prices: the fee is quoted on the audit call)
+14. Faq
+15. BookCta (a still of the envelope behind the form)
+16. SiteFooter
 
 ## How the 3D works
 
@@ -78,16 +78,15 @@ site/
   - The hero glides its copy away while the envelope opens, and lands on the proof figures. The other scenes snap
     their top to the screen.
   - Every clip lands with content on screen, never alone. A clip is never dimmed while it plays; once it has finished
-    it dims behind the content over it (Results: the figures count up in step with the bars).
+    it dims behind the content over it.
   - Scrolling up is never held.
   - A scene reached by the scrollbar or a link plays without the hold.
   - With reduced motion, each clip shows its last frame as a still.
-- **Results stops early.** The bar chart clip ends at frame 168 (`last` on its Scene), before the rendered bars melt.
-- **One constant backdrop after it.** From the profit calculator to the FAQ, a loop-only Scene plays slow chrome and
-  gold waves (clip8), at half strength so text over it reads easily. It fades in once the bar chart is passed and
-  never holds the page.
+- **Three scenes, then stillness.** The 3D tells the story (envelope, network, phones); the sections where people
+  decide stay plain. The bar chart behind Results (clip5) and the waves behind the second half (clip8) were removed,
+  and the booking section shows a still frame instead of a loop.
 - **Passed scenes get out of the way.** A finished clip dims as you scroll past it; the email reel's phones fade out
-  completely, so nothing sits behind Services and the flow explorer.
+  completely, so nothing sits behind Services or anything after it.
 - **The hero loop ships light.** The site plays `clip1-hero-loop-pingpong-lite.mp4` (2 MB desktop, 1.6 MB phone,
   instead of 7.1 and 5.8), made by `tools/make-lite.sh` from the original, which stays in assets/video.
 - **For styles.** `--p` is the clip's progress (0 to 1, by time). `--s` is the scroll's progress through the

@@ -6,7 +6,7 @@
 // (scrollbar, a link) plays on its own without the hold. Scrolled back above a scene, its clip rewinds out of sight so
 // it plays again next time. Between scenes (plain sections) the last frame holds and dims.
 // A scene with a loop and no frames is a backdrop only: the loop fades in when it becomes current and runs as long as
-// its sections are on screen (the ambient waves behind the page's second half). The page is never held for it.
+// its sections are on screen (unused since the waves came out; kept for a backdrop). The page is never held for it.
 // Exposed for styles: --p, the clip's progress (0–1, by time), and --s, the scroll's progress through the section.
 interface Props {
   /** Frame folder name in public/scenes, e.g. clip2-envelope-opens. Leave out for a loop-only backdrop. */

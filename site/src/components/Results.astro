@@ -1,10 +1,7 @@
 ---
-// Results, played over clip5: the phones from "Designs we've built" fold together and rise as a bar chart, and the
-// case studies arrive with it: the table sits right under the heading, each figure counting up (anime.js) in step with
-// the bars as its row comes into view. Once the bars have risen the chart dims behind the table. The clip stops at
-// frame 168, a few frames before the rendered bars start to melt (172). Figures from the copy doc, section 6; never lead with the huge
-// percentage from a near-zero start.
-import Scene from './Scene.astro';
+// Results: the four case studies as a plain table, each figure counting up (anime.js) as its row comes into view.
+// No 3D behind it: real numbers read best on their own. Figures from the copy doc, section 6; never lead with the
+// huge percentage from a near-zero start.
 
 interface Count { from: number; to: number; prefix?: string; suffix?: string }
 interface Result {
@@ -47,20 +44,14 @@ const results: Result[] = [
 const num = new Intl.NumberFormat('en-US');
 const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? ''}`;
 ---
-<Scene frames="clip5-cards-to-chart" last={168} length="0" class="results-scene">
-  <div class="results-runway">
-    <span class="results-anchor" id="results"></span>
-    <header class="wrap results-head">
-      <div class="results-title">
-        <p class="eyebrow"><b>Results</b><span>Four case studies</span></p>
-        <h2 id="results-h">What email did for four brands.</h2>
-      </div>
-      <p class="results-line">Four brands, four starting points. Every number comes from the brand's own Klaviyo account.</p>
-    </header>
-  </div>
-</Scene>
-
-<section class="wrap results" aria-labelledby="results-h" data-results>
+<section class="wrap results" id="results" aria-labelledby="results-h" data-results>
+  <header class="results-head">
+    <div class="results-title">
+      <p class="eyebrow"><b>Results</b><span>Four case studies</span></p>
+      <h2 id="results-h">What email did for four brands.</h2>
+    </div>
+    <p class="results-line">Four brands, four starting points. Every number comes from the brand's own Klaviyo account.</p>
+  </header>
   <table class="results-table">
     <thead>
       <tr><th scope="col">Brand</th><th scope="col">Result</th><th scope="col">Starting point</th><th scope="col">What changed</th></tr>
@@ -90,7 +81,7 @@ const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? '
 
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
   const num = new Intl.NumberFormat('en-US');
-  const COUNT_MS = 1500; // as long as the bars take to rise (PLAY_S in Scene.astro)
+  const COUNT_MS = 1500;
 
   // Each figure counts up from its starting point once its row is well into view, once. Rows already scrolled past
   // (a reload partway down the page) keep their final figure; the page's HTML always holds the final figures.
@@ -118,20 +109,16 @@ const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? '
 </script>
 
 <style>
-  /* The scene is only the heading: the page stops with it at the top and the table under it. The hero's "Read how"
-     lands here. */
-  .results-runway { position: relative; }
-  .results-anchor { position: absolute; top: 0; }
+  /* The hero's "Read how" lands on the heading. */
   .results-head {
-    padding-top: 5.5rem;
+    width: 100%;
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: var(--s-4) var(--s-7); align-items: end;
   }
   .results-title { display: grid; gap: var(--s-4); }
-  .results-head h2 { font-size: var(--step-3); }
+  .results-head h2 { font-size: var(--step-4); }
   .results-line { color: var(--bone-2); font-size: var(--step--1); }
 
-  /* The case studies sit over the chart, which dims once its bars have risen. */
-  .results { display: grid; gap: var(--s-7); justify-items: start; padding-block: var(--s-6) var(--s-10); }
+  .results { display: grid; gap: var(--s-7); justify-items: start; padding-block: var(--s-10); }
   .results-table { width: 100%; border-collapse: collapse; }
   .results-table thead th {
     padding: 0 var(--s-5) var(--s-3) 0; text-align: left; border-bottom: 1px solid var(--rule-strong);
