@@ -110,7 +110,7 @@ That caption is what sets an agency apart from a Dribbble shot.
 ## 5. Still needed from the team
 
 - Answers to the open items in section 1.
-- **The guarantee.** Confirmed: **10–30% more email revenue in 60 days, or your fees are refunded.** Eligibility is $80K+ revenue a month, which doubles as the qualifying form's minimum.
+- **The guarantee.** Confirmed: **10–30% more email revenue in 60 days, or your fees are refunded.** Eligibility is $50K+ revenue a month (changed from $80K on 2026-12-10). The booking form asks revenue only to prepare the call; it turns no one away.
   - **Confirmed: under 10% means a refund.** 30% is described as typical results, not as part of the promise.
   - Assumed until the partner says otherwise:
     - **The baseline** is Klaviyo-attributed revenue for the 60 days before the start date. This is the same "vs previous period" comparison the case-study screenshots use.

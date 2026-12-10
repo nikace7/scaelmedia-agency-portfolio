@@ -10,6 +10,3 @@ export const HELLO_EMAIL: string | null = 'nikesh@scaelmedia.com';
  *  Both null: the free-guide pop-up stays off, so no email is ever collected into nowhere. */
 export const KLAVIYO_COMPANY_ID: string | null = null;
 export const KLAVIYO_GUIDE_LIST_ID: string | null = null;
-
-/** The smallest store (USD a month) the service is for; the booking form and the guarantee use it. */
-export const MIN_REVENUE = 80_000;

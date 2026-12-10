@@ -1,6 +1,7 @@
 ---
 // The booking form, one question per screen (copy doc, section 13). Five short steps, then Cal.com to pick a time,
-// with the answers passed along as the booking's notes. Stores under the minimum get a polite "not yet" instead.
+// with the answers passed along as the booking's notes. Every answer leads to a booking: revenue only tells us what
+// to prepare for the call, it never turns anyone away.
 // Without JavaScript the questions show, but the form cannot be sent (so answers never land in a URL); the email
 // option below it is the way in.
 import { CAL_LINK, HELLO_EMAIL } from '../config';
@@ -9,10 +10,10 @@ interface Props { id?: string }
 const { id = 'booking' } = Astro.props;
 
 const revenue = [
-  { value: 'under-80k', label: 'Under 80K USD', fit: false },
-  { value: '80k-250k', label: '80K–250K USD', fit: true },
-  { value: '250k-1m', label: '250K–1M USD', fit: true },
-  { value: '1m-plus', label: '1M USD or more', fit: true },
+  { value: 'under-50k', label: 'Under 50K USD' },
+  { value: '50k-250k', label: '50K–250K USD' },
+  { value: '250k-1m', label: '250K–1M USD' },
+  { value: '1m-plus', label: '1M USD or more' },
 ];
 const platforms = ['Klaviyo', 'Another platform', 'None yet'];
 const problems = ['Customers buy once and don’t return', 'Carts get abandoned', 'Emails don’t get opened', 'No time to run email', 'Something else'];
@@ -26,7 +27,7 @@ const TOTAL = 5;
       <legend class="q">What does your store make in a month?</legend>
       <div class="choices">
         {revenue.map(r => (
-          <label class="choice"><input type="radio" name="revenue" value={r.value} data-fit={String(r.fit)} required />{r.label}</label>
+          <label class="choice"><input type="radio" name="revenue" value={r.value} required />{r.label}</label>
         ))}
       </div>
     </fieldset>
@@ -74,13 +75,6 @@ const TOTAL = 5;
     </div>
   </form>
 
-  <div class="outcome" data-notyet hidden tabindex="-1">
-    <p class="eyebrow"><b>Not quite yet</b></p>
-    <p class="outcome-h">You’re not quite at the size where our service pays for itself yet.</p>
-    <p class="outcome-p">Our free guide to the four flows to set up first gets you ready for when you are. <span class="tbc">[Guide link, once the guide is written]</span></p>
-    <button class="toggle" type="button" data-restart>Change my answer</button>
-  </div>
-
   <div class="outcome" data-offline hidden tabindex="-1">
     <p class="eyebrow"><b>Thanks</b></p>
     <p class="outcome-h">Online booking opens soon.</p>
@@ -100,7 +94,6 @@ const TOTAL = 5;
     const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
     const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
     const progress = form.querySelector<HTMLElement>('[data-progress]')!;
-    const notYet = root.querySelector<HTMLElement>('[data-notyet]')!;
     const offline = root.querySelector<HTMLElement>('[data-offline]')!;
     let at = 0;
     root.classList.add('is-stepped');
@@ -140,7 +133,6 @@ const TOTAL = 5;
     form.addEventListener('change', ev => {
       const input = ev.target as HTMLInputElement;
       if (input.type !== 'radio') return;
-      if (input.name === 'revenue' && input.dataset.fit === 'false') { setTimeout(() => outcome(notYet), ADVANCE_MS); return; }
       setTimeout(() => show(at + 1), ADVANCE_MS);
     });
     next.addEventListener('click', () => { if (stepOk(at)) show(at + 1); });
@@ -150,11 +142,6 @@ const TOTAL = 5;
       if (ev.key !== 'Enter' || at === steps.length - 1 || !(ev.target instanceof HTMLInputElement)) return;
       ev.preventDefault();
       if (stepOk(at)) show(at + 1);
-    });
-    root.querySelector('[data-restart]')!.addEventListener('click', () => {
-      notYet.hidden = true;
-      form.hidden = false;
-      show(0);
     });
 
     form.addEventListener('submit', ev => {
