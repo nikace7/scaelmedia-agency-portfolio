@@ -28,7 +28,7 @@ const slug = (k: string) => k.toLowerCase().replace(/\s+/g, '-');
       {allEmails.map((e, i) => (
         <li data-kind={slug(e.kind)}>
           <button type="button" class="card" data-open={i} aria-label={`Read the ${e.brand} email: ${e.type}`}>
-            <span class="thumb"><img src={`/emails/${e.slug}.webp`} alt="" width="600" height={e.height} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" /></span>
+            <span class="thumb" data-shot><img src={`/emails/${e.slug}.webp`} alt="" width="600" height={e.height} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" /></span>
             <span class="meta">
               <span class="brand">{e.brand}</span>
               <span class="mono kind">{e.industry} · {e.type}</span>

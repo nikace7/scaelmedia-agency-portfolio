@@ -1,28 +1,35 @@
 ---
-// One email at a time, full size in a plain phone frame, with Prev / Next through the list it is given.
-// Any element with data-open="<index into that list>" opens it. One reader per page.
+// One email at a time, full screen: the email large in a phone frame to scroll through, beside it the brand, what the
+// email does, and Prev / Next through the list it is given. Any element with data-open="<index into that list>" opens
+// it; one reader per page.
+// Opening morphs the email out of whatever was clicked (a phone in the reel, a card's [data-shot] on /work) into the
+// reader, with the View Transitions API; closing flies it back if that email is still on screen. Prev / Next slide
+// the emails through the phone. Without the API, or with reduced motion, it all happens at once.
 import type { Email } from '../data/emails';
 
 interface Props { emails: readonly Email[] }
 const { emails } = Astro.props;
 const data = JSON.stringify(emails.map(e => ({ slug: e.slug, brand: e.brand, label: `${e.industry} · ${e.type}`, height: e.height, alt: e.alt })));
 ---
-<dialog class="reader" aria-labelledby="reader-brand" data-reader data-emails={data}>
-  <div class="reader-head">
-    <div>
-      <p class="reader-brand" id="reader-brand" data-brand></p>
-      <p class="mono reader-type" data-type></p>
-    </div>
-    <button class="toggle mono" type="button" data-close>Close</button>
+<dialog class="reader" aria-labelledby="reader-brand" aria-describedby="reader-alt" data-reader data-emails={data}>
+  <div class="reader-title">
+    <p class="reader-brand" id="reader-brand" data-brand></p>
+    <p class="mono reader-type" data-type></p>
   </div>
-  <div class="reader-phone" tabindex="0" aria-label="The email; scroll to read it">
-    <img alt="" width="600" data-img />
-  </div>
+  <p class="reader-alt" id="reader-alt" data-alt></p>
   <div class="reader-nav">
     <button class="toggle mono" type="button" data-prev>Prev</button>
     <p class="mono reader-count" aria-live="polite" data-count></p>
     <button class="toggle mono" type="button" data-next>Next</button>
   </div>
+  <p class="mono reader-keys">Arrow keys to browse · Esc to close</p>
+  <div class="reader-shot">
+    <div class="reader-phone" tabindex="0" aria-label="The email; scroll to read it" data-phone>
+      <img alt="" width="600" data-img />
+    </div>
+    <span class="reader-rail" aria-hidden="true"><i></i></span>
+  </div>
+  <button class="toggle mono reader-close" type="button" data-close>Close</button>
 </dialog>
 
 <script>
@@ -31,65 +38,184 @@ const data = JSON.stringify(emails.map(e => ({ slug: e.slug, brand: e.brand, lab
   const reader = document.querySelector<HTMLDialogElement>('[data-reader]');
   if (reader) {
     const emails: ReaderEmail[] = JSON.parse(reader.dataset.emails!);
-    const img = reader.querySelector<HTMLImageElement>('[data-img]')!;
-    const phone = reader.querySelector<HTMLElement>('.reader-phone')!;
-    const brand = reader.querySelector<HTMLElement>('[data-brand]')!;
-    const type = reader.querySelector<HTMLElement>('[data-type]')!;
-    const count = reader.querySelector<HTMLElement>('[data-count]')!;
+    const $ = <T extends HTMLElement>(sel: string) => reader.querySelector<T>(sel)!;
+    const img = $<HTMLImageElement>('[data-img]');
+    const phone = $('[data-phone]');
+    const brand = $('[data-brand]');
+    const type = $('[data-type]');
+    const alt = $('[data-alt]');
+    const count = $('[data-count]');
+    const root = document.documentElement;
     const pad = (n: number) => String(n).padStart(2, '0');
+    const src = (i: number) => `/emails/${emails[(i + emails.length) % emails.length].slug}.webp`;
+    const SHOT = 'email-shot';
     let at = 0;
+    let busy = false;
 
-    const show = (i: number) => {
+    const show = async (i: number) => {
       at = (i + emails.length) % emails.length;
       const e = emails[at];
-      img.src = `/emails/${e.slug}.webp`;
+      img.src = src(at);
       img.height = e.height;
-      img.alt = e.alt;
       brand.textContent = e.brand;
       type.textContent = e.label;
+      alt.textContent = `${e.alt}.`;
       count.textContent = `${pad(at + 1)} / ${pad(emails.length)}`;
       phone.scrollTop = 0;
+      reader.style.setProperty('--read', '0');
       // The neighbours load now, so Prev / Next never shows an empty frame.
-      for (const j of [at - 1, at + 1]) new Image().src = `/emails/${emails[(j + emails.length) % emails.length].slug}.webp`;
+      for (const j of [at - 1, at + 1]) new Image().src = src(j);
+      await img.decode().catch(() => {}); // the new view is captured with the email drawn
+    };
+
+    // Runs update inside a view transition, the move named in html[data-vt] for the CSS; or at once without one.
+    const transition = async (move: string, update: () => unknown) => {
+      if (busy) return;
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return void (await update());
+      busy = true;
+      root.dataset.vt = move;
+      await document.startViewTransition(update).finished.catch(() => {});
+      delete root.dataset.vt;
+      busy = false;
+    };
+    const name = (el: HTMLElement | null | undefined, n: string) => { if (el) el.style.viewTransitionName = n; };
+
+    // What the email flies back into on close: the element that opens it, if it is on screen right now.
+    const sourceOf = (i: number) => [...document.querySelectorAll<HTMLElement>(`[data-open="${i}"]`)]
+      .map(o => o.querySelector<HTMLElement>('[data-shot]') ?? o)
+      .find(el => {
+        const r = el.getBoundingClientRect();
+        return el.checkVisibility() && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+      });
+
+    const open = (opener: HTMLElement) => {
+      const from = opener.querySelector<HTMLElement>('[data-shot]') ?? opener;
+      name(from, SHOT);
+      transition('open', async () => {
+        name(from, '');
+        name(phone, SHOT);
+        await show(Number(opener.dataset.open));
+        reader.showModal();
+      }).then(() => { name(from, ''); name(phone, ''); });
+    };
+    const close = () => {
+      if (!reader.open) return;
+      const to = sourceOf(at);
+      name(phone, SHOT);
+      transition(to ? 'close' : 'away', () => {
+        name(phone, '');
+        name(to, SHOT);
+        reader.close();
+      }).then(() => { name(to, ''); name(phone, ''); });
+    };
+    const step = (d: 1 | -1) => {
+      name(phone, SHOT);
+      transition(d > 0 ? 'next' : 'prev', () => show(at + d)).then(() => name(phone, ''));
     };
 
     document.addEventListener('click', ev => {
       const opener = (ev.target as Element).closest<HTMLElement>('[data-open]');
-      if (!opener) return;
-      show(Number(opener.dataset.open));
-      reader.showModal();
+      if (opener && !reader.open) open(opener);
     });
-    reader.querySelector('[data-close]')!.addEventListener('click', () => reader.close());
-    reader.querySelector('[data-prev]')!.addEventListener('click', () => show(at - 1));
-    reader.querySelector('[data-next]')!.addEventListener('click', () => show(at + 1));
-    // A click on the backdrop (the dialog itself, outside its content) closes it; arrow keys page through.
-    reader.addEventListener('click', ev => { if (ev.target === reader) reader.close(); });
+    $('[data-close]').addEventListener('click', close);
+    $('[data-prev]').addEventListener('click', () => step(-1));
+    $('[data-next]').addEventListener('click', () => step(1));
+    // A click on the backdrop (the dialog itself, outside its content) closes it; Esc too, the same way.
+    reader.addEventListener('click', ev => { if (ev.target === reader) close(); });
+    reader.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
     reader.addEventListener('keydown', ev => {
-      if (ev.key === 'ArrowLeft') show(at - 1);
-      if (ev.key === 'ArrowRight') show(at + 1);
+      if (ev.key === 'ArrowLeft') step(-1);
+      if (ev.key === 'ArrowRight') step(1);
     });
+    // How far through the email you have read, for the rail beside the phone.
+    phone.addEventListener('scroll', () => {
+      const max = phone.scrollHeight - phone.clientHeight;
+      reader.style.setProperty('--read', max > 0 ? (phone.scrollTop / max).toFixed(3) : '1');
+    }, { passive: true });
   }
 </script>
 
 <style>
+  /* Full screen. Phones: the title and Close over the email, Prev / Next under it. */
   .reader {
-    width: min(26rem, 100vw - 2 * var(--gutter)); max-height: 100svh; padding: 0; border: 0;
-    background: transparent; color: var(--bone); overflow: visible;
+    width: 100vw; height: 100svh; max-width: none; max-height: none; margin: 0; padding: var(--s-4) var(--gutter);
+    border: 0; background: transparent; color: var(--bone); overflow: hidden;
   }
-  .reader::backdrop { background: rgba(10, 9, 8, .86); }
+  .reader::backdrop { background: var(--grain), rgba(10, 9, 8, .92); }
   /* The page behind stays where it was while an email is open (a wheel over the backdrop would scroll it). */
   :global(html:has(.reader[open])) { overflow: hidden; }
-  .reader[open] { display: grid; gap: var(--s-4); }
-  .reader-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s-4); }
+  .reader[open] {
+    display: grid; gap: var(--s-4);
+    grid-template: 'title close' auto 'shot shot' minmax(0, 1fr) 'nav nav' auto / 1fr auto;
+  }
+  .reader-title { grid-area: title; view-transition-name: reader-title; }
   .reader-brand { font: 360 var(--step-2)/1 var(--font-display); }
   .reader-type { margin-top: var(--s-2); font-size: var(--step--2); color: var(--ash); }
+  .reader-alt, .reader-keys { display: none; }
+  .reader-nav { grid-area: nav; display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); }
+  .reader-count { font-size: var(--step--2); color: var(--ash); font-variant-numeric: tabular-nums; }
+  .reader .toggle { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; }
+  .reader-close { grid-area: close; align-self: start; }
+
+  /* The phone: a dark frame (part of the page) around the screen (the part that morphs). */
+  .reader-shot {
+    grid-area: shot; position: relative; justify-self: center; width: min(27rem, 100%); min-height: 0;
+    padding: 9px; border-radius: 40px; background: #24211E;
+  }
   .reader-phone {
-    height: min(42rem, 100svh - 12rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
-    border: 9px solid #24211E; border-radius: 34px; background: #fff;
+    height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    border-radius: 31px; background: #fff;
   }
   .reader-phone::-webkit-scrollbar { display: none; }
-  .reader-phone img { width: 100%; height: auto; }
-  .reader-nav { display: flex; align-items: center; justify-content: space-between; }
-  .reader-count { font-size: var(--step--2); color: var(--ash); }
-  .reader .toggle { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; }
+  .reader-phone:focus-visible { outline: 2px solid var(--amber); outline-offset: 12px; }
+  .reader-phone img { display: block; width: 100%; height: auto; }
+  .reader-rail { display: none; }
+
+  @media (min-width: 60rem) {
+    /* The email in the middle at full height; the details to its left, reading down to the controls. */
+    .reader { padding: var(--s-5) var(--gutter); }
+    .reader[open] {
+      column-gap: var(--s-8); row-gap: var(--s-5);
+      grid-template:
+        '.     shot .' 1fr
+        'title shot .' auto
+        'alt   shot .' auto
+        'nav   shot .' auto
+        'keys  shot .' auto / 1fr min(28rem, 34vw) 1fr;
+    }
+    .reader-title, .reader-alt, .reader-nav, .reader-keys { justify-self: end; width: min(20rem, 100%); }
+    .reader-brand { font-size: var(--step-4); }
+    .reader-alt { grid-area: alt; display: block; color: var(--bone-2); font-size: var(--step--1); view-transition-name: reader-alt; }
+    .reader-nav { padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+    .reader-keys { grid-area: keys; display: block; font-size: var(--step--2); color: var(--ash); }
+    .reader-shot { width: 100%; height: 100%; }
+    .reader-close { position: absolute; top: var(--s-5); right: var(--gutter); }
+    /* How far down the email you are, beside the phone. */
+    .reader-rail { display: block; position: absolute; top: 40px; bottom: 40px; left: calc(100% + var(--s-5)); width: 1px; background: var(--rule); }
+    .reader-rail i { display: block; height: 100%; background: var(--bone); transform-origin: top; transform: scaleY(var(--read, 0)); }
+  }
+  @media (hover: none) { .reader-keys { display: none !important; } }
+
+  /* The transitions (html[data-vt] names the move). Open / close: the screen flies between the clicked element and
+     the reader, its top edge pinned, cropped to the phone's corners; the details rise in after it. */
+  :global(::view-transition-group(email-shot)) { animation-duration: .7s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  :global(::view-transition-image-pair(email-shot)) { overflow: hidden; border-radius: 31px; }
+  :global(::view-transition-old(root)), :global(::view-transition-new(root)) { animation-duration: .45s; }
+  :global(html[data-vt='open']::view-transition-new(reader-title)),
+  :global(html[data-vt='open']::view-transition-new(reader-alt)) { animation: reader-rise .55s cubic-bezier(.2, .8, .2, 1) .25s both; }
+  :global(html[data-vt='away']::view-transition-old(email-shot)) { animation: reader-away .35s ease-in both; }
+  /* Prev / Next: the email slides out of the screen and the next slides in after it; the details swap in place. */
+  :global(html[data-vt='next']::view-transition-old(email-shot)) { animation: reader-out-left .5s cubic-bezier(.65, 0, .35, 1) both; }
+  :global(html[data-vt='next']::view-transition-new(email-shot)) { animation: reader-in-right .5s cubic-bezier(.65, 0, .35, 1) both; }
+  :global(html[data-vt='prev']::view-transition-old(email-shot)) { animation: reader-out-right .5s cubic-bezier(.65, 0, .35, 1) both; }
+  :global(html[data-vt='prev']::view-transition-new(email-shot)) { animation: reader-in-left .5s cubic-bezier(.65, 0, .35, 1) both; }
+  :global(html[data-vt='next']::view-transition-group(email-shot)),
+  :global(html[data-vt='prev']::view-transition-group(email-shot)) { animation-duration: .5s; }
+
+  @keyframes reader-rise { from { opacity: 0; transform: translateY(1rem); } }
+  @keyframes reader-away { to { opacity: 0; transform: scale(.92); } }
+  @keyframes reader-out-left { to { transform: translateX(-100%); } }
+  @keyframes reader-in-right { from { transform: translateX(100%); } }
+  @keyframes reader-out-right { to { transform: translateX(100%); } }
+  @keyframes reader-in-left { from { transform: translateX(-100%); } }
 </style>
