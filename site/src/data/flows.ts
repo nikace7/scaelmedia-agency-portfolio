@@ -45,7 +45,7 @@ export const flows: Flow[] = [
     name: 'Winback',
     why: 'Offers are tested, not guessed: two winback offers run side by side before one becomes the default.',
     steps: [
-      { k: 'Trigger', t: 'No order in [X] days' },
+      { k: 'Trigger', t: 'No order in 90 days' },
       { k: 'Check', t: 'Opened or clicked in the last 45 days?' },
       { k: 'Email 1', t: "What's new since your last order" },
       { k: 'Wait', t: '4 days' },

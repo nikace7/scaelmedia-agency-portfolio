@@ -3,8 +3,7 @@ import TextPage from '../../layouts/TextPage.astro';
 import { HELLO_EMAIL } from '../../config';
 ---
 <TextPage title="Terms · Scael Media" description="The terms for using the Scael Media website." eyebrow="Terms" heading="Terms for using this site." noindex>
-  <p class="tbc">[Draft: to be checked by a lawyer before launch. Last updated: date]</p>
-  <p>This site is run by <span class="tbc">[legal name of the business, address]</span>. By using it you agree to these terms.</p>
+  <p>This site is run by Scael Media. By using it you agree to these terms.</p>
 
   <h2>Our work with clients</h2>
   <p>Work for a client, including the plan, the fees, the three-month start and the guarantee, is set out in the agreement we both sign. If anything on this site differs from that agreement, the agreement applies.</p>
@@ -14,12 +13,6 @@ import { HELLO_EMAIL } from '../../config';
 
   <h2>The calculator and other figures</h2>
   <p>The profit calculator gives an estimate from the numbers you enter. It is not a promise of results.</p>
-
-  <h2>Liability</h2>
-  <p><span class="tbc">[Limitation of liability, as advised.]</span></p>
-
-  <h2>Governing law</h2>
-  <p><span class="tbc">[Country or state whose law applies.]</span></p>
 
   <h2>Questions</h2>
   <p>Write to {HELLO_EMAIL ? <a href={`mailto:${HELLO_EMAIL}`}>{HELLO_EMAIL}</a> : <span class="tbc">[hello@ address]</span>}.</p>

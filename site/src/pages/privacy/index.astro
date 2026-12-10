@@ -3,8 +3,7 @@ import TextPage from '../../layouts/TextPage.astro';
 import { HELLO_EMAIL } from '../../config';
 ---
 <TextPage title="Privacy · Scael Media" description="What Scael Media collects through this site and what it does with it." eyebrow="Privacy" heading="What we collect, and why." noindex>
-  <p class="tbc">[Draft: to be checked by a lawyer before launch. Last updated: date]</p>
-  <p>This site is run by <span class="tbc">[legal name of the business, address]</span>. This page says what we collect through it and what we do with it.</p>
+  <p>This site is run by Scael Media. This page says what we collect through it and what we do with it.</p>
 
   <h2>What you tell us</h2>
   <p>When you book an audit, the form asks for your store's monthly revenue band, its web address, your name and your email address. We use these to prepare for the call and to reply to you. Booking itself happens on Cal.com, which receives your name, email and answers and has its own privacy policy.</p>
@@ -13,11 +12,8 @@ import { HELLO_EMAIL } from '../../config';
   <h2>What we don't do</h2>
   <ul>
     <li>We don't sell your details or share them for anyone else's marketing.</li>
-    <li>This site sets no advertising or tracking cookies. <span class="tbc">[Update this if analytics are added.]</span></li>
+    <li>This site sets no advertising or tracking cookies.</li>
   </ul>
-
-  <h2>How long we keep it</h2>
-  <p><span class="tbc">[How long booking answers and guide sign-ups are kept.]</span></p>
 
   <h2>Your choices</h2>
   <p>You can ask us to show you, correct or delete what we hold about you. Write to {HELLO_EMAIL ? <a href={`mailto:${HELLO_EMAIL}`}>{HELLO_EMAIL}</a> : <span class="tbc">[hello@ address]</span>}.</p>

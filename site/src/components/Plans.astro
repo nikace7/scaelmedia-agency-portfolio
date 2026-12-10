@@ -25,10 +25,9 @@ const rows: [string, string, string, string][] = [
   ['How you pay', 'A flat monthly fee, set by how many emails we send', 'A fixed monthly fee', 'Salary and tools'],
   ['What it costs', 'Quoted on the audit call, then fixed', 'Depends on the agency', 'Recruiting, a salary and tools'],
   ['Who does the work', 'Strategy, copy, design, build and data, all covered', 'Check who is actually on your account', 'One hire, rarely both writer and designer'],
-  ['First emails live', 'In [14] days', 'Ask for a date before signing', 'After hiring and onboarding'],
   ['Commitment', 'Three months, then month to month', 'Check the agreement', 'Ongoing employment'],
   ['Guarantee', '10% more email revenue in 60 days, or your fees back', 'Rare', 'None'],
-  ['Who owns the work', 'You, in your own Klaviyo account [Confirm]', 'Confirm before signing', 'You'],
+  ['Who owns the work', 'You, in your own Klaviyo account', 'Confirm before signing', 'You'],
 ];
 /** Splits text into plain parts (even indexes) and [bracketed] parts (odd indexes). */
 const parts = (t: string) => t.split(/(\[[^\]]+\])/);
@@ -81,7 +80,7 @@ const parts = (t: string) => t.split(/(\[[^\]]+\])/);
   </div>
 
   <div class="plans-act">
-    <a class="btn" href="#book"><span>Get my free email audit</span><small>[20] min</small></a>
+    <a class="btn" href="#book"><span>Get my free email audit</span><small>20 min</small></a>
     <p class="small">The plan and the fee are set on the call, once we've seen your store.</p>
   </div>
 </section>

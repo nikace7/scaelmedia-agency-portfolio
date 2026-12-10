@@ -1,10 +1,9 @@
 ---
 // The guarantee (copy doc, section 11): plain terms on a signed sheet, so it reads as a promise, not a slogan.
-// It is the same bone paper as the Problem's email, the other letter on the page. [Brackets] await Nischal.
+// It is the same bone paper as the Problem's email, the other letter on the page.
 const parts = (t: string) => t.split(/(\[[^\]]+\])/);
 const terms = [
   'It applies to brands doing 50,000 USD or more a month in store revenue.',
-  '[Conditions, if any. For example: you approve emails within [2] working days, and you don\'t pause sending.]',
 ];
 ---
 <section class="wrap guarantee" id="guarantee" aria-labelledby="guarantee-h">
@@ -28,7 +27,7 @@ const terms = [
       ))}
     </ol>
     <footer class="signed">
-      <div class="sig-line"><span class="mono tbc">[Signature]</span></div>
+      <div class="sig-line" aria-hidden="true"></div>
       <p><b>Scael Media</b> · Signed with every agreement</p>
     </footer>
     <a class="btn" href="#book"><span>Claim your free audit</span></a>
