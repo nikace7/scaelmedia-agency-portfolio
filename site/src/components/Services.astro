@@ -1,58 +1,305 @@
 ---
-// What we do (copy doc, section 4). The copy doc pairs each service with a result from the case studies; those are
-// not Scael's own results, so the services stand alone here until real ones exist. Set as an index, not cards.
+// What we do (copy doc, section 4), set as an index you open one row at a time. Beside the open row sits the thing
+// the client actually gets, not a decorative render: the flow logic (the old flow explorer lives here now), a send
+// calendar, a real email design, a pop-up, segments, a test result. Illustrations are labelled as such; the case
+// studies are not Scael's results, so no service claims one. Native <details name> makes it an exclusive accordion;
+// the script only stops the open row from closing on wide screens, so the left side is never empty.
+import FlowTabs from './FlowTabs.tsx';
+import { reelEmails } from '../data/emails';
+
 const services = [
-  { name: 'Flows', text: 'Messages that go out by themselves when someone signs up, leaves a cart, buys, or goes quiet.', link: { href: '#flows', label: 'See how a flow thinks' } },
-  { name: 'Campaigns', text: 'Planned sends for launches, offers and holidays, on a calendar you see [a month] ahead.' },
-  { name: 'Copy, design and setup', text: 'We write it, design it in your brand, build it in Klaviyo and send it.', link: { href: '#work', label: "See designs we've built" } },
-  { name: 'List growth and pop-ups', text: 'Sign-up forms that turn more of your visitors into subscribers.' },
-  { name: 'Segmentation and deliverability', text: 'The right message to the right people, and more of it in the inbox instead of spam.' },
-  { name: 'Testing', text: 'We test subject lines, offers and timing every month, and keep what sells.' },
-  { name: 'Retention reporting', text: 'We track what each customer costs to win against what they spend over time, group by group.' },
+  {
+    key: 'flows', name: 'Lifecycle flows',
+    text: 'Emails and texts that go out by themselves when someone signs up, browses, leaves a cart, buys, or goes quiet. We plan the logic, write and design every email, and build the flows in your Klaviyo.',
+    includes: ['Welcome, browse, cart and checkout abandonment', 'Post-purchase, replenishment and winback', 'Splits by behaviour, exclusions and send checks'],
+  },
+  {
+    key: 'campaigns', name: 'Campaigns',
+    text: 'Planned sends for launches, offers and holidays, on a calendar you approve [a month] ahead.',
+    includes: ['A monthly calendar, planned around your launches', 'Email and SMS for each send', 'The right segment picked for every send'],
+  },
+  {
+    key: 'design', name: 'Copy and design',
+    text: 'We write in your voice, design in your brand, build it and send it. Nothing goes out before you approve it.',
+    includes: ['Copy, design and build in Klaviyo', 'Checked on phones and in dark mode', 'Your approval before every send'],
+    link: { href: '#work', label: "See designs we've built" },
+  },
+  {
+    key: 'popups', name: 'Pop-ups and list growth',
+    text: 'Sign-up forms that turn more of your visitors into subscribers, by email first and then text.',
+    includes: ['Pop-ups and embedded sign-up forms', 'Offer and timing tests', 'Email first, then phone number'],
+  },
+  {
+    key: 'segments', name: 'Segmentation and deliverability',
+    text: 'The right message to the right people, and more of it landing in the inbox instead of spam.',
+    includes: ['Segments by spend, engagement and product', 'Sunset rules for people who stopped opening', 'Sending domain set up and checked (SPF, DKIM, DMARC)'],
+  },
+  {
+    key: 'testing', name: 'Testing and reporting',
+    text: 'Every month we test subject lines, offers and timing, keep what sells, and show you what changed.',
+    includes: ['A/B tests on campaigns and flows', 'A weekly update and a call every two weeks', 'What each customer costs to win against what they spend'],
+  },
 ];
 const parts = (t: string) => t.split(/(\[[^\]]+\])/);
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// An example November (2026: the 1st is a Sunday, Black Friday the 27th). Weeks start on Monday.
+const sends: Record<number, string> = {
+  3: 'New arrivals', 6: 'Founder note', 10: 'VIP early access', 12: 'Launch', 13: 'Launch · SMS', 17: 'How to use it',
+  20: 'Reviews', 24: 'Early access · VIP', 27: 'Black Friday', 28: 'Black Friday · SMS', 30: 'Cyber Monday',
+};
+const email = reelEmails[0];
+const segments = [
+  ['Engaged in the last 30 days', '18,420', 'Every campaign'],
+  ['Bought twice or more', '4,112', 'Early access'],
+  ['Top 10% by spend', '1,630', 'Launches, gifts'],
+  ['Browsed, never bought', '7,905', 'Reviews, how-tos'],
+  ['No opens in 120 days', '6,204', 'Sunset, then paused'],
+];
+const variants = [
+  { v: 'A', line: 'You left something behind', open: 41.2, order: 3.1 },
+  { v: 'B', line: 'Still deciding? Here is what others said', open: 44.8, order: 4.0, kept: true },
+];
 ---
 <section class="wrap services" id="services" aria-labelledby="services-h">
   <header class="services-head">
-    <p class="eyebrow"><b>What we do</b></p>
-    <h2 id="services-h">We run your email and SMS, start to finish.</h2>
-    <p class="services-line">One team plans, writes, designs, sends and tests everything. You approve; we do the rest.</p>
+    <div class="services-title">
+      <p class="eyebrow"><b>What we do</b></p>
+      <h2 id="services-h">We run your email and SMS, start to finish.</h2>
+    </div>
+    <a class="more" href="#book">Find my missed sales</a>
   </header>
 
-  <ol class="service-list">
-    {services.map((s, i) => (
-      <li>
-        <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
-        <h3>{s.name}</h3>
-        <p>{parts(s.text).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</p>
-        {s.link && <a class="link" href={s.link.href}>{s.link.label}</a>}
-      </li>
-    ))}
-  </ol>
-  <a class="more" href="#book">Find my missed sales</a>
+  <div class="svc-body">
+    <ol class="svc-list">
+      {services.map((s, i) => (
+        <li>
+          <details name="services" open={i === 0}>
+            <summary>
+              <span class="mono n">{pad(i + 1)}</span>
+              <h3>{s.name}</h3>
+              <span class="mono mark" aria-hidden="true"></span>
+            </summary>
+            <div class="svc-text">
+              <p>{parts(s.text).map((p, j) => (j % 2 ? <span class="tbc">{p}</span> : p))}</p>
+              <ul>{s.includes.map(x => <li>{x}</li>)}</ul>
+              {s.link && <a class="link" href={s.link.href}>{s.link.label}</a>}
+            </div>
+
+            <div class="svc-visual">
+              {s.key === 'flows' && (
+                <figure class="panel-v">
+                  <figcaption class="mono cap">Four of the flows we build · pick one</figcaption>
+                  <div class="flows"><FlowTabs client:visible /></div>
+                </figure>
+              )}
+
+              {s.key === 'campaigns' && (
+                <figure class="panel-v">
+                  <figcaption class="mono cap">An example month · November</figcaption>
+                  <ol class="cal">
+                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => <li class="mono dow" aria-hidden="true">{d}</li>)}
+                    {Array.from({ length: 30 }, (_, k) => k + 1).map(d => (
+                      <li class:list={{ send: sends[d] }}>
+                        <span class="mono d"><span class="m">Nov </span>{d}</span>
+                        {sends[d] && <span class="what">{sends[d]}</span>}
+                      </li>
+                    ))}
+                  </ol>
+                </figure>
+              )}
+
+              {s.key === 'design' && (
+                <figure class="panel-v">
+                  <figcaption class="mono cap">{email.brand} · {email.type} · scroll inside the email</figcaption>
+                  <div class="inbox" tabindex="0" aria-label={`${email.brand} email, scrollable`}>
+                    <img src={`/emails/${email.slug}.webp`} width="600" height={email.height} alt={email.alt} loading="lazy" decoding="async" />
+                  </div>
+                </figure>
+              )}
+
+              {s.key === 'popups' && (
+                <figure class="panel-v">
+                  <figcaption class="mono cap">Illustration · a two-step sign-up pop-up</figcaption>
+                  <div class="store" role="img" aria-label="A store page dimmed behind a pop-up offering 10% off the first order for an email address, step 1 of 2; step 2 asks for a phone number.">
+                    <div class="store-page" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="popup" aria-hidden="true">
+                      <span class="mono step">Step 1 of 2</span>
+                      <span class="popup-h">Take 10% off your first order.</span>
+                      <span class="popup-p">Join the list for early access to new drops.</span>
+                      <span class="field">Email address</span>
+                      <span class="go">Continue</span>
+                      <span class="mono step next">Next: phone number, for texts</span>
+                    </div>
+                  </div>
+                </figure>
+              )}
+
+              {s.key === 'segments' && (
+                <figure class="panel-v">
+                  <figcaption class="mono cap">Illustration, not client data</figcaption>
+                  <table class="seg">
+                    <thead><tr><th scope="col">Segment</th><th scope="col">People</th><th scope="col">Gets</th></tr></thead>
+                    <tbody>{segments.map(([a, b, c]) => <tr><th scope="row">{a}</th><td class="mono">{b}</td><td>{c}</td></tr>)}</tbody>
+                  </table>
+                  <dl class="dns">
+                    {['SPF', 'DKIM', 'DMARC'].map(r => <div><dt class="mono">{r}</dt><dd class="mono">Pass</dd></div>)}
+                  </dl>
+                </figure>
+              )}
+
+              {s.key === 'testing' && (
+                <figure class="panel-v">
+                  <figcaption class="mono cap">Illustration · checkout email 1 · subject line test</figcaption>
+                  <ol class="ab">
+                    {variants.map(x => (
+                      <li class:list={{ kept: x.kept }}>
+                        <span class="mono v">{x.v}{x.kept && ' · kept'}</span>
+                        <span class="line">“{x.line}”</span>
+                        <span class="stat"><span class="mono">Opened</span><span class="bar" style={`--w: ${x.open}%`}></span><span class="mono">{x.open}%</span></span>
+                        <span class="stat"><span class="mono">Ordered</span><span class="bar" style={`--w: ${x.order * 10}%`}></span><span class="mono">{x.order.toFixed(1)}%</span></span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p class="ab-note">B goes live in the flow. Next month: the send delay.</p>
+                </figure>
+              )}
+            </div>
+          </details>
+        </li>
+      ))}
+    </ol>
+  </div>
 </section>
 
+<script>
+  // Wide screens show the open row's work on the left, so a row can't be closed, only another one opened.
+  const wide = matchMedia('(min-width: 60rem)');
+  document.querySelectorAll<HTMLElement>('.svc-list summary').forEach(s => {
+    s.addEventListener('click', e => { if (wide.matches && (s.parentElement as HTMLDetailsElement).open) e.preventDefault(); });
+  });
+</script>
+
 <style>
-  .services { display: grid; gap: var(--s-7); justify-items: start; padding-block: var(--s-10) var(--s-9); }
-  .services-head { display: grid; gap: var(--s-4); max-width: 46rem; }
+  .services { display: grid; gap: var(--s-8); padding-block: var(--s-10) var(--s-9); }
+  .services-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-5) var(--s-7); }
+  .services-title { display: grid; gap: var(--s-4); max-width: 46rem; }
   .services-head h2 { font-size: var(--step-4); }
-  .services-line { color: var(--bone-2); max-width: var(--measure); }
 
-  /* Number · service · what it is · where to see it. The name leads; the row reads left to right. */
-  .service-list { width: 100%; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-strong); }
-  .service-list li {
-    display: grid; grid-template-columns: 3rem minmax(0, 18rem) minmax(0, 1fr) minmax(0, 12rem); gap: var(--s-2) var(--s-6);
-    align-items: baseline; padding-block: var(--s-5); border-bottom: 1px solid var(--rule);
-    transition: background-color .25s;
+  /* The list: number, name, and a +/− mark. Closed rows step back; the open one is bright. */
+  .svc-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-strong); }
+  .svc-list > li { border-bottom: 1px solid var(--rule); }
+  summary {
+    display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-4);
+    padding-block: var(--s-5); cursor: pointer; list-style: none;
   }
-  .service-list li:hover { background: rgba(238, 232, 220, .025); }
+  summary::-webkit-details-marker { display: none; }
+  summary h3 { font-size: var(--step-2); color: var(--ash); transition: color .25s; }
+  summary:hover h3, details[open] summary h3 { color: var(--bone); }
+  summary:focus-visible { outline: 1px solid var(--bone); outline-offset: 2px; }
   .n { font-size: var(--step--2); color: var(--ash); }
-  .service-list h3 { font-size: var(--step-1); }
-  .service-list p { color: var(--bone-2); font-size: var(--step--1); text-wrap: pretty; }
-  .service-list .link { justify-self: end; font-size: var(--step--1); }
+  .mark::after { content: '+'; color: var(--ash); }
+  details[open] .mark::after { content: '−'; color: var(--bone); }
 
-  @media (max-width: 60rem) {
-    .service-list li { grid-template-columns: 2.25rem minmax(0, 1fr); }
-    .service-list p, .service-list .link { grid-column: 2; justify-self: start; }
+  .svc-text { display: grid; gap: var(--s-4); justify-items: start; padding: 0 0 var(--s-6) 3rem; margin-left: var(--s-4); }
+  .svc-text p { color: var(--bone-2); max-width: var(--measure); text-wrap: pretty; }
+  .svc-text ul { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+  .svc-text ul li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); color: var(--bone-2); font-size: var(--step--1); }
+  .svc-text ul li::before { content: '+'; font-family: var(--font-mono); color: var(--ash); }
+  .svc-text .link { font-size: var(--step--1); }
+
+  /* The work beside the open row: a quiet frame, a mono caption, the thing itself. */
+  .panel-v { display: grid; align-content: start; gap: var(--s-4); height: 100%; margin: 0; padding: var(--s-5); border: 1px solid var(--rule); border-radius: 2px; background: rgba(238, 232, 220, .025); }
+  /* The flows, the email and the pop-up fill the frame; the rest sit at its top. */
+  .panel-v:has(.flows, .inbox, .store) { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+  .cap { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
+
+  /* Flows: the flow explorer, tightened to fit the frame: four tabs on one line, steps closer together. */
+  .flows { overflow: auto; }
+  .flows, .inbox { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+  .flows :global(.tabs-list) { gap: var(--s-5); }
+  .flows :global(.tab .mono) { display: none; }
+  .flows :global(.tab-panel) { padding-top: var(--s-4); }
+  .flows :global(.flow) { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .flows :global(.flow-steps li) { gap: 0; padding-bottom: var(--s-2); }
+  .flows :global(.flow-t) { font-size: var(--step--1); }
+  .flows :global(.flow-split) { margin-top: var(--s-2); }
+  .flows :global(.flow-split > span) { padding: var(--s-2) var(--s-3); }
+  .flows :global(.flow-why) { position: static; gap: var(--s-2); }
+  .flows :global(.flow-why p) { font-size: var(--step--1); line-height: 1.5; }
+
+  /* Campaigns: a month of sends. */
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+  .cal > li { display: grid; align-content: start; gap: var(--s-1); min-height: 4.5rem; padding: var(--s-2); border: solid var(--rule); border-width: 1px 0 0 1px; font-size: var(--step--2); }
+  .cal > li:nth-child(7n + 8), .cal > li:last-child { border-right-width: 1px; } /* Sundays, and the 30th */
+  .cal > li:nth-last-child(-n + 7) { border-bottom-width: 1px; }
+  .cal > li.dow { min-height: 0; border: 0; color: var(--ash); letter-spacing: .06em; text-transform: uppercase; }
+  .cal > li:nth-child(8) { grid-column-start: 7; } /* the 1st is a Sunday */
+  .cal .d { color: var(--ash); }
+  .cal .m { display: none; }
+  .cal .send { background: #16140f; }
+  .cal .send .d { color: var(--bone); }
+  .cal .what { color: var(--bone); line-height: 1.25; }
+
+  /* Copy and design: one real email, scrollable inside its frame. */
+  .inbox { overflow-y: auto; max-width: 22rem; justify-self: center; width: 100%; border: 1px solid var(--rule-strong); border-radius: 2px; background: #fff; }
+  .inbox img { display: block; width: 100%; height: auto; }
+  .inbox:focus-visible { outline: 1px solid var(--bone); outline-offset: 2px; }
+
+  /* Pop-ups: a dimmed store page with the pop-up over it. */
+  .store { position: relative; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--rule); border-radius: 2px; }
+  .store-page { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); padding: var(--s-5); opacity: .35; }
+  .store-page i { border-radius: 2px; background: rgba(238, 232, 220, .08); }
+  .popup { position: relative; display: grid; gap: var(--s-3); width: min(22rem, 86%); padding: var(--s-6); background: var(--bone); color: var(--ink); border-radius: 2px; }
+  .popup .step { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: #6b655b; }
+  .popup-h { font: 360 var(--step-2)/1.1 var(--font-display); }
+  .popup-p { font-size: var(--step--1); color: #4a453d; }
+  .popup .field { padding: var(--s-3); border: 1px solid #b9b2a5; border-radius: 2px; font-size: var(--step--1); color: #8a8377; }
+  .popup .go { padding: var(--s-3); border-radius: 2px; background: var(--ink); color: var(--bone); text-align: center; font-size: var(--step--1); }
+  .popup .next { margin-top: var(--s-2); }
+
+  /* Segmentation: who gets what, and the sending domain's checks. */
+  .seg { width: 100%; border-collapse: collapse; font-size: var(--step--1); align-self: start; }
+  .seg th, .seg td { padding: var(--s-3) var(--s-4) var(--s-3) 0; text-align: left; border-bottom: 1px solid var(--rule); font-weight: 400; }
+  .seg thead th { font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); border-bottom-color: var(--rule-strong); }
+  .seg tbody th { color: var(--bone); }
+  .seg td { color: var(--bone-2); }
+  .dns { display: flex; gap: var(--s-6); margin: var(--s-5) 0 0; }
+  .dns div { display: flex; gap: var(--s-2); }
+  .dns dt { color: var(--ash); font-size: var(--step--2); }
+  .dns dd { margin: 0; color: var(--bone); font-size: var(--step--2); }
+
+  /* Testing: two subject lines, the numbers, the one we kept. */
+  .ab { display: grid; gap: var(--s-4); align-content: start; margin: 0; padding: 0; list-style: none; }
+  .ab li { display: grid; gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--rule); border-radius: 2px; }
+  .ab li.kept { border-color: var(--bone); }
+  .ab .v { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
+  .ab .kept .v { color: var(--bone); }
+  .ab .line { font: 360 var(--step-1)/1.25 var(--font-display); color: var(--bone); }
+  .stat { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 3.5rem; align-items: center; gap: var(--s-3); font-size: var(--step--2); color: var(--ash); }
+  .stat > :last-child { text-align: right; color: var(--bone-2); }
+  .bar { height: 1px; background: var(--rule); }
+  .bar::before { content: ''; display: block; height: 1px; width: var(--w); background: var(--bone-2); }
+  .kept .bar::before { background: var(--bone); }
+  .ab-note { color: var(--bone-2); font-size: var(--step--1); }
+
+  /* Wide screens: the list on the right, the open row's work on the left, as tall as the list. */
+  @media (min-width: 60rem) {
+    .svc-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-9); min-height: 40rem; }
+    .svc-list { grid-column: 2; }
+    .svc-visual { position: absolute; inset-block: 0; left: 0; width: calc(50% - var(--s-9) / 2); }
+  }
+  @media (max-width: 59.99rem) {
+    summary { grid-template-columns: 2.25rem minmax(0, 1fr) auto; }
+    .svc-text { padding-left: 2.25rem; }
+    .svc-visual { padding-bottom: var(--s-6); }
+    .inbox { max-height: 28rem; }
+    .store { min-height: 26rem; }
+    /* The month becomes a list of its send days. */
+    .cal { grid-template-columns: minmax(0, 1fr); }
+    .cal > li { grid-template-columns: 4.5rem minmax(0, 1fr); min-height: 0; }
+    .cal > li:nth-child(8) { grid-column-start: auto; }
+    .cal > li:not(.send) { display: none; }
+    .cal .m { display: inline; }
   }
 </style>

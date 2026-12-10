@@ -16,7 +16,6 @@ import Plans from '../components/Plans.astro';
 import BookCta from '../components/BookCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Services from '../components/Services.astro';
-import FlowExplorer from '../components/FlowExplorer.astro';
 import Team from '../components/Team.astro';
 const orgLd = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'Organization', name: 'Scael Media', url: Astro.site?.href,
@@ -59,7 +58,6 @@ const orgLd = JSON.stringify({
     <Problem />
     <EmailReel />
     <Services />
-    <FlowExplorer />
     <Results />
     <!-- After the bar chart, one constant backdrop for the rest of the page: slow chrome and gold waves. -->
     <Scene loop="clip8-ambient-loop-pingpong.mp4" length="0" class="ambient-scene">
