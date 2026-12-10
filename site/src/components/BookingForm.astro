@@ -1,6 +1,6 @@
 ---
 // The booking form, one question per screen: revenue, the store's address (so we can review it before the call) and
-// where to send the invite; everything else is asked on the call. Then Cal.com to pick a time,
+// where to send the invite; everything else is asked on the call. Then Cal.com opens as a pop-up over the page,
 // with the answers passed along as the booking's notes. Every answer leads to a booking: revenue only tells us what
 // to prepare for the call, it never turns anyone away.
 // Without JavaScript the questions show, but the form cannot be sent (so answers never land in a URL); the email
@@ -69,6 +69,43 @@ const TOTAL = 3;
 
 <script>
   // One question per screen. Choices move on by themselves; typed answers use Next. Back never loses an answer.
+  // Cal.com opens as a pop-up over this page, answers filled in. Cal.com's own loader snippet (kept as they ship it)
+  // queues calls until embed.js arrives. If the embed cannot load (blocked, offline), the booking page opens instead.
+  type CalFn = ((...args: unknown[]) => void) & { ns: Record<string, (...args: unknown[]) => void> };
+  const NS = 'audit';
+  const THANKS = '/book/thanks/';
+  const EMBED = 'https://app.cal.com/embed/embed.js';
+  let warmed = false;
+  let failed = false;
+  const cal = () => (window as unknown as { Cal: CalFn }).Cal;
+
+  const warmCal = (link: string) => {
+    if (warmed) return;
+    warmed = true;
+    // @ts-ignore
+    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, EMBED, "init");
+    cal()('init', NS, { origin: 'https://cal.com' });
+    document.querySelector(`script[src="${EMBED}"]`)?.addEventListener('error', () => { failed = true; });
+    const api = cal().ns[NS];
+    api('ui', { theme: 'dark', cssVarsPerTheme: { dark: { 'cal-brand': '#F0A848' } }, layout: 'month_view' });
+    api('preload', { calLink: link });
+    let done = false;
+    const booked = () => { if (!done) { done = true; location.assign(THANKS); } };
+    api('on', { action: 'bookingSuccessfulV2', callback: booked });
+    api('on', { action: 'bookingSuccessful', callback: booked });
+  };
+
+  const openCal = (link: string, prefill: Record<string, string>) => {
+    warmCal(link);
+    if (failed) {
+      const page = new URL(`https://cal.com/${link}`);
+      page.search = new URLSearchParams(prefill).toString();
+      location.assign(page);
+      return;
+    }
+    cal().ns[NS]('modal', { calLink: link, config: { ...prefill, theme: 'dark', layout: 'month_view' } });
+  };
+
   const ADVANCE_MS = 220; // a beat to see the choice land before the next question
   const looksLikeSite = (v: string) => /^\S+\.\S{2,}$/.test(v.trim().replace(/^https?:\/\//, ''));
 
@@ -115,7 +152,9 @@ const TOTAL = 3;
       panel.focus();
     };
 
+    // Start loading the calendar while they answer, so the pop-up opens straight away.
     form.addEventListener('change', ev => {
+      if (root.dataset.cal) warmCal(root.dataset.cal);
       const input = ev.target as HTMLInputElement;
       if (input.type !== 'radio') return;
       setTimeout(() => show(at + 1), ADVANCE_MS);
@@ -135,12 +174,10 @@ const TOTAL = 3;
       const data = new FormData(form);
       const cal = root.dataset.cal;
       if (!cal) { outcome(offline); return; }
-      // ponytail: Cal.com's documented prefill parameters carry the answers to the booking page. Swap for the
-      // inline embed if the booking should stay on this site.
-      const notes = `Revenue: ${data.get('revenue')}\nStore: ${data.get('store')}`;
-      const url = new URL(`https://cal.com/${cal}`);
-      url.search = new URLSearchParams({ name: String(data.get('name')), email: String(data.get('email')), notes }).toString();
-      location.assign(url);
+      // The notes carry the answers into the booking; Cal.com's prefill fields take name and email.
+      const notes = `Revenue: ${data.get('revenue')}
+Store: ${data.get('store')}`;
+      openCal(cal, { name: String(data.get('name')), email: String(data.get('email')), notes });
     });
 
     show(0, false);

@@ -33,7 +33,7 @@ site/
   public/            served as-is: emails, brand, og.jpg, robots.txt, _headers (scenes/ is copied in, not in git)
   scripts/           build helpers: copy-scenes.mjs, strip-noindex.mjs
   src/
-    config.ts        the settings to change: Cal.com link, contact email, Klaviyo IDs, minimum revenue
+    config.ts        the settings to change: Cal.com link (the calendar opens as a pop-up; booked visitors land on /book/thanks/), contact email, Klaviyo IDs
     pages/           one file per address: index (home), work/, book/, privacy/, terms/, 404, sitemap.xml
     layouts/         Base (every page's <head>), TextPage (privacy, terms)
     components/      one file per home-page section, plus header, footer, booking form, email reader
