@@ -1,6 +1,6 @@
 # Launch checklist: scaelmedia.com
 
-**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1, 2 and 4, and Launch day 4–7.
+**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1, 2 and 4, and Launch day 5–7.
 
 ## Already set up
 
@@ -44,7 +44,9 @@
 1. `cd site && npm run deploy:prod`
 2. Check https://scaelmedia.com and https://www.scaelmedia.com load, and that `curl -I https://scaelmedia.com` shows no `x-robots-tag: noindex` and does show `content-security-policy`.
 3. Cloudflare → scaelmedia.com → Rules → Redirect Rules → template "Redirect from WWW to root", so there is one address.
-4. Cal.com → Free email audit → Confirmation (Advanced) → redirect on booking to `https://scaelmedia.com/book/thanks/`.
+4. ~~Cal.com redirect on booking~~ Not needed: Cal.com now charges for it (Teams plan), and the site's pop-up already
+   sends a finished booking to /book/thanks/ itself (`BookingForm.astro`, `bookingSuccessful`). Only the rare fallback
+   (Cal's script fails to load, so the visitor books on cal.com) ends on Cal's own confirmation page.
 5. Book a test call through the site, then cancel it.
 6. Send a test email to hello@ and check it arrives.
 7. Submit `https://scaelmedia.com/sitemap.xml` in Google Search Console.
