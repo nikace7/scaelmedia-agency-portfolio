@@ -1,0 +1,69 @@
+---
+// Service page: SMS. Built on what the site already says (Services, Plans, the November calendar, the two-step
+// pop-up). The guarantee covers email revenue only; never let this page imply it covers SMS. No case studies here.
+import ServicePage from '../../layouts/ServicePage.astro';
+
+const uses = [
+  ['Launches and drops', 'A short text when the product goes live, sent to the people most likely to buy it first.'],
+  ['Deadlines', 'Black Friday, Cyber Monday and the last hours of a sale. A text is read in minutes, which is what a deadline needs.'],
+  ['VIP early access', 'Your best customers hear first, by text, before the email goes to everyone else.'],
+  ['Abandoned carts', 'A text inside the cart flow, next to the emails, for people who gave you their number.'],
+  ['After the order', 'A thank-you, a reorder reminder for products that run out, or a reason to come back for a second order.'],
+  ['Winback', 'A short note to customers who have gone quiet, once the emails in the winback flow have had their turn.'],
+];
+
+const rules = [
+  ['Email first, then the phone number', 'A two-step sign-up form asks for the email address, then the phone number, so the text list grows without shrinking the email list.'],
+  ['Fewer texts than emails', 'Texts are saved for launches, deadlines and moments in a flow. A text that arrives too often gets people to unsubscribe.'],
+  ['Planned with your email', 'Texts and emails sit on the same calendar, so each one does its own job instead of repeating the other.'],
+  ['Written in your voice', 'The same copywriter writes your emails and your texts: short, with one clear link, in your brand’s voice.'],
+];
+
+const steps = [
+  ['Day 0', 'The free audit', 'A 20-minute call. We review your account before it, then show you where email and SMS are leaving sales behind, with numbers.'],
+  ['Week 1', 'Kickoff', 'We study your site, ads and past messages, and agree what texts are for in your store.'],
+  ['Weeks 1–2', 'Build', 'We set up the sign-up form, add texts to your flows and plan the first month of sends alongside your emails.'],
+  ['Before launch', 'Your approval', 'Nothing goes out until you approve it.'],
+  ['Every month', 'Testing', 'We test timing, wording and offers, keep what sells, and show you what changed in your weekly update.'],
+];
+
+const faqs: [string, string][] = [
+  ['We only do email right now. Should we add SMS?', 'It depends on your store. On the free audit we look at your list, your products and your sales calendar, and tell you whether texts are worth adding yet.'],
+  ['Will texts annoy our customers?', 'Not if they are rare and useful. We save texts for launches, deadlines and moments in a flow, and plan them with your emails so people are not hearing the same thing twice.'],
+  ['Who writes the texts?', 'The same copywriter who writes your emails, in your brand’s voice. Nothing goes out without your approval.'],
+  ['Is SMS part of the guarantee?', 'The guarantee measures email revenue: at least 10% more in 60 days, or your fees back. Texts are reported every week alongside it.'],
+  ['What does it cost?', 'A flat monthly fee, set by how many emails we send for you each month. On the audit call we look at your store, pick the plan it needs and quote the fee.'],
+];
+---
+<ServicePage
+  title="SMS marketing for Shopify and DTC brands · Scael Media"
+  description="We plan, write and send SMS for Shopify and DTC brands, alongside your email: launches, deadlines, VIP access and texts in your flows. Start with a free 20-minute audit."
+  service="SMS marketing"
+  eyebrow="SMS marketing"
+  tag="For DTC brands"
+  heading="SMS marketing for DTC brands, planned with your email."
+  lede="A text is read in minutes. That makes it the right tool for a launch, a deadline or a reminder, and the wrong one for everything else. We plan, write and send your texts alongside your emails, so each does the job it is best at."
+  faqs={faqs}
+>
+  <section class="wrap svc-section" aria-labelledby="uses-h">
+    <h2 id="uses-h">What we use texts for.</h2>
+    <p>Email does the explaining. Texts are kept for the moments when timing matters most.</p>
+    <ul class="svc-list" role="list">
+      {uses.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}
+    </ul>
+  </section>
+
+  <section class="wrap svc-section" aria-labelledby="rules-h">
+    <h2 id="rules-h">How we keep texts welcome.</h2>
+    <ul class="svc-list" role="list">
+      {rules.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}
+    </ul>
+  </section>
+
+  <section class="wrap svc-section" aria-labelledby="how-h">
+    <h2 id="how-h">How we set it up.</h2>
+    <ol class="svc-steps">
+      {steps.map(([when, name, text]) => <li><span class="mono">{when}</span><div><h3>{name}</h3><p>{text}</p></div></li>)}
+    </ol>
+  </section>
+</ServicePage>
