@@ -4,10 +4,10 @@
 import Scene from './Scene.astro';
 
 const leaks = [
-  'Shoppers add to cart, leave, and nothing follows them up.',
+  'Someone leaves a full cart, and nothing follows them up.',
   "Emails go out only when there's a sale.",
   'Emails land in spam, or get opened and ignored.',
-  'Nobody on the team has time to fix any of it.',
+  'You know it needs fixing. Nobody on the team has the time.',
 ];
 ---
 <Scene frames="clip3-sheet-to-flows" class="problem-scene">
@@ -28,14 +28,14 @@ const leaks = [
 
         <div class="mail-body">
           <p>Hi there,</p>
-          <p>Ads keep finding you new buyers. But when they buy once and disappear, you pay again for the next sale.</p>
+          <p>Ads found that customer. If they buy once and never hear from you again, you pay for the next sale all over again.</p>
           <p>Most stores we audit leak money in the same four places:</p>
           <ol class="leaks">
             {leaks.map((leak, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span>{leak}</li>)}
           </ol>
           <p>In the four case studies further down, email grew to between 24% and 50% of store revenue. Yours can do the same work.</p>
           <p class="sign">Scael Media</p>
-          <p class="ps"><b>P.S.</b> The audit is free. If email revenue doesn't rise at least 10% in your first 60 days with us, you get your fees back.</p>
+          <p class="ps"><b>P.S.</b> If email revenue doesn't rise at least 10% in your first 60 days with us, you get your fees back.</p>
           <a class="btn" href="#book"><span>Get my free email audit</span></a>
         </div>
       </article>

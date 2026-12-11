@@ -1,6 +1,6 @@
 ---
 // Plans: the honest comparison (Scael, a retainer agency, an in-house hire), then the expertise every account gets,
-// then what's included. No tiers and no prices on the site: the plan and the fee are set on the audit call. The
+// then the roles on every account. No tiers and no prices on the site: the plan and the fee are set on the audit call. The
 // expertise is named by skill, not by person: the site speaks as the company. [Brackets] show muted.
 const expertise = [
   { role: 'Retention strategist', does: 'Plans the flows, the segments and the send calendar, and answers for the numbers.' },
@@ -10,20 +10,9 @@ const expertise = [
   { role: 'Deliverability specialist', does: 'Sets up and watches your sending domain, list hygiene and inbox placement.' },
   { role: 'Data analyst', does: 'Runs the A/B tests and reports what each customer costs to win against what they spend.' },
 ];
-const included = [
-  'Email flows and campaigns, with SMS if you want it',
-  'Copy, design and full execution',
-  'List growth and pop-up management',
-  'Segmentation and deliverability',
-  'Ongoing A/B and offer testing',
-  'Full retention audits, plus CAC to LTV cohort tracking',
-  'A strategy call every two weeks and a progress update every week',
-  'Slack support, all day, every day',
-];
 const options = ['Scael Media', 'Retainer agency', 'In-house hire'];
 const rows: [string, string, string, string][] = [
   ['How you pay', 'A flat monthly fee, set by how many emails we send', 'A fixed monthly fee', 'Salary and tools'],
-  ['What it costs', 'Quoted on the audit call, then fixed', 'Depends on the agency', 'Recruiting, a salary and tools'],
   ['Who does the work', 'Strategy, copy, design, build and data, all covered', 'Check who is actually on your account', 'One hire, rarely both writer and designer'],
   ['Commitment', 'Three months, then month to month', 'Check the agreement', 'Ongoing employment'],
   ['Guarantee', '10% more email revenue in 60 days, or your fees back', 'Rare', 'None'],
@@ -72,11 +61,6 @@ const rows: [string, string, string, string][] = [
     ))}
   </ol>
 
-  <div class="included">
-    <p class="mono included-label">Always included</p>
-    <ul>{included.map(i => <li>{i}</li>)}</ul>
-  </div>
-
   <div class="plans-act">
     <a class="btn" href="#book"><span>Get my free email audit</span><small>20 min</small></a>
     <p class="small">The plan and the fee are set on the call, once we've seen your store.</p>
@@ -84,6 +68,7 @@ const rows: [string, string, string, string][] = [
 </section>
 
 <style>
+  .included-label { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
   .plans { display: grid; gap: var(--s-8); padding-block: var(--s-9) var(--s-10); }
   .plans-head { display: grid; gap: var(--s-4); max-width: 44rem; }
   .plans-head h2 { font-size: var(--step-4); }
@@ -114,11 +99,6 @@ const rows: [string, string, string, string][] = [
   .skills h4 { margin: 0; font: 340 var(--step-2)/1.1 var(--font-display); letter-spacing: -.012em; color: var(--bone); }
   .skills p { color: var(--bone-2); font-size: var(--step--1); text-wrap: pretty; }
 
-  .included { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--s-4) var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--rule); }
-  .included-label { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
-  .included ul { columns: 2 16rem; column-gap: var(--s-8); margin: 0; padding: 0; list-style: none; }
-  .included li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); padding-block: var(--s-2); break-inside: avoid; color: var(--bone-2); font-size: var(--step--1); }
-  .included li::before { content: '+'; font-family: var(--font-mono); color: var(--ash); }
 
   .plans-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-6); }
   .plans-act .small { max-width: 28rem; }
@@ -126,8 +106,7 @@ const rows: [string, string, string, string][] = [
   @media (max-width: 52rem) {
     .skills { grid-template-columns: minmax(0, 1fr); }
     .skills li, .skills li:not(:nth-child(3n + 1)) { padding: var(--s-5) 0; border-left: 0; }
-    .included { grid-template-columns: minmax(0, 1fr); }
-    /* Each comparison row becomes a short block: the question, then the three answers, each named. */
+      /* Each comparison row becomes a short block: the question, then the three answers, each named. */
     .compare-table, .compare-table tbody { display: block; }
     .compare-table thead { display: none; }
     .compare-table tbody tr { display: grid; gap: var(--s-2); padding-block: var(--s-5); border-bottom: 1px solid var(--rule); }
