@@ -1,6 +1,6 @@
 # Launch checklist: scaelmedia.com
 
-**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1, 2, 4 and 5, and Launch day 3–7.
+**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1, 2 and 4, and Launch day 4–7.
 
 ## Already set up
 
@@ -34,12 +34,10 @@
 3. **Wrangler login.** Run `npx wrangler login` in `site/` and approve it in the browser.
 4. **Cal.com availability.** It is set to 9:00–17:00 Asia/Kathmandu, which is late night to early morning in the US.
    Pick hours that overlap with the stores you're selling to (Cal.com → Availability).
-5. **Domain security** (Cloudflare dashboard, scaelmedia.com, in the account wrangler deploys to):
-   - DNS → Records → TXT `_dmarc`: change `p=none` to `p=quarantine`, keep the rest. Resend mail is DKIM-signed for
-     the domain, so it still passes. After 2–4 weeks of clean reports, `p=reject`.
-   - DNS → Settings → Enable DNSSEC (and add the DS record at the registrar if the domain is not on Cloudflare Registrar).
-   - SSL/TLS → Edge Certificates → Always Use HTTPS on, Minimum TLS Version 1.2.
-   - Before any new tool sends as @scaelmedia.com (Klaviyo, for example), verify the domain in it first.
+5. ~~**Domain security**~~ Done 11 Dec 2026: Always Use HTTPS on, minimum TLS 1.2, DMARC `p=quarantine`
+   (move to `p=reject` after 2–4 weeks of clean reports), DNSSEC enabled (Cloudflare Registrar adds the DS record
+   itself), www redirects to the root with a 301. Before any new tool sends as @scaelmedia.com (Klaviyo, for
+   example), verify the domain in it first, or its mail lands in spam.
 
 ## Launch day
 
