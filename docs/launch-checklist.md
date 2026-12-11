@@ -1,6 +1,6 @@
 # Launch checklist: scaelmedia.com
 
-The site is built and runs on the preview (workers.dev, kept out of search). This is what stands between it and going live.
+**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1, 2, 4 and 5, and Launch day 3–7.
 
 ## Already set up
 
