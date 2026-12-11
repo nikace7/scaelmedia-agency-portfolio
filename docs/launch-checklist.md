@@ -33,7 +33,7 @@
 2. **Privacy and terms.** Add the registered business name and how long booking answers are kept. Have a lawyer read both.
 3. **Wrangler login.** Run `npx wrangler login` in `site/` and approve it in the browser.
 4. ~~**Cal.com availability.**~~ Done 11 Dec 2026: the "Working hours" schedule is Mon–Fri 9:00–17:00
-   America/New_York (6:00–14:00 US Pacific; 19:45–03:45 in Kathmandu, 20:45–04:45 from March to early November).
+   America/New_York (6:00–14:00 US Pacific; 19:45–03:45 in Kathmandu, 18:45–02:45 from March to early November).
 5. ~~**Domain security**~~ Done 11 Dec 2026: Always Use HTTPS on, minimum TLS 1.2, DMARC `p=quarantine`
    (move to `p=reject` after 2–4 weeks of clean reports), DNSSEC enabled (Cloudflare Registrar adds the DS record
    itself), www redirects to the root with a 301. Before any new tool sends as @scaelmedia.com (Klaviyo, for
