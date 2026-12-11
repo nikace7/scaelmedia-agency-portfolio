@@ -19,14 +19,14 @@ import Services from '../components/Services.astro';
 // \u003c keeps any '<' in the data from closing the script tag early.
 const orgLd = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'Organization', name: 'Scael Media', url: Astro.site?.href,
-  description: 'Klaviyo email and SMS agency for Shopify and DTC brands: flows, campaigns, copy and design.',
+  description: 'Klaviyo email marketing agency for Shopify and DTC brands: flows, campaigns, copy and design, with SMS when it helps.',
 }).replace(/</g, '\\u003c');
 // Pre-launch, the preview stays out of search through the X-Robots-Tag header in public/_headers, which
 // deploy:prod removes. The page itself must not carry a robots meta, or it would stay hidden after launch.
 ---
 <Base
-  title="Klaviyo email & SMS agency for Shopify brands · Scael Media"
-  description="We run Klaviyo email and SMS for Shopify brands: flows, campaigns, copy and design. At least 10% more email revenue in 60 days, or your fees back."
+  title="Klaviyo email marketing agency for Shopify brands · Scael Media"
+  description="We run Klaviyo email marketing for Shopify brands: flows, campaigns, copy and design. At least 10% more email revenue in 60 days, or your fees back."
 >
   <script slot="head" type="application/ld+json" set:html={orgLd} />
   <SiteHeader />
@@ -37,7 +37,7 @@ const orgLd = JSON.stringify({
           <div class="hero-copy">
             <p class="eyebrow"><b>For DTC brands</b><span>Doing $50K+ a month</span></p>
             <h1>More revenue from the customers you <em>already paid for.</em></h1>
-            <p class="lede">We write, design and send the emails and texts that bring buyers back, so your growth doesn't depend on ad spend. You approve, we do the rest.</p>
+            <p class="lede">We write, design and send the emails that bring buyers back, so your growth doesn't depend on ad spend. You approve, we do the rest.</p>
             <div class="hero-act">
               <a class="btn" href="#book"><span>Get my free email audit</span><small>20 min</small></a>
               <p class="small">At least 10% more email revenue in your first 60 days, <br />or your fees back.</p>
