@@ -53,7 +53,7 @@ const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v)).to
 <script>
   import { animate } from 'animejs';
 
-  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
+  const REDUCED = new URLSearchParams(location.search).has('still');
   const TWEEN_MS = 450;
   const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
 

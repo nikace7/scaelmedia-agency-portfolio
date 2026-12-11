@@ -42,8 +42,9 @@ const { frames, last, loop, length = '100svh', eager = false, glide = false, cla
   import { holdScroll } from '../scripts/scroll-intent';
 
   const params = new URLSearchParams(location.search);
-  // ?motion plays the clips on a machine with animations turned off, for testing.
-  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !params.has('motion');
+  // ponytail: motion plays for every visitor, even with the OS set to reduce motion (the founder's call); ?still shows
+  // the still version, for testing. Honour prefers-reduced-motion here again if anyone asks for it.
+  const REDUCED = params.has('still');
   // Portrait screens get the 9:16 renders (decided once, at load).
   const DIR = matchMedia('(orientation: portrait)').matches ? '/scenes/mobile' : '/scenes';
   const LAST_FRAME = 187; // every clip is 8 s at 24 fps

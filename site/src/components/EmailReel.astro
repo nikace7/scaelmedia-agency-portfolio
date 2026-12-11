@@ -86,7 +86,7 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
     const section = screens.closest<HTMLElement>('.reel-scene')!;
     const count = section.querySelector<HTMLElement>('[data-count]')!;
     const ticks = [...section.querySelectorAll<HTMLElement>('.ticks i')];
-    const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
+    const REDUCED = new URLSearchParams(location.search).has('still');
     const SLIDE_MS = 750; // keep in step with .slot's transition
     const AUTOPLAY_MS = 3200;
     const IDLE_MS = 6000; // autoplay waits this long after you last touched it
@@ -300,10 +300,5 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
     .screens { -webkit-mask-image: none; mask-image: none; }
     .screen-box.wide { display: none; }
     .screen-box.tall { display: block; }
-  }
-  /* Reduced motion: no glide; the reader scrolls the email instead. */
-  @media (prefers-reduced-motion: reduce) {
-    .screen:hover img, .screen:focus-visible img { transform: none; }
-    .slot { transition: none; }
   }
 </style>

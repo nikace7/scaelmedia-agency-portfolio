@@ -79,7 +79,7 @@ const shown = (c: Count) => `${c.prefix ?? ''}${num.format(c.to)}${c.suffix ?? '
 <script>
   import { animate } from 'animejs';
 
-  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('motion');
+  const REDUCED = new URLSearchParams(location.search).has('still');
   const num = new Intl.NumberFormat('en-US');
   const COUNT_MS = 1500;
 

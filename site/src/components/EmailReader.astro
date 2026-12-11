@@ -71,7 +71,7 @@ const data = JSON.stringify(emails.map(e => ({ slug: e.slug, brand: e.brand, lab
     // Runs update inside a view transition, the move named in html[data-vt] for the CSS; or at once without one.
     const transition = async (move: string, update: () => unknown) => {
       if (busy) return;
-      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return void (await update());
+      if (!document.startViewTransition) return void (await update());
       busy = true;
       root.dataset.vt = move;
       await document.startViewTransition(update).finished.catch(() => {});

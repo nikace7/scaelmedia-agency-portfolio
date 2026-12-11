@@ -78,10 +78,8 @@ const ticks = [0, 30, 60, 90];
 
   /* Bars draw in as their row comes up the screen, where the browser can tie an animation to scrolling. */
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .span { animation: draw linear both; animation-timeline: view(); animation-range: entry 40% cover 45%; }
-      .span.point { animation-name: mark; }
-    }
+    .span { animation: draw linear both; animation-timeline: view(); animation-range: entry 40% cover 45%; }
+    .span.point { animation-name: mark; }
   }
   @keyframes draw { from { transform: scaleX(0); } }
   @keyframes mark { from { opacity: 0; scale: .2; } }

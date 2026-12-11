@@ -13,7 +13,7 @@ npm install
 npm run dev        # http://localhost:4321
 ```
 
-Add `?motion` to the address to see the 3D animation on a machine with animations turned off.
+The 3D animation plays for every visitor, even with animations turned off in the OS (a deliberate choice). Add `?still` to the address to see the still version.
 The 3D frames are not in git: `predev`/`prebuild` copy them from `../assets/frames` and `../assets/video`
 (`scripts/copy-scenes.mjs`), so those folders must exist locally (see the root README).
 
