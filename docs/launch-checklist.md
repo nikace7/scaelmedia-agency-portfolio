@@ -1,6 +1,6 @@
 # Launch checklist: scaelmedia.com
 
-**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1 and 2, and Launch day 5 and 6.
+**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1 and 2, and Launch day 6.
 
 ## Already set up
 
@@ -47,7 +47,8 @@
 4. ~~Cal.com redirect on booking~~ Not needed: Cal.com now charges for it (Teams plan), and the site's pop-up already
    sends a finished booking to /book/thanks/ itself (`BookingForm.astro`, `bookingSuccessful`). Only the rare fallback
    (Cal's script fails to load, so the visitor books on cal.com) ends on Cal's own confirmation page.
-5. Book a test call through the site, then cancel it.
+5. ~~Test booking~~ Done 11 Dec 2026 on the live site: three questions, Cal pop-up with name, email and answers
+   pre-filled, booking confirmed, landed on /book/thanks/, no blocked scripts. Booking cancelled in Cal.com.
 6. Send a test email to hello@ and check it arrives.
 7. ~~Search Console~~ Done 11 Dec 2026: domain property `scaelmedia.com` on the company Google account, verified by a
    `google-site-verification` TXT record in Cloudflare DNS (keep it, or Google drops the verification). Sitemap
