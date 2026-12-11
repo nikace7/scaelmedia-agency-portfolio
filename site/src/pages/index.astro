@@ -16,10 +16,11 @@ import Plans from '../components/Plans.astro';
 import BookCta from '../components/BookCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Services from '../components/Services.astro';
+// \u003c keeps any '<' in the data from closing the script tag early.
 const orgLd = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'Organization', name: 'Scael Media', url: Astro.site?.href,
   description: 'Email and SMS retention agency for DTC brands.',
-});
+}).replace(/</g, '\\u003c');
 // ponytail: noindex until launch. Sections after the hero arrive one by one in phase 2.
 ---
 <Base

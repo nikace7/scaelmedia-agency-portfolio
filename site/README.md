@@ -29,6 +29,19 @@ The 3D frames are not in git: `predev`/`prebuild` copy them from `../assets/fram
 
 ## Folders
 
+### Security
+
+- **Headers** (`public/_headers`): HSTS, nosniff, no framing (clickjacking), a strict referrer policy, camera, mic and
+  location switched off, and an isolated window.
+- **Content-Security-Policy**: written into `dist/_headers` by `scripts/csp.mjs` on every build. Scripts run only
+  from this site, from Cal.com, or as the exact inline scripts the build produced (by SHA-256 hash), so injected
+  script cannot run. Only Cal.com may be framed. Assets are never inlined as `data:` URLs
+  (`assetsInlineLimit: 0`), so fonts and scripts stay under `'self'`. Adding a third-party service means adding its
+  domain in `scripts/csp.mjs`, or the browser will block it.
+- **Dependencies**: `npm audit` is clean; `css-what` is pinned to 8.1.0 in `overrides` (a build-time fix for Astro's
+  SVG optimiser). Run `npm audit` before each deploy.
+- **No secrets in the repo**: everything in `src/config.ts` is meant to be public (Cal.com link, contact email).
+
 ```
 site/
   public/            served as-is: emails, brand, og.jpg, robots.txt, _headers (scenes/ is copied in, not in git)

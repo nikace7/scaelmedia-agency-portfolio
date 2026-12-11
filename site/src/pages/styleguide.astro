@@ -155,7 +155,7 @@ const results = [
         <p class="eyebrow"><b>07</b><span>Forms</span></p>
         <p class="small">Labels always visible above the field; the error sits under the field it belongs to. Choices are whole rows, one answer per row.</p>
       </div>
-      <form class="sg-body sg-form" onsubmit="return false" novalidate>
+      <form class="sg-body sg-form" data-sg-form novalidate>
         <div class="field">
           <label for="sg-url">Your store's website</label>
           <input class="input" id="sg-url" type="url" placeholder="yourstore.com" autocomplete="url" />
@@ -215,6 +215,7 @@ const results = [
       </ul>
     </section>
   </main>
+  <script>document.querySelector('[data-sg-form]')?.addEventListener('submit', ev => ev.preventDefault());</script>
 </Base>
 
 <style>
