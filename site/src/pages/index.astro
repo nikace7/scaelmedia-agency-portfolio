@@ -21,12 +21,12 @@ const orgLd = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'Organization', name: 'Scael Media', url: Astro.site?.href,
   description: 'Email and SMS retention agency for DTC brands.',
 }).replace(/</g, '\\u003c');
-// ponytail: noindex until launch. Sections after the hero arrive one by one in phase 2.
+// Pre-launch, the preview stays out of search through the X-Robots-Tag header in public/_headers, which
+// deploy:prod removes. The page itself must not carry a robots meta, or it would stay hidden after launch.
 ---
 <Base
   title="Scael Media: email and SMS retention for DTC brands"
   description="We write, design and send the emails and texts that bring your buyers back. At least 10% more email revenue in 60 days, or your fees back."
-  noindex
 >
   <script slot="head" type="application/ld+json" set:html={orgLd} />
   <SiteHeader />

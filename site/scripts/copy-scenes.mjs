@@ -13,6 +13,11 @@ const jobs = [
   ...LOOPS.flatMap(v => [[`video/${v}`, v], [`video/mobile/${v}`, `mobile/${v}`]]),
 ];
 
+// CI has no assets/ (they are not in git): SKIP_SCENES=1 builds and checks everything else, without the 3D scenes.
+if (process.env.SKIP_SCENES) {
+  console.log('SKIP_SCENES set: building without the 3D scenes.');
+  process.exit(0);
+}
 const missing = jobs.filter(([from]) => !existsSync(new URL(from, src)));
 if (missing.length) {
   console.error(`Scene files missing from assets/: ${missing.map(([from]) => from).join(', ')}`);

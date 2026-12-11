@@ -55,6 +55,20 @@ const { frames, last, loop, length = '100svh', eager = false, glide = false, cla
   // Scrolled this share of a screen past a scene's end (or still this far from the next scene), its frame is fully dimmed.
   const FADE_SPAN = 0.5;
 
+  // The opening video is the first thing people see. The clip frames (several MB) wait until it plays, the visitor
+  // starts to scroll, or FRAMES_AFTER_MS has passed, so they don't compete with it for bandwidth on the first load.
+  const FRAMES_AFTER_MS = 2500;
+  let framesOk = false;
+  const waiting: (() => void)[] = [];
+  const whenFramesOk = (fn: () => void) => { if (framesOk) fn(); else waiting.push(fn); };
+  const allowFrames = () => {
+    if (framesOk) return;
+    framesOk = true;
+    waiting.splice(0).forEach(fn => fn());
+  };
+  for (const type of ['wheel', 'touchstart', 'keydown', 'scroll']) addEventListener(type, allowFrames, { once: true, passive: true });
+  setTimeout(allowFrames, FRAMES_AFTER_MS);
+
   const scenes = [...document.querySelectorAll<HTMLElement>('[data-stage]')].map(el => {
     const { scene: frames, loop, last = LAST_FRAME } = el.dataset;
     const canvas = el.querySelector('canvas');
@@ -69,7 +83,11 @@ const { frames, last, loop, length = '100svh', eager = false, glide = false, cla
       if (!REDUCED) video.play().catch(() => {});
     };
     const stopLoop = () => video?.pause();
-    if (el.dataset.eager !== undefined) { player?.load(); startLoop(); }
+    if (el.dataset.eager !== undefined) {
+      video?.addEventListener('playing', allowFrames, { once: true });
+      whenFramesOk(() => player?.load());
+      startLoop();
+    }
     return { el, player, startLoop, stopLoop, glide: el.dataset.glide !== undefined, shown: 0, near: false };
   });
 
@@ -188,7 +206,7 @@ const { frames, last, loop, length = '100svh', eager = false, glide = false, cla
   for (const s of scenes) {
     new IntersectionObserver(([entry]) => {
       s.near = entry.isIntersecting;
-      if (s.near) { s.player?.load(); s.startLoop(); kick(); }
+      if (s.near) { whenFramesOk(() => s.player?.load()); s.startLoop(); kick(); }
       else { s.stopLoop(); if (scenes[current] !== s) s.player?.release(); }
     }, { rootMargin: '200% 0px' }).observe(s.el);
   }

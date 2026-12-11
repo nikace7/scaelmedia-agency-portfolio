@@ -23,6 +23,7 @@ The 3D frames are not in git: `predev`/`prebuild` copy them from `../assets/fram
 | `npm run build` | Type check (`astro check`) and build into `dist/` |
 | `npm run deploy` | Build and publish the preview (workers.dev, kept out of search) |
 | `npm run deploy:prod` | Build, remove the pre-launch noindex, publish to scaelmedia.com. **Only on launch day.** |
+| `npm test` | Runs the three checks below; GitHub Actions also runs it, plus the build and `npm audit`, on every push |
 | `node src/data/testimonials.check.ts` | Fails if the live build could show a sample or unsourced quote |
 | `node src/lib/homography.check.ts` | Checks the maths that fits emails onto the 3D phone screens |
 | `node src/lib/validate.check.ts` | Checks the booking form's store address and email rules against good and bad examples |
@@ -40,6 +41,8 @@ The 3D frames are not in git: `predev`/`prebuild` copy them from `../assets/fram
   domain in `scripts/csp.mjs`, or the browser will block it.
 - **Dependencies**: `npm audit` is clean; `css-what` is pinned to 8.1.0 in `overrides` (a build-time fix for Astro's
   SVG optimiser). Run `npm audit` before each deploy.
+- **Speed**: the opening video loads first; the 3D frames wait until it plays, the visitor scrolls, or 2.5 s pass
+  (`Scene.astro`). Built JS, CSS and fonts are cached for a year (their names change when they do).
 - **No secrets in the repo**: everything in `src/config.ts` is meant to be public (Cal.com link, contact email).
 
 ```

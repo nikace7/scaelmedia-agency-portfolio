@@ -1,7 +1,7 @@
 // The site's public pages, for search engines. Add a page here when one is added to the site.
 import type { APIRoute } from 'astro';
 
-// Only indexable pages: /book/ and the draft privacy and terms pages are noindex.
+// Only indexable pages: /book/, the thank-you, privacy and terms pages and the styleguide are noindex.
 const pages = ['/', '/work/'];
 
 export const GET: APIRoute = ({ site }) => new Response(
