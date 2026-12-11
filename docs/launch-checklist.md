@@ -1,6 +1,6 @@
 # Launch checklist: scaelmedia.com
 
-**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1, 2 and 4, and Launch day 5–7.
+**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1 and 2, and Launch day 5–7.
 
 ## Already set up
 
@@ -32,8 +32,8 @@
    case studies as Scael's own results. They are general industry examples: reword them as such, or remove them.
 2. **Privacy and terms.** Add the registered business name and how long booking answers are kept. Have a lawyer read both.
 3. **Wrangler login.** Run `npx wrangler login` in `site/` and approve it in the browser.
-4. **Cal.com availability.** It is set to 9:00–17:00 Asia/Kathmandu, which is late night to early morning in the US.
-   Pick hours that overlap with the stores you're selling to (Cal.com → Availability).
+4. ~~**Cal.com availability.**~~ Done 11 Dec 2026: the "Working hours" schedule is Mon–Fri 9:00–17:00
+   America/New_York (6:00–14:00 US Pacific; 19:45–03:45 in Kathmandu, 20:45–04:45 from March to early November).
 5. ~~**Domain security**~~ Done 11 Dec 2026: Always Use HTTPS on, minimum TLS 1.2, DMARC `p=quarantine`
    (move to `p=reject` after 2–4 weeks of clean reports), DNSSEC enabled (Cloudflare Registrar adds the DS record
    itself), www redirects to the root with a 301. Before any new tool sends as @scaelmedia.com (Klaviyo, for
