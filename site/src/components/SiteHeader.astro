@@ -16,7 +16,7 @@ const bookHref = Astro.url.pathname === '/' ? '#book' : '/book/';
     <ul>
       {links.map(l => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
-    <a class="btn btn--sm" href={bookHref}><span>Get my free email audit</span></a>
+    <a class="btn btn--sm" href={bookHref}><span>Book a free audit</span></a>
   </nav>
 </header>
 
