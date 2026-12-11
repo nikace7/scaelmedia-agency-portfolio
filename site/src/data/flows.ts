@@ -24,7 +24,7 @@ export const flows: Flow[] = [
       { k: 'Wait · A/B tested', t: '10 min / 1 h / 4 h / 10 h' },
       { k: 'Email 1', t: 'Reminder with the exact items' },
       { k: 'Wait', t: '1 day' },
-      { k: 'Split', t: 'Cart over [$X]?', yes: 'Reviews and the free-shipping line', no: 'Small tested incentive' },
+      { k: 'Split', t: 'Cart over the free-shipping threshold?', yes: 'Reviews and the free-shipping line', no: 'Small tested incentive' },
       { k: 'Exit', t: 'Order placed' },
     ],
   },

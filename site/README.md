@@ -51,8 +51,8 @@ site/
   scripts/           build helpers: copy-scenes.mjs, strip-noindex.mjs
   src/
     config.ts        the settings to change: Cal.com link (the calendar opens as a pop-up; booked visitors land on /book/thanks/), contact email, Klaviyo IDs
-    pages/           one file per address: index (home), work/, book/, privacy/, terms/, 404, sitemap.xml
-    layouts/         Base (every page's <head>), TextPage (privacy, terms)
+    pages/           one file per address: index (home), work/, klaviyo-flows/, book/, privacy/, terms/, 404, sitemap.xml
+    layouts/         Base (every page's <head>), TextPage (privacy, terms), ServicePage (one page per service; add new ones to sitemap.xml.ts)
     components/      one file per home-page section, plus header, footer, booking form, email reader
     data/            content kept out of the markup: emails, flows, testimonials, phone-screen positions
     scripts/         browser code shared by components: frame-player.ts, scroll-intent.ts

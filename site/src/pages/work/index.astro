@@ -8,8 +8,17 @@ import { allEmails, kinds } from '../../data/emails';
 
 const shown = kinds.filter(k => allEmails.some(e => e.kind === k));
 const slug = (k: string) => k.toLowerCase().replace(/\s+/g, '-');
+// What each kind of email is for: general practice, not a claim about any one client's results.
+const purpose: Record<string, string> = {
+  Welcome: 'The first email after someone joins your list, and usually the one read most. It introduces the brand, delivers the sign-up offer and earns the first order from people who are not ready yet.',
+  Launch: 'New products, drops and waitlists. A launch email builds up to the release, tells the people most likely to buy first, and gives the product a reason to exist beyond the price.',
+  Sale: 'Black Friday, seasonal offers and limited deals. The job is to make the offer and the deadline clear in a glance, and to send it to the segments that buy on discount, not to everyone.',
+  'Social proof': 'Reviews, ratings and customer photos. Most useful for people who browsed but never bought, because it answers the question a discount does not: does this work for people like me?',
+  Loyalty: 'Referrals, rewards and VIP access. These emails turn first-time buyers into repeat buyers and give your best customers a reason to bring their friends.',
+  Education: 'How it is made, how to use it, what is in it. Education emails sell without an offer, and they keep subscribers opening between sales.',
+};
 ---
-<Base title="Email designs · Scael Media" description={`${allEmails.length} email designs for DTC brands: welcome, launch, sale, loyalty and education emails.`}>
+<Base title="Email design examples for DTC and Shopify brands · Scael Media" description={`${allEmails.length} real email designs for DTC brands: welcome, launch, sale, reviews, loyalty and education emails. Open any one to read it in full.`}>
   <SiteHeader />
   <main id="main" class="wrap work">
     <header class="work-head">
@@ -38,6 +47,18 @@ const slug = (k: string) => k.toLowerCase().replace(/\s+/g, '-');
       ))}
     </ul>
     <p class="mono count" aria-live="polite" data-count></p>
+
+    <section class="kinds" aria-labelledby="kinds-h">
+      <h2 id="kinds-h">What each type of email is for.</h2>
+      <dl>
+        {shown.map(k => (
+          <div>
+            <dt>{k} emails</dt>
+            <dd>{purpose[k]}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
 
     <section class="work-cta">
       <h2>Want emails like these for your store?</h2>
@@ -91,6 +112,12 @@ const slug = (k: string) => k.toLowerCase().replace(/\s+/g, '-');
   .kind { font-size: var(--step--2); color: var(--ash); }
   .count { font-size: var(--step--2); color: var(--ash); }
   .count:empty { display: none; }
+
+  .kinds { display: grid; gap: var(--s-6); padding-top: var(--s-8); border-top: 1px solid var(--rule); }
+  .kinds h2 { font-size: var(--step-3); max-width: 18ch; }
+  .kinds dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: var(--s-6) var(--s-7); margin: 0; }
+  .kinds dt { font: 360 var(--step-1)/1.1 var(--font-display); }
+  .kinds dd { margin: var(--s-2) 0 0; color: var(--bone-2); max-width: var(--measure); }
 
   .work-cta { display: grid; gap: var(--s-5); justify-items: start; padding-top: var(--s-8); border-top: 1px solid var(--rule); }
   .work-cta h2 { font-size: var(--step-3); max-width: 18ch; }
