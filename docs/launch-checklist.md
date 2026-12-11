@@ -1,6 +1,6 @@
 # Launch checklist: scaelmedia.com
 
-**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1 and 2, and Launch day 5–7.
+**Live since 11 Dec 2026** on scaelmedia.com and www.scaelmedia.com (`npm run deploy:prod`). Launched with the case-study numbers as they are, by choice. Still open: Must do 1 and 2, and Launch day 5 and 6.
 
 ## Already set up
 
@@ -49,7 +49,9 @@
    (Cal's script fails to load, so the visitor books on cal.com) ends on Cal's own confirmation page.
 5. Book a test call through the site, then cancel it.
 6. Send a test email to hello@ and check it arrives.
-7. Submit `https://scaelmedia.com/sitemap.xml` in Google Search Console.
+7. ~~Search Console~~ Done 11 Dec 2026: domain property `scaelmedia.com` on the company Google account, verified by a
+   `google-site-verification` TXT record in Cloudflare DNS (keep it, or Google drops the verification). Sitemap
+   submitted (2 pages found); home page indexing requested.
 
 ## Later
 
