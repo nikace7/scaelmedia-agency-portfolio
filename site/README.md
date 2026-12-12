@@ -49,7 +49,8 @@ The 3D frames are not in git: `predev`/`prebuild` copy them from `../assets/fram
 site/
   public/            served as-is: emails, brand, og.jpg, robots.txt, _headers (scenes/ is copied in, not in git)
   scripts/           build helpers: copy-scenes.mjs, strip-noindex.mjs; make-logo.py + make-icons.mjs redraw
-                     the logo, favicon and app icon in public/ (run by hand, outputs are committed)
+                     the logo, favicon and app icon in public/; make-reel-crops.mjs cuts the phone-sized email
+                     stills in public/emails/reel/ (all run by hand, outputs are committed)
   src/
     config.ts        the settings to change: Cal.com link (the calendar opens as a pop-up; booked visitors land on /book/thanks/), contact email, Klaviyo IDs
     pages/           one file per address: index (home), work/, klaviyo-flows/, book/, privacy/, terms/, 404, sitemap.xml

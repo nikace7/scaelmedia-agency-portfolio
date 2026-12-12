@@ -24,7 +24,8 @@ const layers = [
 ];
 const industries = new Set(allEmails.map(e => e.industry)).size;
 const label = (i: number) => `Read the ${allEmails[i].brand} email: ${allEmails[i].type}`;
-const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.webp`, height: e.height, glide: glide(e.height), label: label(i) })));
+// Touch screens get the reel crops (scripts/make-reel-crops.mjs): just the top of each email, phone-sized.
+const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.webp`, crop: `/emails/reel/${e.slug}.webp`, height: e.height, glide: glide(e.height), label: label(i) })));
 ---
 <Scene frames="clip4-flows-to-cards" class="reel-scene">
   <div class="reel-runway">
@@ -52,7 +53,10 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
             <button type="button" class="screen" data-open={j} aria-label={label(j)}
               style={`transform: ${quadMatrix(BOX_W, BOX_H, quad)}; --i: ${j}`}>
               <span class="slot on" style={`--glide: ${glide(e.height)}`}>
-                <img src={`/emails/${e.slug}.webp`} alt="" width="600" height={e.height} loading="lazy" decoding="async" draggable="false" />
+                <picture>
+                  <source media="(hover: none)" srcset={`/emails/reel/${e.slug}.webp`} width="600" height={BOX_H} />
+                  <img src={`/emails/${e.slug}.webp`} alt="" width="600" height={e.height} loading="lazy" decoding="async" draggable="false" />
+                </picture>
               </span>
               <span class="slot"><img alt="" width="600" decoding="async" draggable="false" /></span>
             </button>
@@ -66,7 +70,7 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
 <EmailReader emails={allEmails} />
 
 <script>
-  interface ReelEmail { src: string; height: number; glide: string; label: string }
+  interface ReelEmail { src: string; crop: string; height: number; glide: string; label: string }
 
   const screens = document.querySelector<HTMLElement>('[data-screens]');
 
@@ -90,6 +94,9 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
     const SLIDE_MS = 750; // keep in step with .slot's transition
     const AUTOPLAY_MS = 3200;
     const IDLE_MS = 6000; // autoplay waits this long after you last touched it
+    // Touch screens show only the top of each email (no hover to glide through it), so they get the light crops.
+    const TOUCH = matchMedia('(hover: none)').matches;
+    const srcOf = (e: ReelEmail) => (TOUCH ? e.crop : e.src);
     const mod = (n: number) => ((n % total) + total) % total;
     const pad = (n: number) => String(n).padStart(2, '0');
     const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -102,8 +109,9 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
     const fill = (btn: HTMLElement, slot: HTMLElement, i: number) => {
       const e = emails[i];
       const img = slot.querySelector('img')!;
-      img.height = e.height;
-      img.src = e.src;
+      slot.querySelector('source')?.remove(); // the first email's <picture> choice; from here the script picks
+      img.height = TOUCH ? 1368 : e.height; // 1368 = BOX_H, the crops' height at 600 wide
+      img.src = srcOf(e);
       slot.style.setProperty('--glide', e.glide);
       btn.dataset.open = String(i);
       btn.setAttribute('aria-label', e.label);
@@ -117,7 +125,7 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
       const n = shownBox()?.children.length ?? 7;
       for (let k = 0; k < total; k++) {
         const img = new Image();
-        img.src = emails[mod(offset + n + k)].src;
+        img.src = srcOf(emails[mod(offset + n + k)]);
         decoded.push(img);
         await img.decode().catch(() => {});
       }
@@ -284,6 +292,7 @@ const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.w
   .slot {
     position: absolute; inset: 0; overflow: hidden; background: #fff;
     transition: transform .75s cubic-bezier(.65, 0, .35, 1);
+    will-change: transform; /* kept on its own layer, so a slide does not start by re-layering every phone */
   }
   .slot:not(.on) { transform: translateX(100%); }
   .screen img { width: 100%; height: auto; transition: transform .6s var(--ease-out); }
