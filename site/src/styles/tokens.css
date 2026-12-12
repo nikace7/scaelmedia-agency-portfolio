@@ -1,0 +1,57 @@
+/* Design tokens: the only place colours, type, spacing and motion values are set.
+   Swapping the licensed fonts in later means changing --font-display / --font-text here and nothing else. */
+:root {
+  /* Colour. Warm black and bone, never #000/#fff. Amber is reserved for the booking action and proof numbers. */
+  --ink: #0A0908;
+  --ink-2: #131110;        /* raised surface: panels, inputs */
+  --ink-3: #1D1A18;        /* hover on raised surfaces */
+  --bone: #EEE8DC;         /* text, 16.4:1 on ink */
+  --bone-2: #C9C2B6;       /* long-form body text, 11.3:1 */
+  --ash: #8E877C;          /* secondary text, labels, 5.6:1 */
+  --rule: rgba(238, 232, 220, .14);
+  --rule-strong: rgba(238, 232, 220, .32);
+  --amber: #F0A848;        /* ink on amber is 9.9:1 */
+  --amber-dim: rgba(240, 168, 72, .16);
+  --danger: #E8735A;
+
+  /* Type. Stand-ins until the licensed pair (PP Editorial New / PP Neue Montreal) arrives. */
+  --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --font-text: 'Host Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Fluid scale, 360 → 1440 px. Big jumps between steps: hierarchy comes from scale contrast, not weight.
+     The display steps also follow the screen's height (svh), so a heading takes the same share of a short laptop
+     screen (1536x830 at 125% zoom) as of a tall monitor, and stop at 4rem for h2. */
+  --step--2: .75rem;
+  --step--1: .875rem;
+  --step-0: clamp(1rem, .96rem + .19vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.18rem + .37vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.3rem + .9vw, 2.125rem);
+  --step-3: clamp(1.875rem, min(1.4rem + 1.8vw, 5.5svh), 3rem);
+  --step-4: clamp(2.25rem, min(1.5rem + 2.8vw, 7svh), 4rem);
+  --step-5: clamp(2.75rem, min(1.8rem + 4.4vw, 9svh), 5.75rem);
+
+  /* Space. Sections use the large steps unevenly on purpose; see .section--* in global.css. */
+  --s-1: .25rem;
+  --s-2: .5rem;
+  --s-3: .75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: clamp(4.5rem, 3rem + 6vw, 8rem);
+  --s-10: clamp(6rem, 3.5rem + 10vw, 12rem);
+
+  --gutter: clamp(1.25rem, .6rem + 3vw, 3.5rem);
+  --max: 88rem;
+  --measure: 38rem;          /* comfortable line length for body copy */
+  --radius: 2px;
+
+  /* Motion. Exits are faster than entrances. */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --t-fast: 160ms;
+  --t-base: 280ms;
+  --t-slow: 640ms;
+}

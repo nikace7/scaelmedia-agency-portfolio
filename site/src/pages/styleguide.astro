@@ -1,0 +1,254 @@
+---
+import Base from '../layouts/Base.astro';
+import FlowTabs from '../components/FlowTabs.tsx';
+
+const colours = [
+  { name: 'Ink', v: '--ink', hex: '#0A0908', role: 'Page' },
+  { name: 'Ink 2', v: '--ink-2', hex: '#131110', role: 'Panels, inputs' },
+  { name: 'Bone', v: '--bone', hex: '#EEE8DC', role: 'Text · 16.4:1' },
+  { name: 'Bone 2', v: '--bone-2', hex: '#C9C2B6', role: 'Body copy · 11.3:1' },
+  { name: 'Ash', v: '--ash', hex: '#8E877C', role: 'Labels · 5.6:1' },
+  { name: 'Amber', v: '--amber', hex: '#F0A848', role: 'Booking + proof only' },
+];
+
+// Real results from the four case studies (docs/content-analysis.md).
+const results = [
+  { client: "Women's fashion", what: 'Email revenue in 49 days, up from under $1K', figure: '$138,828.85', change: 'new' },
+  { client: 'Apparel', what: 'Flow revenue', figure: '$359,965', change: '+121%' },
+  { client: 'Supplements', what: 'Monthly email revenue, up from $16,066', figure: '$105,580', change: '6.6×' },
+  { client: 'Food & beverage', what: 'Attributed revenue, while total revenue fell 8%', figure: '£217.5K', change: '+37%' },
+];
+---
+<Base title="Design system · Scael Media" description="Scael Media design system: type, colour, actions and components." noindex>
+  <header class="sg-top wrap">
+    <span class="mono">Scael Media</span>
+    <span class="mono">Design system · v1</span>
+    <span class="mono sg-flag">Fonts are free stand-ins until the licensed pair is bought</span>
+  </header>
+
+  <main id="main">
+    <section class="wrap sg-hero">
+      <p class="eyebrow"><b>00</b><span>Style sheet</span></p>
+      <h1>Increase profit, retention, and <em>lifetime value.</em></h1>
+      <p class="lede">One page with every type size, colour, action and component the site is built from. If something isn't here, the site doesn't use it.</p>
+    </section>
+
+    <!-- 01 Type -->
+    <section class="wrap sg-sec">
+      <div class="sg-note">
+        <p class="eyebrow"><b>01</b><span>Type</span></p>
+        <p class="small">Display: Newsreader (stand-in for PP Editorial New), light, tight. Text: Host Grotesk (stand-in for PP Neue Montreal). Facts and figures: JetBrains Mono. Hierarchy comes from size, never from bold.</p>
+      </div>
+      <div class="sg-body stack" style="--flow: var(--s-7)">
+        <div class="sg-spec"><span class="mono small">Step 5 · hero</span><p class="display" style="font-size: var(--step-5); letter-spacing: -.035em; line-height: .94">The revenue is <em>already</em> on your list.</p></div>
+        <div class="sg-spec"><span class="mono small">Step 4 · section</span><h2>Not a flow. <em>A decision system.</em></h2></div>
+        <div class="sg-spec"><span class="mono small">Step 2 · sub-heading</span><h3>Every flow checks who it's talking to before it sends.</h3></div>
+        <div class="sg-spec"><span class="mono small">Step 1 · lede</span><p class="lede">We help DTC brands convert and retain more customers through email and SMS, measured against the revenue they already had.</p></div>
+        <div class="sg-spec"><span class="mono small">Step 0 · body</span><p class="body">Most stores we audit look the same underneath: three flows written at launch, campaigns sent when someone remembers, and a pop-up offering the same 10% as everyone else. The fix is rarely more email. It is the right email to the right person, decided by what they did.</p></div>
+        <div class="sg-spec"><span class="mono small">Mono · facts</span><p class="mono" style="font-size: var(--step--1); color: var(--bone-2)">DAY 14–30 · 3–4 SENDS / WEEK · 25.49% OF REVENUE</p></div>
+      </div>
+    </section>
+
+    <!-- 02 Colour -->
+    <section class="wrap sg-sec">
+      <div class="sg-note">
+        <p class="eyebrow"><b>02</b><span>Colour</span></p>
+        <p class="small">Warm black and bone. Amber appears in two places only: the booking button and proof figures. Contrast ratios are against Ink.</p>
+      </div>
+      <ul class="sg-body sg-swatches">
+        {colours.map((c) => (
+          <li>
+            <span class="sg-chip" style={`background: var(${c.v})`}></span>
+            <span>{c.name}</span>
+            <span class="mono small">{c.hex}</span>
+            <span class="small">{c.role}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 03 Actions -->
+    <section class="wrap sg-sec">
+      <div class="sg-note">
+        <p class="eyebrow"><b>03</b><span>Actions</span></p>
+        <p class="small">One solid button, and it only ever books a call. The note on its right is a fact about the call. Every other action is a link. Square corners, no arrows, no glow.</p>
+      </div>
+      <div class="sg-body stack" style="--flow: var(--s-7)">
+        <div class="sg-row">
+          <a class="btn" href="#book"><span>Book a free audit</span><small>[30] min</small></a>
+          <button class="btn" type="button" disabled><span>Book a free audit</span><small>Full</small></button>
+        </div>
+        <p class="body">Inline links read as part of the sentence: see <a class="link" href="#results">how the supplement brand went from $16,066 to $105,580 a month</a> before deciding.</p>
+        <div class="sg-row">
+          <a class="more" href="#results">Read the case study <span class="mono">$138,828 in 49 days</span></a>
+          <a class="more" href="/work/">See all 16 emails</a>
+        </div>
+        <div class="sg-row" role="group" aria-label="Filter emails by type">
+          <button class="toggle" type="button" aria-pressed="true">All</button>
+          <button class="toggle" type="button" aria-pressed="false">Welcome</button>
+          <button class="toggle" type="button" aria-pressed="false">Launch</button>
+          <button class="toggle" type="button" aria-pressed="false">Referral</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Proof -->
+    <section class="wrap sg-sec" id="results">
+      <div class="sg-note">
+        <p class="eyebrow"><b>04</b><span>Proof</span></p>
+        <p class="small">The figure is the headline, set large in the display face, in amber. One leads at full size; the rest follow smaller, never as four equal cards.</p>
+      </div>
+      <div class="sg-body sg-proofs">
+        <div class="proof sg-proof-lead">
+          <span class="figure">$138,828</span>
+          <span class="what">Email revenue in 49 days for a women's fashion brand that was making under $1K from email.</span>
+        </div>
+        {results.slice(1).map((r) => (
+          <div class="proof sg-proof-sm">
+            <span class="figure">{r.change}</span>
+            <span class="what">{r.client}: {r.what.toLowerCase()}, {r.figure}.</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 05 Surfaces -->
+    <section class="wrap sg-sec">
+      <div class="sg-note">
+        <p class="eyebrow"><b>05</b><span>Surfaces</span></p>
+        <p class="small">Panels are flat with a hairline. The glass panel is the one used over a held 3D frame. Tables are ledgers: rules, mono figures, no stripes.</p>
+      </div>
+      <div class="sg-body stack" style="--flow: var(--s-6)">
+        <div class="sg-glass-demo">
+          <img src="/styleguide/flows-frame.webp" alt="" width="1600" height="900" loading="lazy" />
+          <div class="panel panel--glass">
+            <p class="eyebrow"><b>01</b><span>What we build</span></p>
+            <h3 style="margin-top: var(--s-4)">Content scrolls over the held frame on a see-through panel.</h3>
+          </div>
+        </div>
+        <div class="panel">
+          <table class="ledger">
+            <caption><span class="eyebrow"><span>Results ledger</span></span></caption>
+            <thead><tr><th scope="col">Client</th><th scope="col">What changed</th><th scope="col" class="num">Figure</th><th scope="col" class="num">Change</th></tr></thead>
+            <tbody>
+              {results.map((r) => (
+                <tr><td>{r.client}</td><td>{r.what}</td><td class="num">{r.figure}</td><td class="num up">{r.change}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Tabs -->
+    <section class="wrap sg-sec">
+      <div class="sg-note">
+        <p class="eyebrow"><b>06</b><span>Tabs · flow explorer</span></p>
+        <p class="small">Base UI provides the behaviour: arrow keys move between tabs, screen readers hear a tab list. The underline slides to the active tab.</p>
+      </div>
+      <div class="sg-body"><FlowTabs client:visible /></div>
+    </section>
+
+    <!-- 07 Forms -->
+    <section class="wrap sg-sec" id="book">
+      <div class="sg-note">
+        <p class="eyebrow"><b>07</b><span>Forms</span></p>
+        <p class="small">Labels always visible above the field; the error sits under the field it belongs to. Choices are whole rows, one answer per row.</p>
+      </div>
+      <form class="sg-body sg-form" data-sg-form novalidate>
+        <div class="field">
+          <label for="sg-url">Your store's website</label>
+          <input class="input" id="sg-url" type="url" placeholder="yourstore.com" autocomplete="url" />
+          <span class="hint">We look at it before the call</span>
+        </div>
+        <div class="field" data-invalid>
+          <label for="sg-email">Work email</label>
+          <input class="input" id="sg-email" type="email" value="nischal@" aria-invalid="true" aria-describedby="sg-email-err" autocomplete="email" />
+          <span class="error" id="sg-email-err">That email is missing its domain, like name@yourstore.com</span>
+        </div>
+        <fieldset class="field">
+          <legend>Monthly revenue (sample options)</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="sg-rev" />Under $50K<span class="mono">Option</span></label>
+            <label class="choice"><input type="radio" name="sg-rev" checked />$50K – $250K<span class="mono">Selected</span></label>
+            <label class="choice"><input type="radio" name="sg-rev" />$250K – $1M<span class="mono">Fit</span></label>
+            <label class="choice"><input type="radio" name="sg-rev" />Over $1M<span class="mono">Fit</span></label>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- 08 FAQ -->
+    <section class="wrap sg-sec">
+      <div class="sg-note">
+        <p class="eyebrow"><b>08</b><span>FAQ</span></p>
+        <p class="small">Native disclosure: works without JavaScript, opens with Enter or Space.</p>
+      </div>
+      <div class="sg-body faq">
+        <details open>
+          <summary>Will a junior run my account?</summary>
+          <p class="answer">[Answer needed from Nischal]</p>
+        </details>
+        <details>
+          <summary>What happens to the work if I leave?</summary>
+          <p class="answer">[Answer needed: who owns the flows, emails and templates]</p>
+        </details>
+        <details>
+          <summary>How does the guarantee work?</summary>
+          <p class="answer">If email revenue hasn't grown by at least 10% after 60 days, measured against [the 60 days before we start: confirm], your fees are refunded.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- 09 Never -->
+    <section class="wrap sg-sec sg-last">
+      <div class="sg-note">
+        <p class="eyebrow"><b>09</b><span>Never</span></p>
+      </div>
+      <ul class="sg-body sg-never">
+        <li>Pill buttons, arrow chips, glowing or gradient buttons</li>
+        <li>Rows of equal cards with an icon on top</li>
+        <li>Emoji or stock icon sets as decoration</li>
+        <li>Amber on anything that isn't booking or proof</li>
+        <li>Bold weights for hierarchy; size does that</li>
+        <li>Animation that doesn't explain what changed</li>
+      </ul>
+    </section>
+  </main>
+  <script>document.querySelector('[data-sg-form]')?.addEventListener('submit', ev => ev.preventDefault());</script>
+</Base>
+
+<style>
+  .sg-top { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); padding-block: var(--s-5); border-bottom: 1px solid var(--rule); font-size: var(--step--2); text-transform: uppercase; letter-spacing: .08em; color: var(--ash); }
+  .sg-flag { margin-left: auto; color: var(--bone-2); }
+  .sg-hero { padding-block: var(--s-10) var(--s-9); display: grid; gap: var(--s-6); }
+  .sg-hero h1 { max-width: 14ch; }
+  .sg-sec { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--s-5) var(--s-7); padding-block: var(--s-8); border-top: 1px solid var(--rule); }
+  .sg-note { display: grid; gap: var(--s-4); align-content: start; position: sticky; top: var(--s-5); }
+  .sg-note .small { max-width: 22rem; }
+  .sg-spec { display: grid; gap: var(--s-3); }
+  .sg-row { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); align-items: center; }
+  .sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--s-6) var(--s-5); margin: 0; padding: 0; list-style: none; }
+  .sg-swatches li { display: grid; gap: var(--s-1); }
+  .sg-chip { height: 5rem; margin-bottom: var(--s-2); border: 1px solid var(--rule); border-radius: var(--radius); }
+  .sg-proofs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-8) var(--s-6); }
+  .sg-proof-lead { grid-column: 1 / -1; }
+  .sg-proof-lead .figure { font-size: var(--step-5); }
+  .sg-proof-lead .what { max-width: 28rem; font-size: var(--step-0); }
+  .sg-proof-sm .figure { font-size: var(--step-3); }
+  .sg-glass-demo { position: relative; overflow: hidden; border-radius: var(--radius); aspect-ratio: 16 / 8; }
+  .sg-glass-demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.6); }
+  .sg-glass-demo .panel { position: absolute; left: 6%; right: 30%; bottom: 8%; }
+  .sg-form { display: grid; gap: var(--s-6); max-width: 34rem; }
+  .sg-never { margin: 0; padding: 0; list-style: none; columns: 2 18rem; column-gap: var(--s-7); }
+  .sg-never li { break-inside: avoid; padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); color: var(--bone-2); }
+  .sg-never li::before { content: '×'; margin-right: var(--s-3); font-family: var(--font-mono); color: var(--ash); }
+  .sg-last { padding-bottom: var(--s-10); }
+  @media (max-width: 52rem) {
+    .sg-sec { grid-template-columns: minmax(0, 1fr); }
+    .sg-note { position: static; }
+    .sg-proofs { grid-template-columns: 1fr; gap: var(--s-6); }
+    .sg-glass-demo { aspect-ratio: 4 / 5; }
+    .sg-glass-demo .panel { right: 6%; }
+  }
+</style>

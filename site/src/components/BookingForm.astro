@@ -1,0 +1,231 @@
+---
+// The booking form, one question per screen: revenue, the store's address (so we can review it before the call) and
+// where to send the invite; everything else is asked on the call. Then Cal.com opens as a pop-up over the page,
+// with the answers passed along as the booking's notes. Every answer leads to a booking: revenue only tells us what
+// to prepare for the call, it never turns anyone away.
+// Without JavaScript the questions show, but the form cannot be sent (so answers never land in a URL); the email
+// option below it is the way in.
+import { CAL_LINK, HELLO_EMAIL } from '../config';
+
+interface Props { id?: string }
+const { id = 'booking' } = Astro.props;
+
+const revenue = [
+  { value: 'under-50k', label: 'Under 50K USD' },
+  { value: '50k-250k', label: '50K–250K USD' },
+  { value: '250k-1m', label: '250K–1M USD' },
+  { value: '1m-plus', label: '1M USD or more' },
+];
+const TOTAL = 3;
+---
+<div class="booking" data-booking data-cal={CAL_LINK ?? undefined} id={id}>
+  <form class="booking-form" novalidate data-form>
+    <p class="mono progress" aria-live="polite"><span data-progress>Step 1 of {TOTAL}</span> · under a minute</p>
+
+    <fieldset class="step field" data-step="1">
+      <legend class="q">What does your store make in a month?</legend>
+      <div class="choices">
+        {revenue.map(r => (
+          <label class="choice"><input type="radio" name="revenue" value={r.value} required />{r.label}</label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="step field" data-step="2">
+      <legend class="q"><label for={`${id}-url`}>What’s your store’s web address?</label></legend>
+      <input class="input" id={`${id}-url`} name="store" type="text" inputmode="url" autocomplete="url" placeholder="yourstore.com" maxlength="200" required aria-describedby={`${id}-url-err`} />
+      <span class="error" id={`${id}-url-err`} hidden>Add your store’s address, like yourstore.com</span>
+    </fieldset>
+
+    <fieldset class="step field" data-step="3">
+      <legend class="q">Where should we send the invite?</legend>
+      <div class="pair">
+        <div class="field">
+          <label for={`${id}-name`}>Your name</label>
+          <input class="input" id={`${id}-name`} name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby={`${id}-name-err`} />
+          <span class="error" id={`${id}-name-err`} hidden>Add your name, so we know who to expect</span>
+        </div>
+        <div class="field">
+          <label for={`${id}-email`}>Work email</label>
+          <input class="input" id={`${id}-email`} name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby={`${id}-email-err`} />
+          <span class="error" id={`${id}-email-err`} hidden>That email looks incomplete, like name@yourstore.com</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <noscript><p class="outcome-p">To book, email us: {HELLO_EMAIL ?? '[hello@ address]'}</p></noscript>
+    <div class="nav">
+      <button class="toggle" type="button" data-back hidden>Back</button>
+      <button class="toggle" type="button" data-next hidden>Next</button>
+      <button class="btn" type="submit" data-submit hidden><span>Pick a time for my audit</span></button>
+    </div>
+  </form>
+
+  <div class="outcome" data-offline hidden tabindex="-1">
+    <p class="eyebrow"><b>Thanks</b></p>
+    <p class="outcome-h">Online booking opens soon.</p>
+    <p class="outcome-p">Email us and we’ll set up a time that suits you: {HELLO_EMAIL ? <a class="link" href={`mailto:${HELLO_EMAIL}`}>{HELLO_EMAIL}</a> : <span class="tbc">[hello@ address]</span>}</p>
+  </div>
+</div>
+
+<script>
+  import { looksLikeSite, looksLikeEmail } from '../lib/validate';
+
+  // One question per screen. Choices move on by themselves; typed answers use Next. Back never loses an answer.
+  // Cal.com opens as a pop-up over this page, answers filled in. Cal.com's own loader snippet (kept as they ship it)
+  // queues calls until embed.js arrives. If the embed cannot load (blocked, offline), the booking page opens instead.
+  type CalFn = ((...args: unknown[]) => void) & { ns: Record<string, (...args: unknown[]) => void> };
+  const NS = 'audit';
+  const THANKS = '/book/thanks/';
+  const EMBED = 'https://app.cal.com/embed/embed.js';
+  let warmed = false;
+  let failed = false;
+  let waiting: URL | null = null; // the booking page to open if the embed fails after someone asked for the calendar
+  const cal = () => (window as unknown as { Cal: CalFn }).Cal;
+
+  const warmCal = (link: string) => {
+    if (warmed) return;
+    warmed = true;
+    // @ts-ignore
+    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, EMBED, "init");
+    cal()('init', NS, { origin: 'https://cal.com' });
+    document.querySelector(`script[src="${EMBED}"]`)?.addEventListener('error', () => {
+      failed = true;
+      if (waiting) location.assign(waiting);
+    });
+    const api = cal().ns[NS];
+    api('ui', { theme: 'dark', cssVarsPerTheme: { dark: { 'cal-brand': '#F0A848' } }, layout: 'month_view' });
+    api('preload', { calLink: link });
+    let done = false;
+    const booked = () => { if (!done) { done = true; location.assign(THANKS); } };
+    api('on', { action: 'bookingSuccessfulV2', callback: booked });
+    api('on', { action: 'bookingSuccessful', callback: booked });
+  };
+
+  const openCal = (link: string, prefill: Record<string, string>) => {
+    const page = new URL(`https://cal.com/${link}`);
+    page.search = new URLSearchParams(prefill).toString();
+    warmCal(link);
+    if (failed) { location.assign(page); return; }
+    waiting = page;
+    cal().ns[NS]('modal', { calLink: link, config: { ...prefill, theme: 'dark', layout: 'month_view' } });
+  };
+
+  const ADVANCE_MS = 220; // a beat to see the choice land before the next question
+  const RULES: Record<string, (v: string) => boolean> = {
+    store: looksLikeSite,
+    name: v => v.length > 0,
+    email: looksLikeEmail,
+  };
+  const fieldOk = (input: HTMLInputElement) => RULES[input.name]?.(input.value.trim()) ?? input.checkValidity();
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-booking]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+    const back = form.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const progress = form.querySelector<HTMLElement>('[data-progress]')!;
+    const offline = root.querySelector<HTMLElement>('[data-offline]')!;
+    let at = 0;
+    root.classList.add('is-stepped');
+
+    const show = (i: number, focus = true) => {
+      at = Math.max(0, Math.min(i, steps.length - 1));
+      steps.forEach((s, j) => { s.hidden = j !== at; });
+      progress.textContent = `Step ${at + 1} of ${steps.length}`;
+      back.hidden = at === 0;
+      const typed = !steps[at].querySelector('input[type=radio]');
+      next.hidden = !typed || at === steps.length - 1;
+      submit.hidden = at !== steps.length - 1;
+      if (focus) steps[at].querySelector<HTMLInputElement>('input:checked, input')?.focus({ preventScroll: true });
+    };
+
+    // A step is done when its inputs are valid; text steps also say what is wrong under the field.
+    // Marks a typed field right or wrong, with its message under it.
+    const mark = (input: HTMLInputElement, bad: boolean) => {
+      input.closest('.field')?.toggleAttribute('data-invalid', bad);
+      input.setAttribute('aria-invalid', String(bad));
+      const err = input.getAttribute('aria-describedby');
+      if (err) document.getElementById(err)!.hidden = !bad;
+    };
+
+    // A step is done when its choice is made and its typed answers pass; the first wrong field gets focus.
+    const stepOk = (i: number) => {
+      if (steps[i].querySelector('input[type=radio]')) return Boolean(steps[i].querySelector('input:checked'));
+      const typed = [...steps[i].querySelectorAll<HTMLInputElement>('input')];
+      const bad = typed.filter(input => !fieldOk(input));
+      typed.forEach(input => mark(input, bad.includes(input)));
+      bad[0]?.focus();
+      return bad.length === 0;
+    };
+
+    // Once a field has been flagged, its message clears as soon as the answer is right.
+    form.addEventListener('input', ev => {
+      const input = ev.target as HTMLInputElement;
+      if (input.getAttribute('aria-invalid') === 'true' && fieldOk(input)) mark(input, false);
+    });
+
+    const outcome = (panel: HTMLElement) => {
+      form.hidden = true;
+      panel.hidden = false;
+      panel.focus();
+    };
+
+    // Start loading the calendar while they answer, so the pop-up opens straight away.
+    form.addEventListener('change', ev => {
+      if (root.dataset.cal) warmCal(root.dataset.cal);
+      const input = ev.target as HTMLInputElement;
+      if (input.type !== 'radio') return;
+      // Advance from the step the choice was made on, once: arrow keys fire a change per option, and a second queued
+      // move must not skip the next question.
+      const from = at;
+      setTimeout(() => { if (at === from) show(from + 1); }, ADVANCE_MS);
+    });
+    next.addEventListener('click', () => { if (stepOk(at)) show(at + 1); });
+    back.addEventListener('click', () => show(at - 1));
+    // Enter in a text field moves on instead of submitting early.
+    form.addEventListener('keydown', ev => {
+      if (ev.key !== 'Enter' || at === steps.length - 1 || !(ev.target instanceof HTMLInputElement)) return;
+      ev.preventDefault();
+      if (stepOk(at)) show(at + 1);
+    });
+
+    form.addEventListener('submit', ev => {
+      ev.preventDefault();
+      if (!steps.every((_, i) => stepOk(i) || (show(i), false))) return;
+      if (submit.disabled) return; // a double click opens the calendar once
+      const data = new FormData(form);
+      const answer = (k: string) => String(data.get(k) ?? '').trim();
+      const cal = root.dataset.cal;
+      if (!cal) { outcome(offline); return; }
+      // The notes carry the answers into the booking; Cal.com's prefill fields take name and email.
+      const notes = `Revenue: ${answer('revenue')}
+Store: ${answer('store')}`;
+      submit.disabled = true;
+      setTimeout(() => { submit.disabled = false; }, 1500);
+      openCal(cal, { name: answer('name'), email: answer('email'), notes });
+    });
+
+    show(0, false);
+  }
+</script>
+
+<style>
+  .booking { width: 100%; max-width: 36rem; }
+  .booking-form { display: grid; gap: var(--s-6); }
+  .progress { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
+  /* Without JavaScript every step shows, spaced apart; with it, one at a time. */
+  .booking:not(.is-stepped) .step + .step { margin-top: var(--s-6); }
+  .booking:not(.is-stepped) .progress { display: none; }
+  .booking .q, .booking .q label { margin-bottom: var(--s-4); font: 360 var(--step-2)/1.15 var(--font-display); color: var(--bone); letter-spacing: -.012em; }
+  .pair { display: grid; gap: var(--s-4); }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+  .nav .btn { margin-left: auto; }
+  .nav .toggle[data-back] { margin-right: auto; }
+  .is-stepped .nav .toggle[data-next] { margin-left: auto; }
+
+  .outcome { display: grid; gap: var(--s-4); justify-items: start; outline: none; }
+  .outcome-h { font: 360 var(--step-2)/1.15 var(--font-display); color: var(--bone); letter-spacing: -.012em; }
+  .outcome-p { color: var(--bone-2); text-wrap: pretty; }
+</style>

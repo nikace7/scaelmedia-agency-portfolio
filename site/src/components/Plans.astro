@@ -1,0 +1,118 @@
+---
+// Plans: the honest comparison (Scael, a retainer agency, an in-house hire), then the expertise every account gets,
+// then the roles on every account. No tiers and no prices on the site: the plan and the fee are set on the audit call. The
+// expertise is named by skill, not by person: the site speaks as the company. [Brackets] show muted.
+const expertise = [
+  { role: 'Retention strategist', does: 'Plans the flows, the segments and the send calendar, and answers for the numbers.' },
+  { role: 'Copywriter', does: 'Writes every email and text in your brand’s voice, from subject line to sign-off.' },
+  { role: 'Email designer', does: 'Designs each email in your brand, checked on phones and in dark mode.' },
+  { role: 'Klaviyo developer', does: 'Builds the flows, forms, segments and integrations, and tests every send before it goes.' },
+  { role: 'Deliverability specialist', does: 'Sets up and watches your sending domain, list hygiene and inbox placement.' },
+  { role: 'Data analyst', does: 'Runs the A/B tests and reports what each customer costs to win against what they spend.' },
+];
+const options = ['Scael Media', 'Retainer agency', 'In-house hire'];
+const rows: [string, string, string, string][] = [
+  ['How you pay', 'A flat monthly fee, set by how many emails we send', 'A fixed monthly fee', 'Salary and tools'],
+  ['Who does the work', 'Strategy, copy, design, build and data, all covered', 'Check who is actually on your account', 'One hire, rarely both writer and designer'],
+  ['Commitment', 'Three months, then month to month', 'Check the agreement', 'Ongoing employment'],
+  ['Guarantee', '10% more email revenue in 60 days, or your fees back', 'Rare', 'None'],
+  ['Who owns the work', 'You, in your own Klaviyo account', 'Confirm before signing', 'You'],
+];
+---
+<section class="wrap plans" id="plans" aria-labelledby="plans-h">
+  <div class="compare">
+    <header class="plans-head">
+      <p class="eyebrow"><b>Plans</b><span>Your options, honestly</span></p>
+      <h2 id="plans-h">Scael, an agency retainer, or a hire.</h2>
+      <p class="plans-line">Same email work, three ways to run it. Compare who does the work, what you sign and who keeps it.</p>
+    </header>
+    <table class="compare-table" aria-labelledby="plans-h">
+      <thead>
+        <tr><td></td>{options.map((o, i) => <th scope="col" class:list={{ us: i === 0 }}>{o}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, ...cells]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {cells.map((c, i) => (
+              <td class:list={{ us: i === 0 }} data-label={options[i]}>
+                <span>{c}</span>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <header class="plans-head">
+    <p class="mono included-label">On your account</p>
+    <h3 class="plans-h3">Every skill your email needs.</h3>
+    <p class="plans-line">One flat monthly fee covers all of it. On the audit call we look at your store, set the plan it needs and quote the fee.</p>
+  </header>
+
+  <ol class="skills">
+    {expertise.map((e, i) => (
+      <li>
+        <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+        <h4>{e.role}</h4>
+        <p>{e.does}</p>
+      </li>
+    ))}
+  </ol>
+
+  <div class="plans-act">
+    <a class="btn" href="#book"><span>Get my free email audit</span><small>20 min</small></a>
+    <p class="small">The plan and the fee are set on the call, once we've seen your store.</p>
+  </div>
+</section>
+
+<style>
+  .included-label { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
+  .plans { display: grid; gap: var(--s-8); padding-block: var(--s-9) var(--s-10); }
+  .plans-head { display: grid; gap: var(--s-4); max-width: 44rem; }
+  .plans-head h2 { font-size: var(--step-4); }
+  .plans-h3 { font-size: var(--step-3); }
+
+  /* The comparison: our column is set apart by a bone rule and brighter text, nothing louder. */
+  .compare { display: grid; gap: var(--s-7); padding-bottom: var(--s-6); }
+  .compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--step--1); }
+  .compare-table th, .compare-table td { padding: var(--s-4) var(--s-5) var(--s-4) 0; text-align: left; vertical-align: top; }
+  .compare-table thead th {
+    padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule-strong);
+    font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ash);
+  }
+  .compare-table thead th.us { color: var(--bone); border-bottom-color: var(--bone); }
+  .compare-table thead td { width: 22%; border-bottom: 1px solid var(--rule-strong); }
+  .compare-table tbody th { font-weight: 400; color: var(--ash); }
+  .compare-table tbody > tr > * { border-bottom: 1px solid var(--rule); }
+  .compare-table tbody td { color: var(--bone-2); text-wrap: pretty; }
+  .compare-table tbody td.us { color: var(--bone); }
+
+  .plans-line { color: var(--bone-2); max-width: var(--measure); text-wrap: pretty; }
+
+  /* The expertise: three columns of two, divided by rules, like a masthead. */
+  .skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-strong); }
+  .skills li { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-6) var(--s-6) var(--s-6) 0; border-bottom: 1px solid var(--rule); }
+  .skills li:not(:nth-child(3n + 1)) { padding-left: var(--s-6); border-left: 1px solid var(--rule); }
+  .skills .n { font-size: var(--step--2); color: var(--ash); }
+  .skills h4 { margin: 0; font: 340 var(--step-2)/1.1 var(--font-display); letter-spacing: -.012em; color: var(--bone); }
+  .skills p { color: var(--bone-2); font-size: var(--step--1); text-wrap: pretty; }
+
+
+  .plans-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-6); }
+  .plans-act .small { max-width: 28rem; }
+
+  @media (max-width: 52rem) {
+    .skills { grid-template-columns: minmax(0, 1fr); }
+    .skills li, .skills li:not(:nth-child(3n + 1)) { padding: var(--s-5) 0; border-left: 0; }
+      /* Each comparison row becomes a short block: the question, then the three answers, each named. */
+    .compare-table, .compare-table tbody { display: block; }
+    .compare-table thead { display: none; }
+    .compare-table tbody tr { display: grid; gap: var(--s-2); padding-block: var(--s-5); border-bottom: 1px solid var(--rule); }
+    .compare-table tbody > tr > * { padding: 0; border: 0; }
+    .compare-table tbody th { margin-bottom: var(--s-1); font: 400 var(--step--2)/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+    .compare-table tbody td { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--s-3); }
+    .compare-table tbody td::before { content: attr(data-label); color: var(--ash); }
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+// One page per service, written to rank for what store owners search ("Klaviyo flows for Shopify"). The page brings
+// its own sections in the slot, styled by the .svc-* classes below; the layout adds the hero, the FAQ, the booking
+// section and the Service markup for search engines. Add the page to src/pages/sitemap.xml.ts too.
+import Base from './Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import BookCta from '../components/BookCta.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The service's plain name, for search engines. */
+  service: string;
+  eyebrow: string;
+  tag?: string;
+  heading: string;
+  lede: string;
+  faqs: [string, string][];
+}
+const { title, description, service, eyebrow, tag, heading, lede, faqs } = Astro.props;
+// < keeps any '<' in the data from closing the script tag early.
+const serviceLd = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Service', name: service, description, serviceType: service,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  provider: { '@type': 'Organization', name: 'Scael Media', url: Astro.site?.href },
+}).replace(/</g, '\\u003c');
+---
+<Base title={title} description={description}>
+  <script slot="head" type="application/ld+json" set:html={serviceLd} />
+  <SiteHeader />
+  <main id="main" class="service-page">
+    <header class="wrap svc-hero">
+      <p class="eyebrow"><b>{eyebrow}</b>{tag && <span>{tag}</span>}</p>
+      <h1>{heading}</h1>
+      <p class="lede">{lede}</p>
+      <a class="btn" href="#book"><span>Get my free email audit</span></a>
+    </header>
+
+    <slot />
+
+    <section class="wrap svc-section" aria-labelledby="svc-faq-h">
+      <h2 id="svc-faq-h">Questions founders ask.</h2>
+      <div class="faq">
+        {faqs.map(([q, a], i) => (
+          <details name="faq" open={i === 0}>
+            <summary><span class="q">{q}</span></summary>
+            <p class="answer">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <BookCta />
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .svc-hero { display: grid; gap: var(--s-6); justify-items: start; padding-block: calc(4rem + var(--s-9)) var(--s-9); }
+  .svc-hero h1 { font-size: var(--step-5); max-width: 18ch; }
+
+  /* Sections the page passes in. */
+  .service-page :global(.svc-section) { display: grid; gap: var(--s-6); padding-block: var(--s-9); border-top: 1px solid var(--rule); }
+  .service-page :global(.svc-section > h2) { font-size: var(--step-3); max-width: 20ch; }
+  .service-page :global(.svc-section > p) { max-width: var(--measure); color: var(--bone-2); }
+  .service-page :global(.svc-list) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: var(--s-6) var(--s-7);
+    margin: 0; padding: 0; list-style: none;
+  }
+  .service-page :global(.svc-list h3) { font: 360 var(--step-1)/1.1 var(--font-display); }
+  .service-page :global(.svc-list p) { margin-top: var(--s-2); max-width: var(--measure); color: var(--bone-2); }
+  .service-page :global(.svc-steps) { display: grid; gap: var(--s-5); margin: 0; padding: 0; list-style: none; max-width: 48rem; }
+  .service-page :global(.svc-steps li) { display: grid; grid-template-columns: 4rem 1fr; gap: var(--s-4); padding-bottom: var(--s-5); border-bottom: 1px solid var(--rule); }
+  .service-page :global(.svc-steps .mono) { font-size: var(--step--2); color: var(--ash); padding-top: .35em; }
+  .service-page :global(.svc-steps h3) { font: 360 var(--step-1)/1.1 var(--font-display); }
+  .service-page :global(.svc-steps p) { margin-top: var(--s-2); color: var(--bone-2); }
+</style>

@@ -1,0 +1,30 @@
+---
+// The booking form on a page of its own, for links from outside the landing page (the work gallery, emails, ads).
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import BookingForm from '../../components/BookingForm.astro';
+---
+<Base title="Book your free email audit · Scael Media" description="Three quick questions, then pick a time for a free 20-minute email audit." noindex>
+  <SiteHeader />
+  <main id="main" class="wrap page">
+    <div class="page-grid">
+      <header class="page-head">
+        <p class="eyebrow"><b>Free audit</b><span>Under a minute</span></p>
+        <h1>See where your store is losing sales.</h1>
+        <p class="lede">Three quick questions, then pick a time. We review your account first, then show you the three fixes worth the most money.</p>
+        <p class="small">At least 10% more email revenue in 60 days, or your fees back.</p>
+      </header>
+      <div class="panel"><BookingForm id="book-page" /></div>
+    </div>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .page { padding-block: calc(4rem + var(--s-9)) var(--s-10); }
+  .page-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--s-8) var(--s-9); align-items: start; }
+  .page-head { display: grid; gap: var(--s-5); }
+  .page-head h1 { font-size: var(--step-5); max-width: 12ch; }
+  @media (max-width: 52rem) { .page-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

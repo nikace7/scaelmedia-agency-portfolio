@@ -6,7 +6,7 @@ How the 3D story for the Scael Media site was planned, generated, graded and mad
 
 ## The brief
 
-Scael Media is an email and SMS retention agency for DTC brands. The site had to feel more immersive than
+Scael Media is an email marketing agency for DTC brands, with SMS when it helps. The site had to feel more immersive than
 typical agency pages, using fluid 3D motion, without turning into a slow, heavy experience.
 
 The idea: **one object carries the whole page.** A chrome envelope opens; its glass sheet becomes branching

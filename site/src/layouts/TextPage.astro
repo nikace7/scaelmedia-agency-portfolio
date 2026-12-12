@@ -1,0 +1,28 @@
+---
+// A plain reading page: privacy, terms, 404.
+import Base from './Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+interface Props { title: string; description: string; eyebrow: string; heading: string; noindex?: boolean }
+const { title, description, eyebrow, heading, noindex } = Astro.props;
+---
+<Base title={title} description={description} noindex={noindex}>
+  <SiteHeader />
+  <main id="main" class="wrap text-page">
+    <p class="eyebrow"><b>{eyebrow}</b></p>
+    <h1>{heading}</h1>
+    <div class="prose"><slot /></div>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .text-page { display: grid; gap: var(--s-6); padding-block: calc(4rem + var(--s-9)) var(--s-10); }
+  .text-page h1 { font-size: var(--step-4); max-width: 20ch; }
+  .prose { max-width: var(--measure); color: var(--bone-2); }
+  .prose :global(* + *) { margin-top: var(--s-4); }
+  .prose :global(h2) { margin-top: var(--s-7); font-size: var(--step-1); color: var(--bone); }
+  .prose :global(ul) { padding-left: 1.2em; }
+  .prose :global(a) { color: var(--bone); }
+</style>

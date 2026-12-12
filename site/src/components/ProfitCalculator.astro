@@ -1,0 +1,129 @@
+---
+// Profit calculator (copy doc, section 7). It sits over the finished Results chart, held and dimmed behind it.
+// profit per customer = order value × margin × orders − cost to win them; "buys once" is the same with one order.
+// ponytail: placeholder defaults until Nischal confirms them, along with the formula.
+const fields = [
+  { id: 'aov', label: 'Average order value', unit: 'USD', value: 65, min: 1, max: 100000, step: 'any' },
+  { id: 'margin', label: 'Gross margin', unit: '%', value: 60, min: 1, max: 100, step: 'any' },
+  { id: 'orders', label: 'Orders per customer in a year', unit: 'orders', value: 3, min: 1, max: 100, step: 'any' },
+  { id: 'cac', label: 'Cost to win a customer', unit: 'USD', value: 40, min: 0, max: 100000, step: 'any' },
+];
+const [aov, margin, orders, cac] = fields.map(f => f.value);
+const profit = (n: number) => aov * (margin / 100) * n - cac;
+const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
+---
+<section class="wrap calc" id="calculator" aria-labelledby="calc-h">
+  <header class="calc-head">
+    <p class="eyebrow"><b>Profit calculator</b></p>
+    <h2 id="calc-h">What a returning customer is worth to you.</h2>
+  </header>
+
+  <form class="panel calc-body" data-calc>
+    <div class="calc-fields">
+      {fields.map(f => (
+        <label class="field">
+          <span class="field-label">{f.label}</span>
+          <span class="field-input">
+            <input type="number" name={f.id} inputmode="decimal" value={f.value} min={f.min} max={f.max} step={f.step} required data-label={f.label} />
+            <span class="mono field-unit">{f.unit}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+
+    <div class="calc-out">
+      <p class="mono calc-out-label">Profit per customer</p>
+      <dl class="calc-results">
+        <div class="once">
+          <dt>Buys once</dt>
+          <dd><output name="once" data-out="1">{money(profit(1))}</output></dd>
+        </div>
+        <div class="back proof">
+          <dt>Comes back</dt>
+          <dd><output name="back" class="figure" data-out="orders">{money(profit(orders))}</output></dd>
+        </div>
+      </dl>
+      <p class="calc-line">Profit per customer, after what you paid to win them. Email is how a one-time buyer becomes the second number.</p>
+      <p class="calc-error small" data-error hidden aria-live="polite"></p>
+      <a class="more" href="#book">Find your real repeat rate in the audit</a>
+    </div>
+  </form>
+</section>
+
+<script>
+  import { animate } from 'animejs';
+
+  const REDUCED = new URLSearchParams(location.search).has('still');
+  const TWEEN_MS = 450;
+  const money = (v: number) => `${v < 0 ? '−' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-calc]')) {
+    const outputs = [...form.querySelectorAll<HTMLOutputElement>('[data-out]')];
+    const error = form.querySelector<HTMLElement>('[data-error]')!;
+    const shown = new Map(outputs.map(o => [o, Number.NaN]));
+    const read = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).valueAsNumber;
+
+    const update = () => {
+      const [aov, margin, orders, cac] = ['aov', 'margin', 'orders', 'cac'].map(read);
+      // An empty or out-of-range field leaves the last good result in place and says which number to fix.
+      const wrong = [...form.querySelectorAll<HTMLInputElement>('input')].find(i => !i.checkValidity() || !Number.isFinite(i.valueAsNumber));
+      error.hidden = !wrong;
+      if (wrong) {
+        error.textContent = `${wrong.dataset.label}: enter a number from ${wrong.min} to ${Number(wrong.max).toLocaleString('en-US')}.`;
+        return;
+      }
+      for (const out of outputs) {
+        const n = out.dataset.out === 'orders' ? orders : 1;
+        const to = aov * (margin / 100) * n - cac;
+        const from = shown.get(out)!;
+        shown.set(out, to);
+        if (REDUCED || !Number.isFinite(from)) { out.value = money(to); continue; }
+        // The figure runs to its new value instead of flicking, so the jump between the two reads as a change.
+        const t = { v: from };
+        animate(t, { v: to, duration: TWEEN_MS, ease: 'outQuad', onUpdate: () => { out.value = money(t.v); } });
+      }
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('submit', ev => ev.preventDefault());
+    update();
+  }
+</script>
+
+<style>
+  .calc { display: grid; gap: var(--s-7); padding-block: var(--s-9) var(--s-10); }
+  .calc-head { display: grid; gap: var(--s-4); }
+  .calc-head h2 { max-width: 18ch; font-size: var(--step-4); }
+
+  /* Fields on the left, the answer on the right; the answer is the bigger side. */
+  .calc-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7) var(--s-9); }
+  .calc-fields { display: grid; gap: var(--s-5); align-content: start; }
+  .field { display: grid; gap: var(--s-2); }
+  .field-label { font-size: var(--step--1); color: var(--bone-2); }
+  .field-input { display: flex; align-items: stretch; border-bottom: 1px solid var(--rule-strong); transition: border-color .2s; }
+  .field-input:hover { border-color: var(--bone-2); }
+  .field-input:focus-within { border-color: var(--bone); }
+  .field input {
+    flex: 1; min-width: 0; padding: var(--s-2) 0; border: 0; background: transparent; color: var(--bone);
+    font: 360 var(--step-2)/1.1 var(--font-display); font-variant-numeric: lining-nums tabular-nums;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .field input::-webkit-inner-spin-button, .field input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .field input:focus-visible { outline: none; } /* the underline above carries focus */
+  .field input:invalid { color: var(--ash); }
+  .field-unit { align-self: end; padding: 0 0 var(--s-3) var(--s-3); font-size: var(--step--2); color: var(--ash); text-transform: uppercase; letter-spacing: .04em; }
+
+  .calc-out { display: grid; gap: var(--s-5); align-content: start; justify-items: start; }
+  .calc-out-label { font-size: var(--step--2); color: var(--ash); letter-spacing: .06em; text-transform: uppercase; }
+  .calc-results { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-7); align-items: end; width: 100%; margin: 0; padding-bottom: var(--s-5); border-bottom: 1px solid var(--rule); }
+  .calc-results div { display: grid; gap: var(--s-3); }
+  .calc-results dt { font-size: var(--step--1); color: var(--ash); }
+  .calc-results dd { margin: 0; }
+  .once output { font: 300 var(--step-3)/.9 var(--font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.03em; color: var(--bone-2); }
+  .back .figure { display: block; font-size: var(--step-5); line-height: 1; }
+  .calc-line { max-width: 34rem; color: var(--bone-2); font-size: var(--step--1); text-wrap: pretty; }
+
+  @media (max-width: 52rem) {
+    .calc-body { grid-template-columns: minmax(0, 1fr); }
+    .back .figure { font-size: var(--step-4); }
+  }
+</style>

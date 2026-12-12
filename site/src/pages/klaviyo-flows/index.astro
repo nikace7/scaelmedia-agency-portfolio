@@ -1,0 +1,67 @@
+---
+// Service page: Klaviyo flows. Every claim here is already made elsewhere on the site (Services, flows.ts,
+// FirstNinetyDays, Faq); keep it that way, and keep the case studies off this page (they are not Scael's results).
+import ServicePage from '../../layouts/ServicePage.astro';
+import FlowTabs from '../../components/FlowTabs.tsx';
+
+const flows = [
+  ['Welcome', 'Turns a new subscriber into a first order. It delivers the sign-up offer, tells your story, and has a plain-text branch for people the designed emails did not reach.'],
+  ['Browse abandonment', 'For people who looked at a product and left. A short reminder of what they viewed, with reviews, before any discount.'],
+  ['Cart and checkout abandonment', 'The closest email to a sale. We test the timing of the first reminder, from 10 minutes to 10 hours, and keep the winner.'],
+  ['Post-purchase', 'Thanks, what happens next, how to get the most from the order, a two-question survey, and a reason to place a second one.'],
+  ['Replenishment', 'For products that run out. A reminder to reorder, timed to when the customer is likely to need more.'],
+  ['Winback', 'For customers with no order in 90 days. What is new since their last order, then two offers tested side by side.'],
+  ['Sunset', 'For subscribers who stopped opening. A last check, then they stop getting emails, so more of your mail lands in the inbox instead of spam.'],
+];
+
+const steps = [
+  ['Day 0', 'The free audit', 'A 20-minute call. We review your Klaviyo account before it, then show you where your flows are losing sales, with numbers.'],
+  ['Week 1', 'Kickoff', 'We study your site, ads and past emails, so every email sounds like your brand.'],
+  ['Weeks 1–2', 'Build', 'We plan the logic, write and design every email, and build the flows in your Klaviyo, with splits by behaviour, exclusions and send checks. Every email is checked on phones and in dark mode.'],
+  ['Before launch', 'Your approval', 'Nothing goes live until you approve it.'],
+  ['Every month', 'Testing', 'We test timing, subject lines and offers, keep what sells, and show you what changed in your weekly update.'],
+];
+
+const faqs: [string, string][] = [
+  ['We already have flows in Klaviyo. Do you start over?', 'No. We keep what works and fix the rest.'],
+  ['Do the flows stay ours?', 'Yes. Every flow, template and list stays in your Klaviyo account, including if you leave.'],
+  ['How soon do flows start earning?', 'As soon as they go live. You see the numbers in your weekly update, and the guarantee checks the result formally at day 60.'],
+  ['Do you only build flows?', 'No. We also run campaigns, SMS, sign-up forms, segmentation and deliverability. Flows come first because they earn every day without a send.'],
+  ['What does it cost?', 'A flat monthly fee, set by how many emails we send for you each month. On the audit call we look at your store, pick the plan it needs and quote the fee.'],
+];
+---
+<ServicePage
+  title="Klaviyo flow setup for Shopify brands · Scael Media"
+  description="We plan, write, design and build your Klaviyo flows: welcome, abandoned cart, post-purchase, winback and more. Start with a free 20-minute audit."
+  service="Klaviyo flow setup and management"
+  eyebrow="Klaviyo flows"
+  tag="For Shopify brands"
+  heading="Klaviyo flows for Shopify brands, built and run for you."
+  lede="Flows are the emails and texts that go out by themselves when someone signs up, browses, leaves a cart, buys or goes quiet. We plan the logic, write and design every email, and build the flows in your Klaviyo."
+  faqs={faqs}
+>
+  <section class="wrap svc-section" aria-labelledby="flows-h">
+    <h2 id="flows-h">The flows we build.</h2>
+    <p>Many stores stop at a welcome and an abandoned cart flow. These are the flows a store doing 50K USD or more a month should have running.</p>
+    <ul class="svc-list" role="list">
+      {flows.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}
+    </ul>
+  </section>
+
+  <section class="wrap svc-section" aria-labelledby="logic-h">
+    <h2 id="logic-h">Four flows, step by step.</h2>
+    <p>Pick a flow to see its logic: what starts it, how long it waits, where it splits and when someone leaves it.</p>
+    <div class="flow-box"><FlowTabs client:visible /></div>
+  </section>
+
+  <section class="wrap svc-section" aria-labelledby="how-h">
+    <h2 id="how-h">How we build them.</h2>
+    <ol class="svc-steps">
+      {steps.map(([when, name, text]) => <li><span class="mono">{when}</span><div><h3>{name}</h3><p>{text}</p></div></li>)}
+    </ol>
+  </section>
+</ServicePage>
+
+<style>
+  .flow-box { max-width: 56rem; }
+</style>

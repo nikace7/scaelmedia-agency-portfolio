@@ -1,0 +1,53 @@
+---
+// The final call to action (copy doc, section 13). The page ends by starting the booking in place: the first
+// question is already on screen. Behind it, a still of the hero's envelope, so the page ends where it began, and
+// nothing moves while people fill in the form.
+import BookingForm from './BookingForm.astro';
+import { HELLO_EMAIL } from '../config';
+
+const gets = [
+  'We review your account before we talk.',
+  'You see where revenue is leaking, with numbers.',
+  'You leave with the three fixes to make first, even if you never hire us.',
+];
+---
+<section class="book" id="book" aria-labelledby="book-h">
+  <picture class="book-still" aria-hidden="true">
+    <source media="(orientation: portrait)" srcset="/scenes/mobile/clip2-envelope-opens/000.webp" />
+    <img src="/scenes/clip2-envelope-opens/000.webp" alt="" loading="lazy" decoding="async" />
+  </picture>
+  <div class="wrap book-grid">
+    <div class="book-copy">
+      <p class="eyebrow"><b>Free audit</b><span>20 minutes</span></p>
+      <h2 id="book-h">See where your store is losing sales.</h2>
+      <p class="lede">Book a free 20-minute audit. We review your account first, then show you the three fixes worth the most money.</p>
+      <p class="small">At least 10% more email revenue in 60 days, or your fees back.</p>
+      <ol class="gets">
+        {gets.map((g, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span>{g}</li>)}
+      </ol>
+      <p class="small mail">Rather not book a call? Email {HELLO_EMAIL ? <a class="link" href={`mailto:${HELLO_EMAIL}`}>{HELLO_EMAIL}</a> : <span class="tbc">[hello@ address]</span>}</p>
+    </div>
+    <div class="panel book-form"><BookingForm id="book-form" /></div>
+  </div>
+</section>
+
+<style>
+  .book { position: relative; overflow: hidden; padding-block: var(--s-10); background: var(--grain), var(--ink); }
+  .book-still img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .45;
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 70% 50%, #000 40%, transparent 100%);
+            mask-image: radial-gradient(ellipse 70% 70% at 70% 50%, #000 40%, transparent 100%);
+  }
+  .book-grid { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--s-8) var(--s-9); align-items: center; min-height: 80svh; }
+  .book-copy { display: grid; gap: var(--s-5); justify-items: start; }
+  .book-copy h2 { font-size: var(--step-4); max-width: 14ch; }
+  .gets { display: grid; margin: var(--s-3) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); width: 100%; max-width: 32rem; }
+  .gets li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); padding-block: var(--s-3); border-bottom: 1px solid var(--rule); color: var(--bone-2); font-size: var(--step--1); }
+  .gets .mono { font-size: var(--step--2); color: var(--ash); padding-top: .2em; }
+  .book-form { background: rgba(20, 18, 16, .86); backdrop-filter: blur(6px); }
+
+  @media (max-width: 52rem) {
+    .book-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .book-still img { opacity: .3; }
+  }
+</style>

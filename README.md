@@ -11,8 +11,9 @@ and the envelope seals in front of an inbox portal for the final call to action.
 
 ![The journey, clip by clip](docs/media/journey.jpg)
 
-**Status:** pre-production. The 3D clips, colour grade, phone versions and a working scroll prototype are done.
-The production site is built once the content plan is confirmed.
+**Status:** the production site is built in [`site/`](site/README.md) and runs on a preview; it is not live yet.
+This README covers the 3D prototype it grew from. For the site itself, start with [`site/README.md`](site/README.md);
+for what is left before launch, [`docs/launch-checklist.md`](docs/launch-checklist.md).
 
 ## Highlights
 
@@ -35,7 +36,7 @@ Every prompt used: **[prompts](docs/prompts.md)**.
 
 HTML, CSS and vanilla JavaScript for the prototype · Google Flow (Veo 3.1, Nano Banana) for generation ·
 ffmpeg for grading, encoding, reframing and frame extraction · Zodiak and Switzer from Fontshare.
-The production build is planned on Next.js.
+The production site is built with Astro (see `site/`).
 
 ## Repository layout
 
@@ -44,11 +45,13 @@ The production build is planned on Next.js.
 | `scroll-test.html` | Scroll prototype: eased playback, idle loops, timeline, 9:16 switch on portrait screens |
 | `tools/grade-amber.sh` | Bakes the amber grade into every clip |
 | `tools/make-mobile.sh` | Builds the 1080×1920 phone versions |
+| `tools/make-lite.sh` | Makes the lighter copy of the hero loop the site plays (same look, a third of the size) |
 | `tools/make-frames.sh` | Turns the scroll clips into WebP image sequences (desktop and phone) |
 | `tools/build-demo.sh`, `wrangler.jsonc` | Assemble and deploy the live demo as a static Cloudflare Worker |
 | `assets/keyframes/` | Frames used to chain clips together |
 | `assets/brand/` | The Shopify Partners logo used on the site |
-| `docs/` | Case study, prompts and images |
+| `site/` | **The production site** (Astro): its own README explains it |
+| `docs/` | Case study, prompts, images and the launch checklist |
 
 ## Deploying the demo
 

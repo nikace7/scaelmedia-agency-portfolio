@@ -1,0 +1,313 @@
+---
+// "Designs we've built", played over clip4: the flows network turns into a row of 3D phones, the clip comes to rest,
+// and the real emails light up on those same phones' screens. Then they travel: Next (or a swipe, a sideways trackpad
+// swipe, the arrow keys, or the slow autoplay) slides every email left out of its glass and into the next phone
+// along, a new design entering at the right, so all of them pass through the arc of phones like a carousel; Prev runs
+// it back. Hover previews an email in its phone; click or tap opens it full size in a reader that pages through all
+// of them. The emails are warped onto the measured screens with a CSS matrix3d each.
+import { allEmails } from '../data/emails';
+import EmailReader from './EmailReader.astro';
+import { wideScreens, tallScreens } from '../data/phone-screens';
+import { quadMatrix } from '../lib/homography';
+import Scene from './Scene.astro';
+
+// One screen, in email pixels: the images' width, and the 3D screens' proportions (177.8 × 405.5 frame px, 1 : 2.28),
+// so the emails are not stretched. Keep in step with .screen's size below.
+const BOX_W = 600;
+const BOX_H = 1368;
+// Hover glides the email through its screen at about one screen per 2.5 s.
+const glide = (height: number) => `${Math.max(((height - BOX_H) / BOX_H) * 2.5, 1).toFixed(1)}s`;
+// Landscape renders show seven phones, portrait ones the middle five; phone j shows email (offset + j).
+const layers = [
+  { set: wideScreens, name: 'wide' },
+  { set: tallScreens, name: 'tall' },
+];
+const industries = new Set(allEmails.map(e => e.industry)).size;
+const label = (i: number) => `Read the ${allEmails[i].brand} email: ${allEmails[i].type}`;
+// Touch screens get the reel crops (scripts/make-reel-crops.mjs): just the top of each email, phone-sized.
+const meta = JSON.stringify(allEmails.map((e, i) => ({ src: `/emails/${e.slug}.webp`, crop: `/emails/reel/${e.slug}.webp`, height: e.height, glide: glide(e.height), label: label(i) })));
+---
+<Scene frames="clip4-flows-to-cards" class="reel-scene">
+  <div class="reel-runway">
+    <span class="reel-anchor" id="work"></span>
+    <header class="wrap reel-head">
+      <h2 id="reel-h">Designs we've built</h2>
+      <div class="reel-aside">
+        <p class="reel-line">{allEmails.length} emails across {industries} industries. Swipe the phones or use Next to send them round; click or tap one to read it in full.</p>
+        <div class="reel-controls">
+          <button class="toggle mono" type="button" data-step="-1" aria-controls="reel-screens">Prev</button>
+          <span class="mono reel-count" data-count>01–07 / {allEmails.length}</span>
+          <button class="toggle mono" type="button" data-step="1" aria-controls="reel-screens">Next</button>
+        </div>
+        <span class="ticks" aria-hidden="true">{allEmails.map(() => <i />)}</span>
+      </div>
+    </header>
+  </div>
+
+  <div slot="stage" class="screens" id="reel-screens" role="group" aria-labelledby="reel-h" data-screens data-emails={meta}>
+    {layers.map(({ set, name }) => (
+      <div class:list={['screen-box', name]} style={`width: ${set.width}px; height: ${set.height}px`} data-w={set.width} data-h={set.height}>
+        {set.quads.map((quad, j) => {
+          const e = allEmails[j];
+          return (
+            <button type="button" class="screen" data-open={j} aria-label={label(j)}
+              style={`transform: ${quadMatrix(BOX_W, BOX_H, quad)}; --i: ${j}`}>
+              <span class="slot on" style={`--glide: ${glide(e.height)}`}>
+                <picture>
+                  <source media="(hover: none)" srcset={`/emails/reel/${e.slug}.webp`} width="600" height={BOX_H} />
+                  <img src={`/emails/${e.slug}.webp`} alt="" width="600" height={e.height} loading="lazy" decoding="async" draggable="false" />
+                </picture>
+              </span>
+              <span class="slot"><img alt="" width="600" decoding="async" draggable="false" /></span>
+            </button>
+          );
+        })}
+      </div>
+    ))}
+  </div>
+</Scene>
+
+<EmailReader emails={allEmails} />
+
+<script>
+  interface ReelEmail { src: string; crop: string; height: number; glide: string; label: string }
+
+  const screens = document.querySelector<HTMLElement>('[data-screens]');
+
+  if (screens) {
+    // The 3D render fills the stage like object-fit: cover; each box of screens is scaled the same way.
+    const stage = screens.parentElement!;
+    const boxes = [...screens.querySelectorAll<HTMLElement>('.screen-box')];
+    new ResizeObserver(() => {
+      for (const box of boxes) {
+        const cover = Math.max(stage.clientWidth / Number(box.dataset.w), stage.clientHeight / Number(box.dataset.h));
+        box.style.setProperty('--cover', String(cover));
+      }
+    }).observe(stage);
+
+    const emails: ReelEmail[] = JSON.parse(screens.dataset.emails!);
+    const total = emails.length;
+    const section = screens.closest<HTMLElement>('.reel-scene')!;
+    const count = section.querySelector<HTMLElement>('[data-count]')!;
+    const ticks = [...section.querySelectorAll<HTMLElement>('.ticks i')];
+    const REDUCED = new URLSearchParams(location.search).has('still');
+    const SLIDE_MS = 750; // keep in step with .slot's transition
+    const AUTOPLAY_MS = 3200;
+    const IDLE_MS = 6000; // autoplay waits this long after you last touched it
+    // Touch screens show only the top of each email (no hover to glide through it), so they get the light crops.
+    const TOUCH = matchMedia('(hover: none)').matches;
+    const srcOf = (e: ReelEmail) => (TOUCH ? e.crop : e.src);
+    const mod = (n: number) => ((n % total) + total) % total;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+    const shownBox = () => boxes.find(b => b.offsetParent !== null);
+    let offset = 0;
+    let busy = false;
+    let touched = 0;
+
+    // Puts email i on a slot (and on its phone's button, for the reader); resolves once the image can be drawn.
+    const fill = (btn: HTMLElement, slot: HTMLElement, i: number) => {
+      const e = emails[i];
+      const img = slot.querySelector('img')!;
+      slot.querySelector('source')?.remove(); // the first email's <picture> choice; from here the script picks
+      img.height = TOUCH ? 1368 : e.height; // 1368 = BOX_H, the crops' height at 600 wide
+      img.src = srcOf(e);
+      slot.style.setProperty('--glide', e.glide);
+      btn.dataset.open = String(i);
+      btn.setAttribute('aria-label', e.label);
+      return img.decode().catch(() => {});
+    };
+
+    // Every design, fetched and decoded in the background one at a time once the reel is near, the ones Next brings
+    // first: a slide then never waits on the network, nor shows an empty glass.
+    const decoded: HTMLImageElement[] = [];
+    const preload = async () => {
+      const n = shownBox()?.children.length ?? 7;
+      for (let k = 0; k < total; k++) {
+        const img = new Image();
+        img.src = srcOf(emails[mod(offset + n + k)]);
+        decoded.push(img);
+        await img.decode().catch(() => {});
+      }
+    };
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      preload();
+    }, { rootMargin: '100% 0px' });
+    near.observe(section);
+
+    // The box not on show (the other orientation's phones) is brought up to date when it comes on, without moving.
+    let synced = shownBox();
+    const sync = () => {
+      const box = shownBox();
+      if (!box || box === synced) return;
+      synced = box;
+      box.querySelectorAll<HTMLElement>('.screen').forEach((btn, j) => {
+        const slot = btn.querySelector<HTMLElement>('.slot.on')!;
+        if (btn.dataset.open !== String(mod(offset + j))) fill(btn, slot, mod(offset + j));
+      });
+    };
+
+    const showCount = () => {
+      const n = shownBox()?.children.length ?? 7;
+      const last = offset + n - 1;
+      count.textContent = last < total
+        ? `${pad(offset + 1)}–${pad(last + 1)} / ${total}`
+        : `${pad(offset + 1)}${offset + 1 < total ? `–${pad(total)}` : ''} · 01–${pad(last - total + 1)} / ${total}`;
+      ticks.forEach((t, i) => t.classList.toggle('on', mod(i - offset) < n));
+    };
+
+    // Moves every phone on by d emails. The incoming email waits beside the glass (right for Next, left for Prev),
+    // then both slide across together: the one leaving a phone is the one entering its neighbour.
+    const go = async (d: number) => {
+      if (busy || !d) return;
+      busy = true;
+      offset = mod(offset + d);
+      const dir = Math.sign(d);
+      const box = shownBox();
+      if (!box) { busy = false; return; }
+      synced = box;
+      const moves = [...box.querySelectorAll<HTMLElement>('.screen')].map((btn, j) => {
+        const out = btn.querySelector<HTMLElement>('.slot.on')!;
+        const inn = btn.querySelector<HTMLElement>('.slot:not(.on)')!;
+        return { out, inn, ready: fill(btn, inn, mod(offset + j)) };
+      });
+      const animate = !REDUCED && section.matches('.is-current.at-rest');
+      // Slide only once every incoming email is drawn (at once, when preloaded; on a slow line, up to a few seconds).
+      if (animate) await Promise.race([Promise.all(moves.map(m => m.ready)), wait(4000)]);
+      for (const { inn } of moves) {
+        inn.style.transition = 'none';
+        inn.style.transform = `translateX(${dir * 100}%)`;
+      }
+      void screens.offsetWidth; // the incoming emails are in place beside the glass before they move
+      for (const { out, inn } of moves) {
+        inn.style.transition = animate ? '' : 'none';
+        out.style.transition = animate ? '' : 'none';
+        inn.style.transform = 'translateX(0)';
+        out.style.transform = `translateX(${-dir * 100}%)`;
+        inn.classList.add('on');
+        out.classList.remove('on');
+      }
+      showCount();
+      if (animate) await wait(SLIDE_MS);
+      busy = false;
+    };
+    const nudge = (d: number) => { touched = performance.now(); go(d); };
+
+    for (const b of section.querySelectorAll<HTMLElement>('[data-step]')) b.addEventListener('click', () => nudge(Number(b.dataset.step)));
+
+    // Swipe or drag the phones sideways. A swipe is not a click, so it does not open the reader.
+    let x0: number | null = null;
+    let y0 = 0;
+    let swiped = false;
+    screens.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; swiped = false; touched = performance.now(); });
+    screens.addEventListener('pointerup', e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - y0)) { swiped = true; nudge(dx < 0 ? 1 : -1); }
+      x0 = null;
+    });
+    screens.addEventListener('click', e => { if (swiped) { e.stopPropagation(); swiped = false; } }, true);
+    // A sideways trackpad swipe, one step per gesture.
+    screens.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 25) { e.preventDefault(); if (!busy) nudge(e.deltaX > 0 ? 1 : -1); }
+    }, { passive: false });
+    section.addEventListener('keydown', e => {
+      if (!(e.target as Element).closest('.screens, .reel-controls')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nudge(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(-1); }
+    });
+
+    // Autoplay: one step every few seconds while the phones are on screen and nobody is pointing at, touching,
+    // focusing or reading them. Never with reduced motion.
+    let hovered = false;
+    for (const el of [screens, section.querySelector('.reel-controls')!]) {
+      el.addEventListener('pointerenter', () => { hovered = true; });
+      el.addEventListener('pointerleave', () => { hovered = false; });
+    }
+    if (!REDUCED) setInterval(() => {
+      const r = section.getBoundingClientRect();
+      const idle = performance.now() - touched > IDLE_MS;
+      const focused = section.contains(document.activeElement) && document.activeElement !== document.body;
+      if (idle && !hovered && !focused && !document.hidden && !document.querySelector('dialog[open]')
+        && section.matches('.is-current.at-rest') && r.bottom > innerHeight * .6) go(1);
+    }, AUTOPLAY_MS);
+
+    addEventListener('resize', () => { sync(); showCount(); });
+    showCount();
+  }
+</script>
+
+<style>
+  /* One screen: the heading at the top, the phones behind it. The Work link lands here. */
+  .reel-runway { position: relative; height: var(--length); }
+  /* The runway lies over the stage; clicks pass through it to the screens, except on the heading's links. */
+  :global(.reel-scene .scene-content) { pointer-events: none; }
+  .reel-head { pointer-events: auto; }
+  .reel-anchor { position: absolute; top: 0; }
+  .reel-head {
+    position: sticky; top: 0; padding-top: 5.5rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: var(--s-4) var(--s-7); align-items: end;
+  }
+  .reel-head h2 { font-size: var(--step-3); }
+  .reel-aside { display: grid; gap: var(--s-3); justify-items: start; }
+  .reel-line { color: var(--bone-2); font-size: var(--step--1); }
+  /* Prev / Next, the range on the phones, and one tick per email with the ones on the phones lit. */
+  .reel-controls { display: flex; align-items: center; gap: var(--s-4); }
+  .reel-controls .toggle { font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; }
+  .reel-count { font-size: var(--step--2); letter-spacing: .06em; color: var(--bone); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ticks { display: flex; gap: 3px; }
+  .ticks i { width: .9rem; height: 1px; background: var(--rule-strong); transition: background-color .5s; }
+  .ticks i.on { background: var(--bone); }
+
+  /* The screens layer matches the canvas: same box, same edge fade, so the emails sit on the render exactly. */
+  .screens {
+    position: absolute; inset: 0;
+    -webkit-mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
+            mask-image: radial-gradient(ellipse 72% 72% at center, #000 55%, transparent 100%);
+  }
+  .screen-box { position: absolute; left: 50%; top: 50%; translate: -50% -50%; scale: var(--cover, 1); }
+  .screen-box.tall { display: none; }
+
+  /* Each email is a 600×1368 box (BOX_W × BOX_H) warped onto its phone's glass, corners rounded like the glass.
+     They light up one after another once the clip has come to rest, and go out again past the section's end,
+     before Results' clip takes over from the bare phones. */
+  .screen {
+    position: absolute; left: 0; top: 0; width: 600px; height: 1368px; transform-origin: 0 0;
+    padding: 0; border: 0; border-radius: 50px; overflow: hidden; background: #fff; cursor: pointer;
+    opacity: calc(1 - var(--exit, 0)); visibility: hidden;
+  }
+  /* Once the reel is passed, the phones fade out fully rather than staying dim behind Services and the flows. */
+  :global(.scene.reel-scene > .scene-stage) { opacity: calc(1 - var(--fade, 0)); }
+  :global(.reel-scene.at-rest) .screen { animation: light-up .5s var(--ease-out) calc(var(--i) * 90ms) backwards; }
+  @keyframes light-up { from { opacity: 0; } }
+  /* They can be pointed at and tabbed to only once the clip has come to rest (Scene marks it .at-rest), and only
+     while this scene is the one on screen: a visible child would show through its hidden stage. */
+  :global(.reel-scene.is-current.at-rest) .screen { visibility: visible; }
+  .screen:focus-visible { outline: 10px solid var(--amber); outline-offset: 14px; }
+  .screens { touch-action: pan-y; user-select: none; }
+  /* Two slots per phone: the email on the glass (.on), and the next one waiting beside it. A move slides both
+     across the glass in the plane of the screen (SLIDE_MS in the script). */
+  .slot {
+    position: absolute; inset: 0; overflow: hidden; background: #fff;
+    transition: transform .75s cubic-bezier(.65, 0, .35, 1);
+    will-change: transform; /* kept on its own layer, so a slide does not start by re-layering every phone */
+  }
+  .slot:not(.on) { transform: translateX(100%); }
+  .screen img { width: 100%; height: auto; transition: transform .6s var(--ease-out); }
+  .screen:hover img, .screen:focus-visible img {
+    transform: translateY(calc(-100% + 1368px));
+    transition: transform var(--glide) linear .15s;
+  }
+
+  @media (max-width: 48rem) {
+    .reel-head { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Portrait: the 9:16 render shows the middle five phones and fills the screen, so there is no edge fade. */
+  @media (orientation: portrait) {
+    .screens { -webkit-mask-image: none; mask-image: none; }
+    .screen-box.wide { display: none; }
+    .screen-box.tall { display: block; }
+  }
+</style>

@@ -1,0 +1,17 @@
+// A static Cloudflare Worker serving dist/.
+// Preview (workers.dev, kept out of search): npm run deploy
+// Live site on scaelmedia.com, its own Worker "scaelmedia-site-production": npm run deploy:prod  (only at launch)
+{
+  "name": "scaelmedia-site",
+  "compatibility_date": "2026-12-03",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "env": {
+    "production": {
+      "workers_dev": false,
+      "routes": [
+        { "pattern": "scaelmedia.com", "custom_domain": true },
+        { "pattern": "www.scaelmedia.com", "custom_domain": true }
+      ]
+    }
+  }
+}

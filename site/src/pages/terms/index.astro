@@ -1,0 +1,19 @@
+---
+import TextPage from '../../layouts/TextPage.astro';
+import { HELLO_EMAIL } from '../../config';
+---
+<TextPage title="Terms · Scael Media" description="The terms for using the Scael Media website." eyebrow="Terms" heading="Terms for using this site." noindex>
+  <p>This site is run by Scael Media. By using it you agree to these terms.</p>
+
+  <h2>Our work with clients</h2>
+  <p>Work for a client, including the plan, the fees, the three-month start and the guarantee, is set out in the agreement we both sign. If anything on this site differs from that agreement, the agreement applies.</p>
+
+  <h2>The designs on this site</h2>
+  <p>The email designs shown here were made for the brands named on them. Their names, logos, products and photos belong to those brands. Please don't copy or reuse them.</p>
+
+  <h2>The calculator and other figures</h2>
+  <p>The profit calculator gives an estimate from the numbers you enter. It is not a promise of results.</p>
+
+  <h2>Questions</h2>
+  <p>Write to {HELLO_EMAIL ? <a href={`mailto:${HELLO_EMAIL}`}>{HELLO_EMAIL}</a> : <span class="tbc">[hello@ address]</span>}.</p>
+</TextPage>

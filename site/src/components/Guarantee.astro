@@ -1,0 +1,71 @@
+---
+// The guarantee (copy doc, section 11): plain terms on a signed sheet, so it reads as a promise, not a slogan.
+// It is the same bone paper as the Problem's email, the other letter on the page.
+const terms = [
+  'It applies to brands doing 50,000 USD or more a month in store revenue.',
+];
+---
+<section class="wrap guarantee" id="guarantee" aria-labelledby="guarantee-h">
+  <header class="guarantee-head">
+    <p class="eyebrow"><b>The guarantee</b></p>
+    <h2 id="guarantee-h">If email revenue doesn’t grow, you get your fees back.</h2>
+  </header>
+
+  <article class="terms" aria-label="The terms of the guarantee">
+    <p class="mono terms-top"><span>Scael Media</span><span>Results guarantee</span></p>
+    <ol class="clauses">
+      <li>
+        <span class="mono n">01</span>
+        <p class="promise">If your Klaviyo-attributed email revenue in your first 60 days with us isn't at least <b>10% higher</b> than in the 60 days before we started, we refund our fees in full.</p>
+      </li>
+      {terms.map((t, i) => (
+        <li>
+          <span class="mono n">{String(i + 2).padStart(2, '0')}</span>
+          <p>{t}</p>
+        </li>
+      ))}
+    </ol>
+    <footer class="signed">
+      <div class="sig-line" aria-hidden="true"></div>
+      <p><b>Scael Media</b> · Signed with every agreement</p>
+    </footer>
+    <a class="btn" href="#book"><span>Claim your free audit</span></a>
+  </article>
+</section>
+
+<style>
+  .guarantee { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7) var(--s-9); align-items: start; padding-block: var(--s-9) var(--s-10); }
+  .guarantee-head { display: grid; gap: var(--s-4); position: sticky; top: 6rem; }
+  .guarantee-head h2 { font-size: var(--step-4); max-width: 16ch; }
+
+  /* A sheet of terms: numbered clauses, a signature line, nothing decorative. */
+  .terms {
+    display: grid; gap: var(--s-6); justify-items: start; max-width: 40rem;
+    padding: clamp(var(--s-6), 4vw, var(--s-8)); background: var(--bone); color: var(--ink); border-radius: var(--radius);
+    box-shadow: 0 2.5rem 5rem -2rem rgba(0, 0, 0, .7);
+  }
+  .terms-top {
+    display: flex; justify-content: space-between; gap: var(--s-4); width: 100%; padding-bottom: var(--s-4);
+    border-bottom: 1px solid rgba(10, 9, 8, .14); font-size: var(--step--2); letter-spacing: .06em; text-transform: uppercase; color: #6B655C;
+  }
+  .clauses { display: grid; gap: var(--s-5); width: 100%; margin: 0; padding: 0; list-style: none; }
+  .clauses li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .clauses .n { padding-top: .4em; font-size: var(--step--2); color: #6B655C; }
+  .clauses p { color: #3A3631; line-height: 1.55; text-wrap: pretty; }
+  .clauses .promise { font: 360 var(--step-2)/1.25 var(--font-display); color: var(--ink); letter-spacing: -.012em; }
+  .promise b { font-weight: 500; }
+
+  .signed { display: grid; gap: var(--s-2); width: 100%; padding-top: var(--s-4); }
+  .sig-line { display: flex; align-items: end; min-height: 4rem; padding-bottom: var(--s-2); border-bottom: 1px solid var(--ink); }
+  .signed p { font-size: var(--step--1); color: #3A3631; }
+  .signed b { font-weight: 600; color: var(--ink); }
+
+  /* The button's usual bone hover would vanish on the bone sheet. */
+  .terms .btn:hover { background: var(--ink); color: var(--bone); }
+  .terms .btn:active { background: var(--ink-3); color: var(--bone); }
+
+  @media (max-width: 52rem) {
+    .guarantee { grid-template-columns: minmax(0, 1fr); }
+    .guarantee-head { position: static; }
+  }
+</style>

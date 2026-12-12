@@ -1,0 +1,64 @@
+---
+// FAQ (copy doc, section 12). Each answer removes one reason not to book; the first answers the doubt founders who
+// were let down by an agency bring. Juniors, contract length and ownership are answered in Why Scael, so not here.
+// Native <details> sharing a name: one open at a time, no script. The question
+// rows use the style sheet's .faq pattern (global.css); this file adds the numbering and the layout.
+// [Brackets] await confirmation and show muted.
+const faqs = [
+  ['We tried an agency before and it didn’t work. Why would this?', 'The senior people you meet on the audit call do the work themselves. You approve every send and see the numbers every week. And if email revenue isn’t at least 10% higher after 60 days, you get your fees back.'],
+  ['Is the audit really free?', 'Yes. You leave with the three fixes worth the most money, and no obligation to hire us.'],
+  ['Who is this for?', 'Online stores doing 50K USD or more a month that already have customers and an email list. The more your store sells, the more a better email program adds.'],
+  ['How much of my time do you need?', 'One kickoff call, a strategy call every two weeks, and a few minutes to approve work.'],
+  ['Will the emails sound like us?', 'We study your website, ads and past emails first. Nothing goes out without your approval.'],
+  ['We already have emails set up. Do you start over?', 'No. We keep what works and fix the rest.'],
+  ['How soon will I see results?', 'Flows start earning as soon as they go live, and you see the numbers in your weekly update. The guarantee checks the result formally at day 60.'],
+  ['What does it cost?', 'A flat monthly fee, set by how many emails we send for you. We quote it on the audit call, once we’ve seen your store.'],
+];
+---
+<section class="wrap faq-section" id="faq" aria-labelledby="faq-h">
+  <header class="faq-head">
+    <p class="eyebrow"><b>FAQ</b></p>
+    <h2 id="faq-h">Questions founders ask.</h2>
+    <a class="more" href="#book">Ask yours on the free audit call</a>
+  </header>
+
+  <div class="faq">
+    {faqs.map(([q, a], i) => (
+      <details name="faq" open={i === 0}>
+        <summary>
+          <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+          <span class="q">{q}</span>
+        </summary>
+        <p class="answer">{a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq-section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7) var(--s-9); align-items: start; padding-block: var(--s-9) var(--s-10); }
+  .faq-head { display: grid; gap: var(--s-4); justify-items: start; position: sticky; top: 6rem; }
+  .faq-head h2 { font-size: var(--step-4); max-width: 10ch; }
+  .faq-head .more { margin-top: var(--s-3); }
+
+  /* The style sheet's rows, plus a number before each question; answers line up under the question. */
+  .faq { border-top-color: var(--rule-strong); }
+  .n { flex: 0 0 3rem; align-self: baseline; font: 400 var(--step--2)/1 var(--font-mono); color: var(--ash); }
+  .q { flex: 1; color: var(--bone-2); transition: color .2s; }
+  summary:hover .q, details[open] .q { color: var(--bone); }
+  .answer { padding-left: calc(3rem + var(--s-5)); text-wrap: pretty; }
+
+  /* Where the browser can animate to an auto height, answers ease open instead of snapping. */
+  @supports (interpolate-size: allow-keywords) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height .35s var(--ease-out), content-visibility .35s allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+
+  @media (max-width: 52rem) {
+    .faq-section { grid-template-columns: minmax(0, 1fr); }
+    .faq-head { position: static; }
+    .n { flex-basis: 2.25rem; }
+    .answer { padding-left: calc(2.25rem + var(--s-5)); }
+  }
+</style>

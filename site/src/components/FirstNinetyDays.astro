@@ -1,0 +1,97 @@
+---
+// "Your first 90 days" (copy doc, section 8). Each step sits on its own 0–90 day track, so the order and the overlap
+// (kickoff inside the build, campaigns running to day 90) read at a glance. Words in [brackets] await Nischal.
+const DAYS = 90;
+const steps = [
+  { name: 'The free audit', when: 'Day 0', from: 0, to: 0, text: 'A 20-minute call. We review your account before it, then show you where sales are leaking, with numbers.' },
+  { name: 'Kickoff', when: 'Week 1', from: 1, to: 7, text: 'We study your site, ads and past emails, and agree on goals and the guarantee baseline.' },
+  { name: 'Build', when: 'Weeks 1–2', from: 1, to: 14, text: 'We write, design and set up your key flows. Nothing goes live until you approve it.' },
+  { name: 'Campaigns', when: 'Week 3 on', from: 21, to: 90, text: 'Regular sends begin. You get a progress update every week.' },
+  { name: 'Guarantee check', when: 'Day 60', from: 60, to: 60, text: 'We compare your email revenue with the 60 days before we started.' },
+  { name: 'Review', when: 'Day 90', from: 90, to: 90, text: "What worked, what didn't, and the plan for the next quarter." },
+];
+const pct = (d: number) => `${((d / DAYS) * 100).toFixed(2)}%`;
+const ticks = [0, 30, 60, 90];
+---
+<section class="wrap days" id="process" aria-labelledby="days-h">
+  <header class="days-head">
+    <p class="eyebrow"><b>How it works</b></p>
+    <h2 id="days-h">Your first 90 days.</h2>
+  </header>
+
+  <div class="days-scale mono" aria-hidden="true">
+    <div class="scale-track">
+      {ticks.map(t => <span style={`left: ${pct(t)}`}>Day {t}</span>)}
+    </div>
+  </div>
+  <ol class="days-list">
+    {steps.map((s, i) => (
+      <li class="step">
+        <p class="mono step-when"><span>{String(i + 1).padStart(2, '0')}</span>{s.when}</p>
+        <div class="step-copy">
+          <h3>{s.name}</h3>
+          <p>{s.text}</p>
+        </div>
+        <div class="track" aria-hidden="true">
+          <span class:list={['span', { point: s.from === s.to }]} style={`--from: ${pct(s.from)}; --to: ${pct(s.to)}; --at: ${s.from / DAYS}`}></span>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <a class="more" href="#book">Start with the free audit</a>
+</section>
+
+<style>
+  .days { display: grid; gap: var(--s-6); justify-items: start; padding-block: var(--s-9) var(--s-10); }
+  .days-head { display: grid; gap: var(--s-4); margin-bottom: var(--s-4); }
+  .days-head h2 { font-size: var(--step-4); }
+
+  /* Columns: when · what · the 90-day track. The scale above lines up with the track column. */
+  .days-list, .days-scale {
+    --cols: minmax(0, 9rem) minmax(0, 26rem) minmax(0, 1fr);
+    width: 100%;
+  }
+  .days-list { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-strong); }
+  .step { display: grid; grid-template-columns: var(--cols); gap: var(--s-3) var(--s-7); align-items: center; padding-block: var(--s-5); border-bottom: 1px solid var(--rule); }
+  .step-when { display: flex; gap: var(--s-3); align-self: start; padding-top: .35em; font-size: var(--step--2); color: var(--bone-2); letter-spacing: .04em; text-transform: uppercase; }
+  .step-when span { color: var(--ash); }
+  .step-copy { display: grid; gap: var(--s-2); }
+  .step-copy h3 { font-size: var(--step-1); }
+  .step-copy p { color: var(--bone-2); font-size: var(--step--1); text-wrap: pretty; }
+
+  /* The track is the 90 days; the bar is when the step happens. A one-day step is a mark, not a bar. */
+  .days-scale {
+    display: grid; grid-template-columns: var(--cols); column-gap: var(--s-7);
+    height: 1rem; font-size: var(--step--2); color: var(--ash); letter-spacing: .04em; text-transform: uppercase;
+  }
+  .scale-track { grid-column: 3; position: relative; }
+  .days-scale span { position: absolute; translate: -50% 0; white-space: nowrap; }
+  .days-scale span:first-child { translate: 0 0; }
+  .days-scale span:last-child { translate: -100% 0; }
+  .track { position: relative; height: 1px; background: var(--rule); }
+  .span {
+    position: absolute; top: -3px; left: var(--from); width: calc(var(--to) - var(--from)); height: 7px;
+    background: var(--bone); transform-origin: left center;
+  }
+  /* Shifted by its own width in step with the day, so day 0 and day 90 stay inside the track. */
+  .span.point { width: 7px; translate: calc(-100% * var(--at)) 0; border-radius: var(--radius); }
+
+  /* Bars draw in as their row comes up the screen, where the browser can tie an animation to scrolling. */
+  @supports (animation-timeline: view()) {
+    .span { animation: draw linear both; animation-timeline: view(); animation-range: entry 40% cover 45%; }
+    .span.point { animation-name: mark; }
+  }
+  @keyframes draw { from { transform: scaleX(0); } }
+  @keyframes mark { from { opacity: 0; scale: .2; } }
+
+  /* Narrow screens: one column per step, the track under its words; the scale moves into each track's ends. */
+  @media (max-width: 52rem) {
+    .days-scale { display: none; }
+    .step { grid-template-columns: minmax(0, 1fr); }
+    .track { margin-top: var(--s-3); }
+    .track::before, .track::after { position: absolute; top: .6rem; font: 400 var(--step--2)/1 var(--font-mono); color: var(--ash); }
+    .track::before { content: 'Day 0'; left: 0; }
+    .track::after { content: 'Day 90'; right: 0; }
+    .step { padding-bottom: var(--s-7); }
+  }
+</style>
